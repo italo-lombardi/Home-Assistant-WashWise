@@ -236,7 +236,7 @@ The first healthy provider wins; a change of active provider records a failover.
 If every provider fails, the last error is surfaced and the prior decision is
 kept (no verdict churn on a transient all-down).
 
-### 5.2 Forecast fetch → filter → cap (issue #57)
+### 5.2 Forecast fetch → filter → cap
 
 The forecast is handled in **three ordered steps**, and the order is
 load-bearing:
@@ -255,8 +255,8 @@ load-bearing:
   filter must anchor on the local date, not UTC).
 - **Cap** to the configured horizon **last**.
 
-**Why the order matters (the #57 bug).** Capping *before* filtering spent a
-horizon slot on the stale leading day, which was then discarded — shrinking the
+**Why the order is load-bearing.** Capping *before* filtering would spend a
+horizon slot on a stale leading day that is then discarded, shrinking the
 effective horizon by one (`days_analyzed = horizon − 1`, with the last real day
 never fetched). Fetching generously, filtering stale, then capping guarantees
 `days_analyzed == horizon` whenever the provider supplies enough future days.
@@ -431,13 +431,21 @@ Mutators: `append_wash`, `set_snooze`, `record_failover`, `update_provider_healt
 
 `_last_decision` and `_last_real_decision` (§6) live only in the coordinator. On restart there is no cached verdict → the first decision after boot is "silent" (fires no change event — cross-ref §2 silent-first-decision).
 
-### 10.3 Provider-health flash-wear fix (#56)
+### 10.3 Provider-health write policy (flash-wear avoidance)
 
-Writing provider health every tick wore SD/flash storage. Fix:
+Provider health is **not** written every poll — a per-tick write would wear
+SD/flash storage. Writes are gated:
 
-- A **transition** = an ok↔fail flip, **or** a change in the error string (first sighting of a provider also counts). Transitions are written to disk immediately.
-- A **counter-only bump** (same outcome, same error) accrues **in memory** (`_health_dirty = True`) with **no disk write**.
-- In-memory counters are flushed to disk on the periodic GC cadence and at **shutdown** (`flush_health` in `async_shutdown`, non-fatal on error).
-- Contract pinned by assert: *every failure must carry a non-None error string* — otherwise a later call mis-infers `was_ok` and skips a real fail→fail flush. All coordinator call sites honour it.
-- `gc_stale_health` drops health records for entities removed from config after `STALE_PROVIDER_TTL_DAYS = 30`.
+- A **transition** = an ok↔fail flip, **or** a change in the error string (a
+  provider's first sighting also counts). Transitions are written to disk
+  immediately.
+- A **counter-only bump** (same outcome, same error) accrues **in memory**
+  (`_health_dirty = True`) with **no disk write**.
+- In-memory counters are flushed to disk on the periodic GC cadence and at
+  **shutdown** (`flush_health` in `async_shutdown`, non-fatal on error).
+- Contract pinned by assert: *every failure must carry a non-None error string*
+  — otherwise a later call mis-infers `was_ok` and skips a real fail→fail flush.
+  All coordinator call sites honour it.
+- `gc_stale_health` drops health records for entities removed from config after
+  `STALE_PROVIDER_TTL_DAYS = 30`.
 
