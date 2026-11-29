@@ -1183,6 +1183,61 @@ async def test_provider_no_forecast_marks_no_forecast_and_falls_through(
     assert decision.can_wash is True
 
 
+@freeze_time(FROZEN_NOW)
+async def test_stale_leading_day_does_not_shrink_horizon(hass: HomeAssistant) -> None:
+    """Issue #57: a provider that prepends yesterday must not cost an analysed day.
+
+    The provider returns [yesterday, today, +1, +2, +3, ...] and honours the
+    ``days`` slice it is asked for -- exactly like weather_source.get_forecast.
+    With the stale day at index 0, slicing to the 3-day horizon *before*
+    filtering would leave only today + tomorrow (days_analyzed == 2). The fix
+    over-fetches, filters the stale day, then caps -> a full 3-day horizon.
+    """
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+
+    base = FROZEN_NOW.date()
+    full = [
+        ForecastDay(
+            date=base + timedelta(days=offset),
+            condition="sunny",
+            precipitation_mm=0.0,
+            temp_min_c=10.0,
+            temp_max_c=20.0,
+            raw={},
+        )
+        for offset in range(-1, 6)  # yesterday .. +5
+    ]
+
+    async def fake_get_forecast(_hass, _eid, _ftype, days, **_kwargs):
+        return full[:days]
+
+    with (
+        patch(
+            "custom_components.washwise.coordinator.weather_source.is_available",
+            new=AsyncMock(return_value=True),
+        ),
+        patch(
+            "custom_components.washwise.coordinator.weather_source.get_current",
+            new=AsyncMock(return_value=_sunny_current()),
+        ),
+        patch(
+            "custom_components.washwise.coordinator.weather_source.get_forecast",
+            new=AsyncMock(side_effect=fake_get_forecast),
+        ),
+    ):
+        decision = await coord._async_update_data()
+
+    assert decision.days_analyzed == 3
+    dates = [d["date"] for d in decision.forecast_summary]
+    assert dates == [
+        (base + timedelta(days=0)).isoformat(),
+        (base + timedelta(days=1)).isoformat(),
+        (base + timedelta(days=2)).isoformat(),
+    ]
+
+
 # ---------------------------------------------------------------------------
 # Customize: bad_conditions override
 # ---------------------------------------------------------------------------

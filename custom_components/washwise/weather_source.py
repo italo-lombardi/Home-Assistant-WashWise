@@ -26,6 +26,7 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import SpeedConverter, TemperatureConverter
 
 from .const import PRECIP_KEYS, TIME_KEYS, TMAX_KEYS, TMIN_KEYS, WIND_KEYS
@@ -329,7 +330,11 @@ def _parse_time(value: Any) -> date | None:
     if value is None:
         return None
     if isinstance(value, datetime):
-        return value.date()
+        # Normalize to HA-local before taking the date: the coordinator's
+        # stale-day filter compares against the local date, so an aware
+        # timestamp in another tz (or UTC) must be converted, not read as-is.
+        # A naive datetime is assumed already local (HA convention).
+        return dt_util.as_local(value).date()
     if isinstance(value, date):
         return value
     if isinstance(value, bool):  # bool is an int subclass; reject early
@@ -343,7 +348,9 @@ def _parse_time(value: Any) -> date | None:
             # timestamps previously misread 1000x into the future.
             if abs(secs) >= 1e11:
                 secs /= 1000
-            return datetime.fromtimestamp(secs, tz=UTC).date()
+            # Epoch is a UTC instant; convert to local before taking the date
+            # so it matches the coordinator's local-date filter.
+            return dt_util.as_local(datetime.fromtimestamp(secs, tz=UTC)).date()
         except (OverflowError, OSError, ValueError):
             return None
     if isinstance(value, str):
@@ -354,10 +361,16 @@ def _parse_time(value: Any) -> date | None:
         if text.endswith("Z"):
             text = text[:-1] + "+00:00"
         try:
-            return datetime.fromisoformat(text).date()
+            parsed = datetime.fromisoformat(text)
         except ValueError:
             try:
                 return date.fromisoformat(text)
             except ValueError:
                 return None
+        # Normalize to local before taking the date: aware → convert, naive →
+        # assume local (HA convention). A date-only string like "2026-06-11"
+        # parses here as naive midnight, so as_local leaves its date unchanged;
+        # the date.fromisoformat fallback above only catches strings datetime
+        # cannot parse at all.
+        return dt_util.as_local(parsed).date()
     return None

@@ -72,6 +72,12 @@ from .storage import WashWiseStore
 
 _LOGGER = logging.getLogger(__name__)
 
+# Extra days to over-fetch beyond the configured horizon. Providers may prepend
+# already-elapsed days (e.g. yesterday still present just after midnight); we
+# filter those out and only then cap to the horizon, so the stale rows must not
+# cost analysed days. Stale lead is at most ~1 day; 7 is generous headroom.
+_STALE_LEAD_BUFFER_DAYS = 7
+
 
 def _verdict_fingerprint(decision: Decision, should_wash: bool | None) -> tuple[Any, ...]:
     """The user-visible subset of a Decision used to detect a verdict flip.
@@ -428,11 +434,16 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                 last_error = "no_current"
                 continue
 
+            # Over-fetch: providers may prepend already-elapsed days (e.g.
+            # yesterday still present just after midnight). We filter stale
+            # entries below and only then cap to ``horizon`` -- slicing to
+            # ``horizon`` here would spend a slot on a day we discard, shrinking
+            # the effective horizon. See ``_STALE_LEAD_BUFFER_DAYS``.
             forecast = await weather_source.get_forecast(
                 self.hass,
                 eid,
                 forecast_type,
-                max(horizon, 1),
+                max(horizon, 1) + _STALE_LEAD_BUFFER_DAYS,
                 fallback_unit=self._resolve_temperature_unit(),
             )
             if not forecast and horizon > 0:
@@ -451,7 +462,9 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                     await self._store.update_provider_health(eid, False, "stale_forecast")
                     last_error = "stale_forecast"
                     continue
-                forecast = filtered_forecast
+                # Cap to the configured horizon only after stale days are gone,
+                # so a prepended elapsed day never costs an analysed day.
+                forecast = filtered_forecast[:horizon]
 
             await self._store.update_provider_health(eid, True, None)
             if previous_active is not None and previous_active != eid:

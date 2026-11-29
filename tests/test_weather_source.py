@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import UTC as UTC_TZ
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -291,13 +292,13 @@ def test_parse_time_iso_date_only() -> None:
 
 def test_parse_time_epoch_milliseconds() -> None:
     """Integer epoch ms (e.g. ``1700000000000``) -> a real ``date``."""
-    from datetime import UTC
+    from homeassistant.util import dt as dt_util
 
     parsed = weather_source._parse_time(1700000000000)
     assert isinstance(parsed, date)
-    # Compare against the same UTC conversion the implementation uses, so the
-    # assertion is stable regardless of the test host's local timezone.
-    expected = datetime.fromtimestamp(1700000000000 / 1000, tz=UTC).date()
+    # Compare against the same UTC→local conversion the implementation uses, so
+    # the assertion is stable regardless of the test host's local timezone.
+    expected = dt_util.as_local(datetime.fromtimestamp(1700000000000 / 1000, tz=UTC_TZ)).date()
     assert parsed == expected
 
 
@@ -308,11 +309,11 @@ def test_parse_time_epoch_seconds() -> None:
     resolve to the same date — previously the seconds value was divided by
     1000 again and landed in 1970.
     """
-    from datetime import UTC
+    from homeassistant.util import dt as dt_util
 
     parsed_s = weather_source._parse_time(1700000000)
     assert isinstance(parsed_s, date)
-    assert parsed_s == datetime.fromtimestamp(1700000000, tz=UTC).date()
+    assert parsed_s == dt_util.as_local(datetime.fromtimestamp(1700000000, tz=UTC_TZ)).date()
     # Same instant as the ms form.
     assert parsed_s == weather_source._parse_time(1700000000000)
 
@@ -321,6 +322,37 @@ def test_parse_time_datetime_object() -> None:
     """A ``datetime`` instance returns its ``date()`` part."""
     dt = datetime(2026, 6, 11, 9, 30)
     assert weather_source._parse_time(dt) == date(2026, 6, 11)
+
+
+def test_parse_time_normalizes_to_local_across_midnight() -> None:
+    """An aware timestamp is converted to HA-local before the date is taken.
+
+    The coordinator's stale-day filter compares each forecast date against the
+    local date, so ``_parse_time`` must localize: a provider row at
+    2026-06-11T23:30:00+00:00 is 2026-06-12 01:30 in UTC+2, so its *local* date
+    is the 12th, not the 11th. Reading the raw UTC date would mis-slot the day
+    at the horizon edge.
+    """
+    from homeassistant.util import dt as dt_util
+
+    original = dt_util.DEFAULT_TIME_ZONE
+    try:
+        dt_util.set_default_time_zone(dt_util.get_time_zone("Europe/Helsinki"))  # UTC+2/+3
+        # Aware UTC datetime late in the UTC day → next local day.
+        assert weather_source._parse_time("2026-06-11T23:30:00+00:00") == date(2026, 6, 12)
+        # Epoch at the same instant localizes the same way.
+        epoch = int(datetime(2026, 6, 11, 23, 30, tzinfo=UTC_TZ).timestamp())
+        assert weather_source._parse_time(epoch) == date(2026, 6, 12)
+        # A pure date string has no time/tz — returned verbatim, never shifted.
+        assert weather_source._parse_time("2026-06-11") == date(2026, 6, 11)
+        # A NAIVE datetime is assumed already local (HA convention), so it is
+        # NOT shifted: 23:30 naive in Helsinki stays the 11th — contrast the
+        # aware-UTC 23:30 above, which localizes to the 12th. Locks the
+        # documented naive==local assumption.
+        assert weather_source._parse_time("2026-06-11T23:30:00") == date(2026, 6, 11)
+        assert weather_source._parse_time(datetime(2026, 6, 11, 23, 30)) == date(2026, 6, 11)
+    finally:
+        dt_util.set_default_time_zone(original)
 
 
 def test_parse_time_malformed_string_returns_none() -> None:
@@ -351,7 +383,7 @@ async def test_get_forecast_filters_malformed_entries(
     entity_id = "weather.home"
     forecast = [
         {
-            "datetime": "2026-06-11T00:00:00+00:00",
+            "datetime": "2026-06-11T12:00:00+00:00",
             "condition": "sunny",
             "precipitation": 0.0,
             "templow": 12.0,
@@ -364,7 +396,7 @@ async def test_get_forecast_filters_malformed_entries(
             "temperature": 18.0,
         },
         {
-            "datetime": "2026-06-13T00:00:00+00:00",
+            "datetime": "2026-06-13T12:00:00+00:00",
             "condition": "cloudy",
             "precipitation": 0.1,
             "templow": 11.0,
@@ -486,7 +518,7 @@ async def test_get_forecast_skips_non_dict_entries(
     forecast = [
         "not-a-dict",
         {
-            "datetime": "2026-06-11T00:00:00+00:00",
+            "datetime": "2026-06-11T12:00:00+00:00",
             "condition": "sunny",
             "precipitation": 0.0,
             "templow": 12.0,
@@ -499,9 +531,35 @@ async def test_get_forecast_skips_non_dict_entries(
     assert result[0].date == date(2026, 6, 11)
 
 
-# ---------------------------------------------------------------------------
-# _normalize — coercion + exception paths
-# ---------------------------------------------------------------------------
+async def test_get_forecast_dates_are_local_end_to_end(hass: HomeAssistant) -> None:
+    """End-to-end: a UTC-near-midnight provider row surfaces as its LOCAL date.
+
+    Drives the full get_forecast → _parse_time seam that the coordinator's
+    stale-day filter depends on: in a UTC+2/+3 zone a 23:30Z row is the next
+    local day, so its ForecastDay.date must be that local date — the coordinator
+    compares exactly this against ``dt_util.now().date()`` (also local).
+    """
+    from homeassistant.util import dt as dt_util
+
+    entity_id = "weather.home"
+    forecast = [
+        {
+            "datetime": "2026-06-11T23:30:00+00:00",  # → 2026-06-12 local in Helsinki
+            "condition": "sunny",
+            "precipitation": 0.0,
+            "templow": 12.0,
+            "temperature": 22.0,
+        },
+    ]
+    _register_forecast_service(hass, {entity_id: {"forecast": forecast}})
+    original = dt_util.DEFAULT_TIME_ZONE
+    try:
+        dt_util.set_default_time_zone(dt_util.get_time_zone("Europe/Helsinki"))
+        result = await weather_source.get_forecast(hass, entity_id, mode="daily", days=1)
+        assert len(result) == 1
+        assert result[0].date == date(2026, 6, 12)
+    finally:
+        dt_util.set_default_time_zone(original)
 
 
 def test_normalize_non_string_condition_is_coerced() -> None:

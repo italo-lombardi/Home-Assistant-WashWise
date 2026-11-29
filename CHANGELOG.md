@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.3] - 2026-11-29
+
+> ⭐ **If WashWise is useful to you, please [star the repo](https://github.com/italo-lombardi/Home-Assistant-WashWise)** — it helps others find it and keeps development going.
+
+### Fixed
+- **Full forecast horizon is analyzed again when the provider includes an already-elapsed day.** Just after local midnight some weather providers still list *yesterday* in their daily forecast. WashWise trimmed the forecast to the configured number of days *before* discarding past days, so that elapsed day used up a slot and the horizon came up one day short (e.g. a 3-day car wash entry analyzed only 2 days, and the last day's sensors read *unknown*). The order is now fetch → drop past days → trim, so the configured number of future days is always analyzed when the provider supplies them.
+- **Forecast day dates are matched against your local calendar day.** Forecast timestamps are now converted to Home Assistant's local timezone before their date is compared to "today". Previously a provider timestamp in UTC (or another timezone) could, near local midnight in a non-UTC timezone, drop the genuine first local day or keep a stale one — the same horizon-shrink symptom in a different guise. This matters most for users several hours off UTC.
+
+### Other Home Assistant integrations by the same author
+
+| Integration | Description |
+|---|---|
+| [Entity Availability](https://github.com/italo-lombardi/Home-Assistant-EntityAvailability) | Monitor entity availability by group — tracks offline entities, availability history, and degraded states with a custom dashboard card |
+| [Entity Guard](https://github.com/italo-lombardi/Home-Assistant-EntityGuard) | Enforce entity state via declarative rules — replaces hand-written auto-off / auto-lock / kill-switch automations |
+
 ## [0.3.2] - 2026-11-13
 
 > ⭐ **If WashWise is useful to you, please [star the repo](https://github.com/italo-lombardi/Home-Assistant-WashWise)** — it helps others find it and keeps development going.
