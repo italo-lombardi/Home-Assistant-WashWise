@@ -20,7 +20,8 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import UTC as UTC_TZ, date, datetime
+from datetime import UTC as UTC_TZ
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -344,6 +345,12 @@ def test_parse_time_normalizes_to_local_across_midnight() -> None:
         assert weather_source._parse_time(epoch) == date(2026, 6, 12)
         # A pure date string has no time/tz — returned verbatim, never shifted.
         assert weather_source._parse_time("2026-06-11") == date(2026, 6, 11)
+        # A NAIVE datetime is assumed already local (HA convention), so it is
+        # NOT shifted: 23:30 naive in Helsinki stays the 11th — contrast the
+        # aware-UTC 23:30 above, which localizes to the 12th. Locks the
+        # documented naive==local assumption.
+        assert weather_source._parse_time("2026-06-11T23:30:00") == date(2026, 6, 11)
+        assert weather_source._parse_time(datetime(2026, 6, 11, 23, 30)) == date(2026, 6, 11)
     finally:
         dt_util.set_default_time_zone(original)
 
