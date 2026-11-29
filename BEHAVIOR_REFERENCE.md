@@ -259,11 +259,12 @@ load-bearing:
 
 **Why the order is load-bearing.** Capping *before* filtering would spend a
 horizon slot on a stale leading day that is then discarded, shrinking the
-effective horizon by one (`days_analyzed = horizon − 1`, with the last real day
-never fetched). Fetching generously, filtering stale, then capping guarantees
-`days_analyzed == horizon` whenever the provider supplies enough future days.
-`_STALE_LEAD_BUFFER_DAYS = 7` is generous headroom; a stale lead is realistically
-at most ~1 calendar day.
+effective horizon by one (`days_analyzed = horizon − 1`): the cap would have
+already dropped the last in-window day before the stale one was filtered out, so
+nothing backfills the freed slot. Fetching generously, filtering stale, then
+capping guarantees `days_analyzed == horizon` whenever the provider supplies
+enough future days. `_STALE_LEAD_BUFFER_DAYS = 7` is generous headroom; a stale
+lead is realistically at most ~1 calendar day.
 
 **All-stale guard.** If *every* fetched day predates today (a provider whose
 forecast starts tomorrow, or a far-past clock), the provider is marked

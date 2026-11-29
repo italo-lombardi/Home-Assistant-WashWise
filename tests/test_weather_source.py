@@ -531,9 +531,35 @@ async def test_get_forecast_skips_non_dict_entries(
     assert result[0].date == date(2026, 6, 11)
 
 
-# ---------------------------------------------------------------------------
-# _normalize — coercion + exception paths
-# ---------------------------------------------------------------------------
+async def test_get_forecast_dates_are_local_end_to_end(hass: HomeAssistant) -> None:
+    """End-to-end: a UTC-near-midnight provider row surfaces as its LOCAL date.
+
+    Drives the full get_forecast → _parse_time seam that the coordinator's
+    stale-day filter depends on: in a UTC+2/+3 zone a 23:30Z row is the next
+    local day, so its ForecastDay.date must be that local date — the coordinator
+    compares exactly this against ``dt_util.now().date()`` (also local).
+    """
+    from homeassistant.util import dt as dt_util
+
+    entity_id = "weather.home"
+    forecast = [
+        {
+            "datetime": "2026-06-11T23:30:00+00:00",  # → 2026-06-12 local in Helsinki
+            "condition": "sunny",
+            "precipitation": 0.0,
+            "templow": 12.0,
+            "temperature": 22.0,
+        },
+    ]
+    _register_forecast_service(hass, {entity_id: {"forecast": forecast}})
+    original = dt_util.DEFAULT_TIME_ZONE
+    try:
+        dt_util.set_default_time_zone(dt_util.get_time_zone("Europe/Helsinki"))
+        result = await weather_source.get_forecast(hass, entity_id, mode="daily", days=1)
+        assert len(result) == 1
+        assert result[0].date == date(2026, 6, 12)
+    finally:
+        dt_util.set_default_time_zone(original)
 
 
 def test_normalize_non_string_condition_is_coerced() -> None:
