@@ -149,9 +149,11 @@ compute(current, forecast, thresholds, invert=False):
 ```
 
 **Freeze carry-forward.** The freeze check carries the previous day's
-temperature forward as `temp_check` (using `temp_min` first, then `temp_max` for
-the next iteration), so a transition **through 0 °C between two days** is caught
-— not only days that are themselves sub-zero.
+temperature forward as `temp_check` for the next iteration, **preferring
+`temp_max`** and falling back to `temp_min` (so a day that thawed via its high
+does not re-trigger a freeze blocker the next day; the last known value is kept
+if both are missing). This catches a transition **through 0 °C between two
+days** — not only days that are themselves sub-zero.
 
 **no_data is not "clear".** `days_analyzed == 0` (no forecast survived, or
 `days == 0` with nothing to walk) returns `reason=no_data` and
