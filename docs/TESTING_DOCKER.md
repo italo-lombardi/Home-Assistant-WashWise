@@ -128,3 +128,8 @@ restarting:
 - `input_select.washwise_solar_condition` → switch between `exceptional`, `sunny`, etc.
 - `input_number.washwise_temperature_freezing` → dial the freeze temperature
 - `input_number.washwise_rain_gauge_mm` → set gauge above 5 mm to trigger irrigation suppression
+
+## Reproducing the "stale leading day" case (forecast horizon)
+
+To exercise the horizon edge where a provider still lists *yesterday* just after local midnight, give a `mock_weather` entity a forecast whose first entry is a past day (prepend yesterday, then today, tomorrow, …). A correct build analyzes the full configured horizon starting from today (`days_analyzed == horizon`), never one short. This is the live analogue of the `test_stale_leading_day_does_not_shrink_horizon` unit test, which is the authoritative regression guard.
+
