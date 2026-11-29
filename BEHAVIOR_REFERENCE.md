@@ -326,31 +326,34 @@ Services are registered in `async_register_services` and torn down in `async_unr
 
 This section is the **authoritative allowlist** for the smoke health check: an entity reading `unknown` is a problem **only if it is not listed here as legitimately nullable**. "Nullable (by design)" = there exists a valid runtime state in which the entity correctly reads `unknown`.
 
+> **Key vs entity_id suffix.** The smoke check matches on the live **`entity_id` suffix** (slugified display name), **not** the internal translation_key. The two differ for eight diagnostic sensors — the "entity_id suffix" column below gives both. For every row not listed in that column, suffix = key.
+
 ### 8.1 Sensors
 
-| Entity key | Type | Reads `unknown` when… | Nullable by design? |
-|---|---|---|---|
-| `score` | int (%) | decision is None | pre-first-decision only |
-| `reason` | str (enum) | decision is None | pre-first-decision only |
-| `wash_status` | str (enum) | — (falls back to `no_data`) | **never None** |
-| `should_wash_status` | str (enum) | — (falls back to `no_data`) | **never None** |
-| `days_until_wash` | int (days) | decision is None | pre-first-decision only |
-| `days_since_wash` | int (days) | **no wash ever logged** | ✅ **nullable** |
-| `last_washed` | datetime | **wash log empty / no timestamp** | ✅ **nullable** |
-| `wash_count_30d` | int | store not ready | pre-ready only |
-| `active_provider` | str | `active_provider_label` is None | transient |
-| `last_update` | datetime | `last_update_success_time` is None | pre-first-success |
-| `days_analyzed` / `hours_analyzed` | int | decision is None | pre-first-decision only |
-| `precip_total_mm` | float (mm) | decision None **or no precip values** in horizon | ✅ **nullable** |
-| `worst_condition` | str | decision None **or no bad-severity condition** in horizon (benign forecast) | ✅ **nullable** |
-| `min_temp` | float (°C) | decision None **or no valid `temp_min`** in horizon | ✅ **nullable** |
-| `max_temp` | float (°C) | decision None **or no valid `temp_max`** in horizon | ✅ **nullable** |
-| `primary_provider_uptime` | float (%) | no weather ids, store/health None, or 0 total samples | ✅ **nullable** |
-| `snooze_remaining` | int (min) | no active snooze / parse fail / remaining ≤ 0 | ✅ **nullable** |
-| `category` | str | `CONF_CATEGORY` absent from `entry.data` | effectively never (always set) |
-| `day_{i+1}_score` | int (%) | decision None **or day index ≥ horizon length** | ✅ **nullable** (short horizon) |
-| `measured_rain_mm` | float (mm) | `coordinator.measured_rain_mm` is None (no rain gauge) | ✅ **nullable** |
-| `rain_gauge_threshold_mm` | float (mm) | `coordinator.rain_gauge_threshold_mm` is None (no rain gauge) | ✅ **nullable** |
+| Entity key | entity_id suffix (if different) | Type | Reads `unknown` when… | Nullable by design? |
+|---|---|---|---|---|
+| `score` | | int (%) | decision is None | pre-first-decision only |
+| `reason` | | str (enum) | decision is None | pre-first-decision only |
+| `wash_status` | | str (enum) | — (falls back to `no_data`) | **never None** |
+| `should_wash_status` | | str (enum) | — (falls back to `no_data`) | **never None** |
+| `days_until_wash` | `days_until_possible_wash` | int (days) | decision is None, **or** `decision.days_until_wash` is None (no future wash window: washable now, or every analyzed day blocked, or inverted with no rain) | ✅ **nullable** |
+| `days_since_wash` | `days_since_last_wash` | int (days) | **no wash ever logged** | ✅ **nullable** |
+| `last_washed` | | datetime | **wash log empty / no timestamp** | ✅ **nullable** |
+| `wash_count_30d` | | int | store not ready | pre-ready only |
+| `active_provider` | | str | `active_provider_label` is None | transient |
+| `last_update` | | datetime | `last_update_success_time` is None | pre-first-success |
+| `days_analyzed` / `hours_analyzed` | | int | decision is None | pre-first-decision only |
+| `precip_total_mm` | `forecast_rainfall_total` | float (mm) | decision None **or no precip values** in horizon | ✅ **nullable** |
+| `worst_condition` | `most_severe_forecast_condition` | str | decision None **or no bad-severity condition** in horizon (benign forecast) | ✅ **nullable** |
+| `min_temp` | `minimum_forecast_temperature` | float (°C) | decision None **or no valid `temp_min`** in horizon | ✅ **nullable** |
+| `max_temp` | `maximum_forecast_temperature` | float (°C) | decision None **or no valid `temp_max`** in horizon | ✅ **nullable** |
+| `primary_provider_uptime` | | float (%) | no weather ids, store/health None, or 0 total samples | ✅ **nullable** |
+| `snooze_remaining` | | int (min) | no active snooze / parse fail / remaining ≤ 0 | ✅ **nullable** |
+| `category` | | str | `CONF_CATEGORY` absent from `entry.data` | effectively never (always set) |
+| `day_{i+1}_score` | (placeholder resolves to `day_1_score`, …) | int (%) | decision None **or day index ≥ horizon length** | ✅ **nullable** (short horizon) |
+| `measured_rain_mm` | `measured_rainfall` | float (mm) | `coordinator.measured_rain_mm` is None (no rain gauge) | ✅ **nullable** |
+| `rain_gauge_threshold_mm` | `rain_gauge_threshold` | float (mm) | `coordinator.rain_gauge_threshold_mm` is None (no rain gauge) | ✅ **nullable** |
+
 
 ### 8.2 Binary sensors
 
@@ -370,7 +373,7 @@ This section is the **authoritative allowlist** for the smoke health check: an e
 |---|---|
 | `mark_washed` / `mark_irrigated` | Action-only (no state). Press triggers the corresponding coordinator action. NB: `mark_irrigated` exists as a **button key** only — there is no service of that name (§7). |
 
-> **Smoke-check rule of thumb:** the ✅-nullable set — `days_since_wash`, `last_washed`, `precip_total_mm`, `worst_condition`, `min_temp`, `max_temp`, `primary_provider_uptime`, `snooze_remaining`, `day_*_score`, `day_*_ok`, `measured_rain_mm`, `rain_gauge_threshold_mm`, `irrigation_switch_state` — may read `unknown` in a healthy install. Everything else reading `unknown` after the first successful poll is a fault.
+> **Smoke-check rule of thumb** (entity_id **suffix** forms — the live match target): the ✅-nullable set — `days_since_last_wash`, `last_washed`, `forecast_rainfall_total`, `most_severe_forecast_condition`, `minimum_forecast_temperature`, `maximum_forecast_temperature`, `primary_provider_uptime`, `snooze_remaining`, `days_until_possible_wash`, `day_*_score`, `day_*_ok`, `measured_rainfall`, `rain_gauge_threshold`, `irrigation_switch_state` — may read `unknown` in a healthy install. Everything else reading `unknown` after the first successful poll is a fault.
 
 ---
 
