@@ -190,11 +190,18 @@ raw on the event payload and translated for display.
 `compute`), because it depends on persisted wash history:
 
 ```
-should_wash = can_wash AND (days_since_last_wash >= should_wash_min_days)
+should_wash = can_wash AND (
+    min_days <= 0                      # gate transparent
+    OR days_since_last_wash is None    # never washed → treated as overdue
+    OR days_since_last_wash >= min_days
+)
 ```
 
 - `should_wash_min_days` default `0` → gate is transparent (`should_wash ==
   can_wash`). Raise it to suppress "you should wash" while you washed recently.
+- **Never washed** (empty log → `days_since_last_wash` is `None`) counts as
+  overdue — the days-side is True, so a fresh install behaves exactly like
+  `can_wash`.
 - `days_since_last_wash` comes from the wash log (`mark_washed` button /
   service writes a timestamp to storage).
 - Pressing **mark_washed** does **not** change the weather verdict (`can_wash`),
