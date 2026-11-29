@@ -270,66 +270,162 @@ km/h.
 
 ## 6. Snooze lifecycle
 
-<!-- TODO(peer home-assistant-washwise-01): snooze/clear_snooze services,
-     snooze short-circuit in coordinator (can_wash forced False while snoozed,
-     verdict_changed fires on enter/leave), snooze_remaining sensor, how the
-     real weather verdict is cached and restored on clear. Source:
-     coordinator.py _snoozed_decision / _restore / snooze service. -->
+**Source of truth:** `coordinator.py` (`async_snooze`, `async_clear_snooze`, `_snoozed_decision`, snooze short-circuit in `_async_update_data`), `storage.py` (`set_snooze`).
+
+A snooze pauses the *recommendation*, not the weather. While a snooze is live the integration reports `can_wash = False` with `reason = "snoozed"`, but it keeps carrying the last real forecast data so the strip/card doesn't blank out.
+
+### 6.1 Setting a snooze (`async_snooze`)
+
+1. `until = now + duration` is persisted via `store.set_snooze(until)`.
+2. A snoozed `Decision` is built by `_snoozed_decision()` — deterministic, needs **no** forecast fetch:
+   - `can_wash = False`, `reason = "snoozed"`.
+   - Forecast fields carry forward the last real decision's data (so the card still shows the strip), with **past days dropped** (a long snooze won't surface a strip full of stale dates — mirrors the stale-day filter in §5).
+   - If no decision has ever been computed yet (snoozed before first poll), the snoozed verdict stands alone.
+3. `_set_decision(snooze_decision, should_wash=False)` then `async_set_updated_data(...)` pushes it immediately — no await on weather.
+
+### 6.2 Snooze short-circuit (every update tick)
+
+In `_async_update_data`, **Step 3** runs before any forecast work: if `data.snooze_until` parses to a future instant, the coordinator returns the snoozed verdict and skips the provider chain entirely. `snooze_until` is parsed tz-aware (naive ISO is coerced to UTC); comparison is against `dt_util.now()` (tz-aware). An expired or unparseable `snooze_until` falls through to the normal pipeline.
+
+### 6.3 Clearing a snooze (`async_clear_snooze`)
+
+1. `store.set_snooze(None)`.
+2. **Instant restore:** if `_last_real_decision` is cached in memory, push it immediately (`async_set_updated_data`) with `should_wash` recomputed against stored wash state — the card reacts without waiting for a fetch.
+3. Then `async_request_refresh()` kicks a background recompute against current weather.
+
+> **Two distinct in-memory fields** (neither persisted — see §10):
+> - `_last_decision` — last verdict *pushed* (may be a snoozed one).
+> - `_last_real_decision` — last **non-snoozed** verdict, used solely for the instant-restore on clear.
+
+### 6.4 `snooze_remaining` sensor
+
+Reads the live remaining minutes (see §8). Returns `unknown` when no snooze is active, when `snooze_until` fails to parse, or when remaining ≤ 0.
 
 ---
 
 ## 7. Services
 
-<!-- TODO(peer): washwise.mark_washed (optional `timestamp`), washwise.snooze
-     (optional `hours`, falls back to snooze_default_hours option/data),
-     washwise.clear_snooze (target only), washwise.set_irrigation_switch
-     (required `state` on|off). There is NO mark_irrigated service — that name
-     is only the garden_irrigation relabel of the single mark_washed button
-     (button.py:63 → async_mark_washed). Each service: call fields + effect +
-     target (entry_id XOR entity_id). Source: services.py. Cross-link §4
-     (mark_washed) and §6 (snooze). -->
+**Source of truth:** `services.py`. All four services share the `_TARGET` schema: exactly one of `entry_id` **XOR** `entity_id` (`vol.Exclusive`). An `entity_id` is resolved to its owning entry via the entity registry; an unregistered entity or missing target raises `HomeAssistantError`.
+
+> ⚠️ There is **no** `mark_irrigated` service. (`mark_irrigated` is a **button** translation_key, not a service — see §8.) The irrigation service is `set_irrigation_switch`.
+
+| Service | Extra fields | Effect |
+|---|---|---|
+| `washwise.mark_washed` | `timestamp` (datetime, optional — defaults to now) | Appends a wash-log entry at `timestamp`. Resets `days_since_wash`, updates `last_washed`, `wash_count_30d`. |
+| `washwise.snooze` | `hours` (int ≥ 1, optional) | Snoozes for `hours`. If omitted, falls back to the `snooze_default_hours` option, then entry data. See §6.1. |
+| `washwise.clear_snooze` | — (target only) | Clears the active snooze and restores the real verdict. See §6.3. |
+| `washwise.set_irrigation_switch` | `state` ∈ {`"on"`, `"off"`} (**required**) | Sets the tracked irrigation switch state used by the irrigation binary sensors (§8). |
+
+Services are registered in `async_register_services` and torn down in `async_unregister_services`.
 
 ---
 
 ## 8. Entity catalog
 
-<!-- TODO(peer): every sensor / binary_sensor / button this integration
-     creates, grouped by purpose, with the state it carries and — critically —
-     WHEN each legitimately reads `unknown` (native_value None by design):
-       - worst_condition / most_severe_forecast_condition → None when no bad
-         condition in the analyzed forecast (benign sky)
-       - days_until_possible_wash → None when washable now / no future day
-       - maximum/minimum_forecast_temperature → nullable diagnostics
-       - snooze_remaining → None/0 when not snoozed
-       - days_since_last_wash / last_washed → None until first wash
-     This section is the allowlist authority for the live smoke health check.
-     Source: sensor.py, binary_sensor.py, button.py. -->
+**Source of truth:** `sensor.py`, `binary_sensor.py`, `button.py`.
+
+This section is the **authoritative allowlist** for the smoke health check: an entity reading `unknown` is a problem **only if it is not listed here as legitimately nullable**. "Nullable (by design)" = there exists a valid runtime state in which the entity correctly reads `unknown`.
+
+### 8.1 Sensors
+
+| Entity key | Type | Reads `unknown` when… | Nullable by design? |
+|---|---|---|---|
+| `score` | int (%) | decision is None | pre-first-decision only |
+| `reason` | str (enum) | decision is None | pre-first-decision only |
+| `wash_status` | str (enum) | — (falls back to `no_data`) | **never None** |
+| `should_wash_status` | str (enum) | — (falls back to `no_data`) | **never None** |
+| `days_until_wash` | int (days) | decision is None | pre-first-decision only |
+| `days_since_wash` | int (days) | **no wash ever logged** | ✅ **nullable** |
+| `last_washed` | datetime | **wash log empty / no timestamp** | ✅ **nullable** |
+| `wash_count_30d` | int | store not ready | pre-ready only |
+| `active_provider` | str | `active_provider_label` is None | transient |
+| `last_update` | datetime | `last_update_success_time` is None | pre-first-success |
+| `days_analyzed` / `hours_analyzed` | int | decision is None | pre-first-decision only |
+| `precip_total_mm` | float (mm) | decision None **or no precip values** in horizon | ✅ **nullable** |
+| `worst_condition` | str | decision None **or no bad-severity condition** in horizon (benign forecast) | ✅ **nullable** |
+| `min_temp` | float (°C) | decision None **or no valid `temp_min`** in horizon | ✅ **nullable** |
+| `max_temp` | float (°C) | decision None **or no valid `temp_max`** in horizon | ✅ **nullable** |
+| `primary_provider_uptime` | float (%) | no weather ids, store/health None, or 0 total samples | ✅ **nullable** |
+| `snooze_remaining` | int (min) | no active snooze / parse fail / remaining ≤ 0 | ✅ **nullable** |
+| `category` | str | `CONF_CATEGORY` absent from `entry.data` | effectively never (always set) |
+| `day_{i+1}_score` | int (%) | decision None **or day index ≥ horizon length** | ✅ **nullable** (short horizon) |
+| `measured_rain_mm` | float (mm) | `coordinator.measured_rain_mm` is None (no rain gauge) | ✅ **nullable** |
+| `rain_gauge_threshold_mm` | float (mm) | `coordinator.rain_gauge_threshold_mm` is None (no rain gauge) | ✅ **nullable** |
+
+### 8.2 Binary sensors
+
+| Entity key | Reads `unknown` when… | Nullable by design? |
+|---|---|---|
+| `can_wash` | decision is None | pre-first-decision only |
+| `should_wash` | `coordinator.should_wash` is None | pre-first-decision only |
+| `day_{i+1}_ok` | decision None, day index ≥ horizon length, entry not dict, or `blocked` key absent | ✅ **nullable** (short horizon) |
+| `freeze_risk` | decision is None (else False if no freeze) | pre-first-decision only |
+| `irrigation_suppressed` | `coordinator.data` is None | pre-first-decision only |
+| `forecast_blocks_irrigation` | `coordinator.data` is None | pre-first-decision only |
+| `irrigation_switch_state` | `coordinator.irrigation_switch_state` is None (switch never set) | ✅ **nullable** |
+
+### 8.3 Buttons
+
+| Entity key | Notes |
+|---|---|
+| `mark_washed` / `mark_irrigated` | Action-only (no state). Press triggers the corresponding coordinator action. NB: `mark_irrigated` exists as a **button key** only — there is no service of that name (§7). |
+
+> **Smoke-check rule of thumb:** the ✅-nullable set — `days_since_wash`, `last_washed`, `precip_total_mm`, `worst_condition`, `min_temp`, `max_temp`, `primary_provider_uptime`, `snooze_remaining`, `day_*_score`, `day_*_ok`, `measured_rain_mm`, `rain_gauge_threshold_mm`, `irrigation_switch_state` — may read `unknown` in a healthy install. Everything else reading `unknown` after the first successful poll is a fault.
 
 ---
 
-## 9. Configuration & category presets
+## 9. Config & CATEGORY_PRESETS
 
-<!-- TODO(peer): config flow (create + options + reconfigure), the customize
-     path, and the full CATEGORY_PRESETS table. Preset keys are ONLY: days,
-     precip_threshold_mm, freeze_check, invert, wind_threshold_kmh, icon, and
-     (laundry only) forecast_type=hourly; everyone else inherits
-     DEFAULT_FORECAST_TYPE="daily". There are NO per-category weights and NO
-     per-category bad_conditions — scoring weights are GLOBAL defaults
-     (DEFAULT_PRECIP_WEIGHT=40 / FREEZE=30 / CONDITION=30, const.py), overridable
-     only via the customize flow (CONF_PRECIP_WEIGHT etc. in entry.options), not
-     presets. invert categories: solar_panels (days:0) and garden_irrigation;
-     both omit wind_threshold_kmh. wind_threshold is seeded into NEW entries
-     only, never applied retroactively. CONF_CATEGORY lives in entry.data, never
-     entry.options. Add a note that weights are global, not per-category (does
-     not contradict §3, which already states weight defaults + customize
-     overrides). Source: config_flow.py, const.py. -->
+**Source of truth:** `const.py` (`CATEGORY_PRESETS`, `DEFAULT_*`), `config_flow.py`.
+
+A category seeds thresholds at setup; the user may then override individual values. **Scoring weights are global, not per-category** (`DEFAULT_PRECIP_WEIGHT = 40`, `DEFAULT_FREEZE_WEIGHT = 30`, `DEFAULT_CONDITION_WEIGHT = 30`). Presets carry **no** `weights` and **no** `bad_conditions` key — those are not per-category.
+
+Preset keys actually present per category: `days`, `precip_threshold_mm`, `freeze_check`, `invert`, `wind_threshold_kmh` (absent on inverted categories), `icon`, and `forecast_type` (only where overridden).
+
+| Category | days | precip_mm | freeze_check | invert | wind_kmh | forecast_type |
+|---|---|---|---|---|---|---|
+| `car` (default) | 3 | 0.2 | ✓ | — | 35 | daily |
+| `motorcycle` | 2 | 0.5 | ✓ | — | 35 | daily |
+| `bicycle` | 2 | 0.8 | — | — | 40 | daily |
+| `boat` | 5 | 0.1 | ✓ | — | 35 | daily |
+| `rv_camper` | 5 | 0.1 | ✓ | — | 35 | daily |
+| `windows_house` | 1 | 1.0 | — | — | 25 | daily |
+| `laundry` | 7 | 0.1 | ✓ | — | 50 | **hourly** |
+| `patio_deck` | 2 | 0.5 | — | — | 35 | daily |
+| `solar_panels` | **0** | 0.0 | — | **✓ inverted** | — | daily |
+| `garden_irrigation` | 1 | 2.0 | — | **✓ inverted** | — | daily |
+| `custom` | 3 | 0.2 | ✓ | — | 30 | daily |
+
+- **Defaults:** `DEFAULT_CATEGORY = "car"`, `DEFAULT_FORECAST_TYPE = "daily"`, `DEFAULT_FREEZE_TEMP_C = 0.0`.
+- **Inverted categories** (`invert: True`) — `solar_panels`, `garden_irrigation` — flip the verdict: rain is *wanted*, so "don't wash" logic becomes "don't irrigate / rain is coming" (cross-ref §3 inverted logic).
+- `solar_panels` with `days: 0` evaluates current conditions only (no multi-day horizon).
+- Only `laundry` uses `hourly` forecast; every other category inherits `daily`.
 
 ---
 
 ## 10. Storage & persistence
 
-<!-- TODO(peer): what WashWiseStore persists (wash log, snooze_until, provider
-     health, last real verdict), load/save timing, and what is NOT persisted
-     (_last_decision — hence the silent-first-decision rule in §2). Note the
-     provider-health flash-wear fix (no per-tick .storage writes). Source:
-     storage.py, coordinator.py. -->
+**Source of truth:** `storage.py`, `coordinator.py` (`async_shutdown`).
+
+Backed by HA `Store` (`STORAGE_VERSION = 1`, key `washwise.{entry_id}`). A single in-memory cache fronts every read; mutators route through it so redundant `Store.async_load()` calls are avoided.
+
+### 10.1 Persisted (survives restart)
+
+`StoredData`: `wash_log`, `snooze_until`, `last_failover_{ts,from,to}`, `provider_health` (per-entity success/failure counts, last success/failure ts, last error, last seen).
+
+Mutators: `append_wash`, `set_snooze`, `record_failover`, `update_provider_health`, `gc_stale_health`, `flush_health`.
+
+### 10.2 NOT persisted (in-memory only)
+
+`_last_decision` and `_last_real_decision` (§6) live only in the coordinator. On restart there is no cached verdict → the first decision after boot is "silent" (fires no change event — cross-ref §2 silent-first-decision).
+
+### 10.3 Provider-health flash-wear fix (#56)
+
+Writing provider health every tick wore SD/flash storage. Fix:
+
+- A **transition** = an ok↔fail flip, **or** a change in the error string (first sighting of a provider also counts). Transitions are written to disk immediately.
+- A **counter-only bump** (same outcome, same error) accrues **in memory** (`_health_dirty = True`) with **no disk write**.
+- In-memory counters are flushed to disk on the periodic GC cadence and at **shutdown** (`flush_health` in `async_shutdown`, non-fatal on error).
+- Contract pinned by assert: *every failure must carry a non-None error string* — otherwise a later call mis-infers `was_ok` and skips a real fail→fail flush. All coordinator call sites honour it.
+- `gc_stale_health` drops health records for entities removed from config after `STALE_PROVIDER_TTL_DAYS = 30`.
+
