@@ -335,20 +335,20 @@ Services are registered in `async_register_services` and torn down in `async_unr
 
 This section is the **authoritative allowlist** for the smoke health check: an entity reading `unknown` is a problem **only if it is not listed here as legitimately nullable**. "Nullable (by design)" = there exists a valid runtime state in which the entity correctly reads `unknown`.
 
-> **Key vs entity_id suffix.** The smoke check matches on the live **`entity_id` suffix** (slugified display name), **not** the internal translation_key. The two differ for eight diagnostic sensors — the "entity_id suffix" column below gives both. For every row not listed in that column, suffix = key.
+> **Key vs entity_id suffix.** The smoke check matches on the live **`entity_id` suffix** (slugified display name), **not** the internal translation_key. The two differ for many sensors — the "entity_id suffix" column gives the live suffix wherever it differs from the key; a blank cell means suffix = key.
 
 ### 8.1 Sensors
 
 | Entity key | entity_id suffix (if different) | Type | Reads `unknown` when… | Nullable by design? |
 |---|---|---|---|---|
-| `score` | | int (%) | decision is None | pre-first-decision only |
+| `score` | `wash_score` | int (%) | decision is None | pre-first-decision only |
 | `reason` | | str (enum) | decision is None | pre-first-decision only |
 | `wash_status` | | str (enum) | — (falls back to `no_data`) | **never None** |
 | `should_wash_status` | | str (enum) | — (falls back to `no_data`) | **never None** |
 | `days_until_wash` | `days_until_possible_wash` | int (days) | decision is None, **or** `decision.days_until_wash` is None (no future wash window: washable now, or every analyzed day blocked, or inverted with no rain) | ✅ **nullable** |
 | `days_since_wash` | `days_since_last_wash` | int (days) | **no wash ever logged** | ✅ **nullable** |
 | `last_washed` | | datetime | **wash log empty / no timestamp** | ✅ **nullable** |
-| `wash_count_30d` | | int | store not ready | pre-ready only |
+| `wash_count_30d` | `wash_count_30_days` | int | store not ready | pre-ready only |
 | `active_provider` | | str | `active_provider_label` is None | transient |
 | `last_update` | | datetime | `last_update_success_time` is None | pre-first-success |
 | `days_analyzed` / `hours_analyzed` | | int | decision is None | pre-first-decision only |
@@ -375,6 +375,8 @@ This section is the **authoritative allowlist** for the smoke health check: an e
 | `irrigation_suppressed` | `coordinator.data` is None | pre-first-decision only |
 | `forecast_blocks_irrigation` | `coordinator.data` is None | pre-first-decision only |
 | `irrigation_switch_state` | `coordinator.irrigation_switch_state` is None (switch never set) | ✅ **nullable** |
+
+Entity_id suffixes: `can_wash`, `should_wash`, `irrigation_suppressed`, `forecast_blocks_irrigation`, `irrigation_switch_state` match their keys; `freeze_risk` → `freeze_risk_in_forecast`; `day_{i+1}_ok` resolves to `day_1_ok`, `day_2_ok`, … (placeholder).
 
 ### 8.3 Buttons
 
