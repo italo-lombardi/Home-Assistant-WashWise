@@ -367,8 +367,10 @@ def _parse_time(value: Any) -> date | None:
                 return date.fromisoformat(text)
             except ValueError:
                 return None
-        # Date-time string: normalize to local (aware → convert, naive → assume
-        # local) before taking the date. A plain date string has no time/tz and
-        # is returned verbatim above.
+        # Normalize to local before taking the date: aware → convert, naive →
+        # assume local (HA convention). A date-only string like "2026-06-11"
+        # parses here as naive midnight, so as_local leaves its date unchanged;
+        # the date.fromisoformat fallback above only catches strings datetime
+        # cannot parse at all.
         return dt_util.as_local(parsed).date()
     return None
