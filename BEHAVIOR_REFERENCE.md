@@ -251,8 +251,10 @@ load-bearing:
   Many providers prepend an already-elapsed day — e.g. **yesterday is still in
   the daily forecast just after local midnight**.
 - **Filter** removes any day before the local date (`today = dt_util.now().date()`,
-  HA-local timezone — the forecast carries local calendar dates, so the stale
-  filter must anchor on the local date, not UTC).
+  HA-local timezone). Forecast dates are normalized to the local timezone when
+  parsed (`weather_source._parse_time` runs each timestamp through
+  `dt_util.as_local` before taking its date), so the stale filter can anchor on
+  the local date rather than the provider's or UTC.
 - **Cap** to the configured horizon **last**.
 
 **Why the order is load-bearing.** Capping *before* filtering would spend a
