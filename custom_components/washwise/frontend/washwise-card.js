@@ -211,6 +211,7 @@ const cardStyles = css`
   }
 
   .ww-day .label {
+    white-space: nowrap;
     font-weight: 600;
     color: var(--ww-fg);
   }
@@ -465,6 +466,7 @@ const I18N = {
     "irr_bad_current_condition": "Bad current weather — skip",
     "irr_raining_now": "Raining now — skip",
     "irr_wind": "High wind — skip",
+    "irr_gauge": "Measured rain above threshold — skip",
     "diagnostics": "Diagnostics",
     "diag_reason": "Reason",
     "diag_score": "Score",
@@ -573,6 +575,7 @@ const I18N = {
     "irr_bad_current_condition": "Лошо текущо време — пропуснете",
     "irr_raining_now": "Вали дъжд — пропуснете",
     "irr_wind": "Силен вятър — пропуснете",
+    "irr_gauge": "Измерени валежи над прага — пропуснете",
     "diagnostics": "Диагностика",
     "diag_reason": "Причина",
     "diag_score": "Оценка",
@@ -681,6 +684,7 @@ const I18N = {
     "irr_bad_current_condition": "Mal temps actual — omet",
     "irr_raining_now": "Plou ara — omet",
     "irr_wind": "Vent fort — omet",
+    "irr_gauge": "Pluja mesurada per sobre del llindar — omet",
     "diagnostics": "Diagnòstic",
     "diag_reason": "Motiu",
     "diag_score": "Puntuació",
@@ -789,6 +793,7 @@ const I18N = {
     "irr_bad_current_condition": "Špatné aktuální počasí — přeskočit",
     "irr_raining_now": "Právě prší — přeskočit",
     "irr_wind": "Silný vítr — přeskočit",
+    "irr_gauge": "Naměřené srážky nad prahem — přeskočit",
     "diagnostics": "Diagnostika",
     "diag_reason": "Důvod",
     "diag_score": "Skóre",
@@ -897,6 +902,7 @@ const I18N = {
     "irr_bad_current_condition": "Dårligt aktuelt vejr — spring over",
     "irr_raining_now": "Det regner nu — spring over",
     "irr_wind": "Kraftig vind — spring over",
+    "irr_gauge": "Målt nedbør over tærsklen — spring over",
     "diagnostics": "Diagnostik",
     "diag_reason": "Årsag",
     "diag_score": "Score",
@@ -1005,6 +1011,7 @@ const I18N = {
     "irr_bad_current_condition": "Aktuell schlechtes Wetter — aussetzen",
     "irr_raining_now": "Es regnet gerade — aussetzen",
     "irr_wind": "Starker Wind — aussetzen",
+    "irr_gauge": "Gemessener Niederschlag über der Schwelle — aussetzen",
     "diagnostics": "Diagnose",
     "diag_reason": "Grund",
     "diag_score": "Punktzahl",
@@ -1113,6 +1120,7 @@ const I18N = {
     "irr_bad_current_condition": "Κακός τρέχων καιρός — παράλειψη",
     "irr_raining_now": "Βρέχει τώρα — παράλειψη",
     "irr_wind": "Ισχυρός άνεμος — παράλειψη",
+    "irr_gauge": "Μετρημένη βροχόπτωση πάνω από το όριο — παράλειψη",
     "diagnostics": "Διαγνωστικά",
     "diag_reason": "Αιτία",
     "diag_score": "Βαθμολογία",
@@ -1221,6 +1229,7 @@ const I18N = {
     "irr_bad_current_condition": "Mal tiempo actual — omitir",
     "irr_raining_now": "Lloviendo ahora — omitir",
     "irr_wind": "Viento fuerte — omitir",
+    "irr_gauge": "Lluvia medida por encima del umbral — omitir",
     "diagnostics": "Diagnóstico",
     "diag_reason": "Motivo",
     "diag_score": "Puntuación",
@@ -1329,6 +1338,7 @@ const I18N = {
     "irr_bad_current_condition": "Huono nykyinen sää — ohita",
     "irr_raining_now": "Sataa nyt — ohita",
     "irr_wind": "Kova tuuli — ohita",
+    "irr_gauge": "Mitattu sademäärä ylittää kynnyksen — ohita",
     "diagnostics": "Diagnostiikka",
     "diag_reason": "Syy",
     "diag_score": "Pisteet",
@@ -1437,6 +1447,7 @@ const I18N = {
     "irr_bad_current_condition": "Mauvaise météo actuelle — passer",
     "irr_raining_now": "Il pleut — passer",
     "irr_wind": "Vent fort — passer",
+    "irr_gauge": "Pluie mesurée au-dessus du seuil — passer",
     "diagnostics": "Diagnostic",
     "diag_reason": "Raison",
     "diag_score": "Score",
@@ -1545,6 +1556,7 @@ const I18N = {
     "irr_bad_current_condition": "Loši trenutni vremenski uvjeti — preskoči",
     "irr_raining_now": "Trenutno pada kiša — preskoči",
     "irr_wind": "Jak vjetar — preskoči",
+    "irr_gauge": "Izmjerena kiša iznad praga — preskoči",
     "diagnostics": "Dijagnostika",
     "diag_reason": "Razlog",
     "diag_score": "Rezultat",
@@ -1653,6 +1665,7 @@ const I18N = {
     "irr_bad_current_condition": "Rossz jelenlegi időjárás — kihagy",
     "irr_raining_now": "Most esik az eső — kihagy",
     "irr_wind": "Erős szél — kihagy",
+    "irr_gauge": "Mért csapadék a küszöb felett — kihagy",
     "diagnostics": "Diagnosztika",
     "diag_reason": "Ok",
     "diag_score": "Pontszám",
@@ -1761,6 +1774,7 @@ const I18N = {
     "irr_bad_current_condition": "Maltempo attuale — salta",
     "irr_raining_now": "Piove ora — salta",
     "irr_wind": "Vento forte — salta",
+    "irr_gauge": "Pioggia misurata sopra la soglia — salta",
     "diagnostics": "Diagnostica",
     "diag_reason": "Motivo",
     "diag_score": "Punteggio",
@@ -1869,6 +1883,7 @@ const I18N = {
     "irr_bad_current_condition": "現在悪天候 — スキップ",
     "irr_raining_now": "現在降雨中 — スキップ",
     "irr_wind": "強風 — スキップ",
+    "irr_gauge": "実測降水量がしきい値以上 — スキップ",
     "diagnostics": "診断",
     "diag_reason": "理由",
     "diag_score": "スコア",
@@ -1977,6 +1992,7 @@ const I18N = {
     "irr_bad_current_condition": "현재 나쁜 날씨 — 건너뛰기",
     "irr_raining_now": "현재 비 내리는 중 — 건너뛰기",
     "irr_wind": "강풍 — 건너뛰기",
+    "irr_gauge": "측정 강수량이 임계값 이상 — 건너뛰기",
     "diagnostics": "진단",
     "diag_reason": "이유",
     "diag_score": "점수",
@@ -2085,6 +2101,7 @@ const I18N = {
     "irr_bad_current_condition": "Dabar blogas oras — praleisti",
     "irr_raining_now": "Dabar lyja — praleisti",
     "irr_wind": "Stiprus vėjas — praleisti",
+    "irr_gauge": "Išmatuotas lietaus kiekis pasiekė ribą — praleisti",
     "diagnostics": "Diagnostika",
     "diag_reason": "Priežastis",
     "diag_score": "Balas",
@@ -2193,6 +2210,7 @@ const I18N = {
     "irr_bad_current_condition": "Pašlaik slikti laika apstākļi — izlaist",
     "irr_raining_now": "Pašlaik līst — izlaist",
     "irr_wind": "Spēcīgs vējš — izlaist",
+    "irr_gauge": "Izmērītais lietus ir sasniedzis slieksni — izlaist",
     "diagnostics": "Diagnostika",
     "diag_reason": "Iemesls",
     "diag_score": "Punktu skaits",
@@ -2301,6 +2319,7 @@ const I18N = {
     "irr_bad_current_condition": "Dårlig vær akkurat nå — hopp over",
     "irr_raining_now": "Regner nå — hopp over",
     "irr_wind": "Sterk vind — hopp over",
+    "irr_gauge": "Målt regn over terskelen — hopp over",
     "diagnostics": "Diagnostikk",
     "diag_reason": "Årsak",
     "diag_score": "Poengsum",
@@ -2409,6 +2428,7 @@ const I18N = {
     "irr_bad_current_condition": "Slecht actueel weer — overslaan",
     "irr_raining_now": "Het regent nu — overslaan",
     "irr_wind": "Harde wind — overslaan",
+    "irr_gauge": "Gemeten regen boven de drempel — overslaan",
     "diagnostics": "Diagnostiek",
     "diag_reason": "Reden",
     "diag_score": "Score",
@@ -2517,6 +2537,7 @@ const I18N = {
     "irr_bad_current_condition": "Zła bieżąca pogoda — pomiń",
     "irr_raining_now": "Teraz pada deszcz — pomiń",
     "irr_wind": "Silny wiatr — pomiń",
+    "irr_gauge": "Zmierzony deszcz powyżej progu — pomiń",
     "diagnostics": "Diagnostyka",
     "diag_reason": "Przyczyna",
     "diag_score": "Wynik",
@@ -2625,6 +2646,7 @@ const I18N = {
     "irr_bad_current_condition": "Tempo ruim atual — pular",
     "irr_raining_now": "Chovendo agora — pular",
     "irr_wind": "Vento forte — pular",
+    "irr_gauge": "Chuva medida acima do limite — pular",
     "diagnostics": "Diagnóstico",
     "diag_reason": "Motivo",
     "diag_score": "Pontuação",
@@ -2733,6 +2755,7 @@ const I18N = {
     "irr_bad_current_condition": "Vreme curentă nefavorabilă — omiteți",
     "irr_raining_now": "Plouă acum — omiteți",
     "irr_wind": "Vânt puternic — omiteți",
+    "irr_gauge": "Precipitații măsurate peste prag — omiteți",
     "diagnostics": "Diagnosticare",
     "diag_reason": "Motiv",
     "diag_score": "Scor",
@@ -2841,6 +2864,7 @@ const I18N = {
     "irr_bad_current_condition": "Плохая текущая погода — пропустите",
     "irr_raining_now": "Сейчас идёт дождь — пропустите",
     "irr_wind": "Сильный ветер — пропустите",
+    "irr_gauge": "Измеренные осадки выше порога — пропустите",
     "diagnostics": "Диагностика",
     "diag_reason": "Причина",
     "diag_score": "Оценка",
@@ -2949,6 +2973,7 @@ const I18N = {
     "irr_bad_current_condition": "Zlé aktuálne počasie — vynechajte",
     "irr_raining_now": "Práve prší — vynechajte",
     "irr_wind": "Silný vietor — vynechajte",
+    "irr_gauge": "Namerané zrážky nad prahom — vynechajte",
     "diagnostics": "Diagnostika",
     "diag_reason": "Dôvod",
     "diag_score": "Skóre",
@@ -3057,6 +3082,7 @@ const I18N = {
     "irr_bad_current_condition": "Dåligt väder just nu — hoppa över",
     "irr_raining_now": "Regnar nu — hoppa över",
     "irr_wind": "Hård vind — hoppa över",
+    "irr_gauge": "Uppmätt regn över tröskeln — hoppa över",
     "diagnostics": "Diagnostik",
     "diag_reason": "Orsak",
     "diag_score": "Poäng",
@@ -3165,6 +3191,7 @@ const I18N = {
     "irr_bad_current_condition": "Mevcut hava kötü — atlayın",
     "irr_raining_now": "Şu anda yağmur yağıyor — atlayın",
     "irr_wind": "Güçlü rüzgar — atlayın",
+    "irr_gauge": "Ölçülen yağmur eşiğin üzerinde — atlayın",
     "diagnostics": "Tanılama",
     "diag_reason": "Neden",
     "diag_score": "Puan",
@@ -3273,6 +3300,7 @@ const I18N = {
     "irr_bad_current_condition": "Несприятлива поточна погода — пропустіть",
     "irr_raining_now": "Зараз іде дощ — пропустіть",
     "irr_wind": "Сильний вітер — пропустіть",
+    "irr_gauge": "Виміряний дощ вище порогу — пропустіть",
     "diagnostics": "Діагностика",
     "diag_reason": "Причина",
     "diag_score": "Оцінка",
@@ -3381,6 +3409,7 @@ const I18N = {
     "irr_bad_current_condition": "当前天气恶劣——跳过",
     "irr_raining_now": "正在下雨——跳过",
     "irr_wind": "大风——跳过",
+    "irr_gauge": "实测降雨超过阈值——跳过",
     "diagnostics": "诊断",
     "diag_reason": "原因",
     "diag_score": "评分",
@@ -3489,6 +3518,7 @@ const I18N = {
     "irr_bad_current_condition": "目前天氣惡劣——跳過",
     "irr_raining_now": "正在下雨——跳過",
     "irr_wind": "強風——跳過",
+    "irr_gauge": "實測降雨超過臨界值——跳過",
     "diagnostics": "診斷",
     "diag_reason": "原因",
     "diag_score": "分數",
@@ -3974,9 +4004,17 @@ class WashWiseCard extends LitElement {
         ? this._shouldWashStateObj()
         : null;
     const useShould = gateObj != null;
+    // Irrigation: the real outcome is irrigation_suppressed (forecast OR rain
+    // gauge), not can_wash (forecast only). Fall back to can_wash when the
+    // suppressed sensor is missing.
+    const suppressedObj = isIrrigation ? this._irrigationSuppressedObj(cfg) : null;
     const verdict = useShould
       ? this._shouldWashVerdict(gateObj)
-      : this._verdict(stateObj, isIrrigation);
+      : suppressedObj
+        ? (suppressedObj.state === "on" ? "bad" : "ok")
+        : this._verdict(stateObj, isIrrigation);
+    // Suppressed while the forecast is clear (can_wash off) = the gauge did it.
+    const gaugeSuppressed = suppressedObj?.state === "on" && stateObj.state === "off";
     const score = this._score(stateObj);
     const friendly = cfg.name ?? cardTitle(this.hass, cfg.entity) ?? cfg.entity;
     const snoozed = stateObj.attributes.reason === "snoozed";
@@ -3989,7 +4027,7 @@ class WashWiseCard extends LitElement {
         <div class="ww-card">
           ${this._renderHeader(friendly, headerVerdict, isIrrigation, useShould)}
           ${cfg.show_score_gauge && !snoozed ? this._renderGauge(score, verdict) : nothing}
-          ${cfg.show_reason ? this._renderReason(stateObj, isIrrigation, useShould ? gateObj : null, verdict) : nothing}
+          ${cfg.show_reason ? this._renderReason(stateObj, isIrrigation, useShould ? gateObj : null, verdict, gaugeSuppressed) : nothing}
           ${cfg.show_last_washed ? this._renderLastWashed() : nothing}
           ${isIrrigation ? this._renderRainGauge(cfg) : nothing}
           ${cfg.show_forecast_strip
@@ -4063,7 +4101,7 @@ class WashWiseCard extends LitElement {
     `;
   }
 
-  _renderReason(stateObj, isIrrigation = false, gateObj = null, verdict = null) {
+  _renderReason(stateObj, isIrrigation = false, gateObj = null, verdict = null, gaugeSuppressed = false) {
     const reason = stateObj.attributes.reason;
     if (!reason) return nothing;
     if (reason === "snoozed") {
@@ -4138,7 +4176,9 @@ class WashWiseCard extends LitElement {
       }
     }
     const reasonLabel = isIrrigation
-      ? this._irrigationReason(reason)
+      ? gaugeSuppressed
+        ? tr(this.hass, "irr_gauge")
+        : this._irrigationReason(reason)
       : prettyReason(this.hass, reason);
     return html`
       <div class="ww-row">
@@ -4190,6 +4230,13 @@ class WashWiseCard extends LitElement {
         cfg.irrigation_suppressed_sensor ??
         (base ? `binary_sensor.${base}_irrigation_suppressed` : null),
     };
+  }
+
+  // irrigation_suppressed sibling state object, or null when missing/unavailable.
+  _irrigationSuppressedObj(cfg) {
+    const id = this._irrigationIds(cfg).suppressed;
+    const s = id ? this.hass?.states?.[id] : null;
+    return s && (s.state === "on" || s.state === "off") ? s : null;
   }
 
   _renderRainGauge(cfg) {

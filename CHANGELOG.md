@@ -32,6 +32,7 @@ All notable changes to this project will be documented in this file.
 - **Card:** follows the Home Assistant theme in auto mode, shows the rain-gauge row by default in irrigation mode, and keeps "Last washed … ago" up to date.
 - **Card is translated and unit-aware.** All card text and the visual editor follow your Home Assistant language (all 28 translated languages), reason and weather-condition names come from Home Assistant's own translations, temperatures, wind and rain follow your unit system (°C/°F, km/h/mph, mm/in), and the title no longer keeps a localized "can wash" suffix. "Last washed … ago" uses your language's date formatting.
 - **Card (irrigation mode):** the reason reads *Raining now — skip* instead of wash wording, and the diagnostics score is coloured by the badge verdict instead of the inverted raw score.
+- **Card (irrigation mode):** the badge and its colour follow *Irrigation suppressed* (forecast **or** rain gauge) instead of the forecast alone, and a gauge-driven skip reads *Measured rain above threshold — skip* instead of *No rain forecast — irrigate*. Hourly forecast tile labels no longer wrap.
 - **Hourly entries (Laundry):** the card's forecast tiles are labelled by hour instead of repeating one weekday, and the diagnostics say *Hours analyzed*.
 - **Most severe forecast condition** is a translated enum sensor instead of showing the raw weather condition key.
 

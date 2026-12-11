@@ -360,3 +360,69 @@ test("shouldUpdate re-renders when translations or the unit system change", () =
   assert.equal(Card.prototype.shouldUpdate.call(mk({ config: { unit_system: imperial } }), changed), true, "units");
   assert.equal(Card.prototype.shouldUpdate.call(mk({}), changed), false, "nothing changed");
 });
+
+// ── irrigation badge/reason follow irrigation_suppressed (forecast OR gauge) ──
+
+const IRR_CAN_WASH = "binary_sensor.garden_can_wash";
+const IRR_SUPPRESSED = "binary_sensor.garden_irrigation_suppressed";
+
+function renderIrrigation(lang, canWash, suppressed) {
+  const states = {
+    [IRR_CAN_WASH]: { entity_id: IRR_CAN_WASH, state: canWash, attributes: { reason: canWash === "on" ? "rain" : "clear" } },
+  };
+  if (suppressed) states[IRR_SUPPRESSED] = { state: suppressed, attributes: {} };
+  const self = {
+    hass: mkHass(lang, { states }),
+    _config: { entity: IRR_CAN_WASH, mode: "irrigation" },
+    _mergedConfig: Card.prototype._mergedConfig,
+    _mountedAt: 1,
+    _loadingTimer: null,
+    _applyHostAttributes() {},
+    _hostStyle: () => ({}),
+    _verdict: Card.prototype._verdict,
+    _score: Card.prototype._score,
+    _irrigationIds: Card.prototype._irrigationIds,
+    _irrigationSuppressedObj: Card.prototype._irrigationSuppressedObj,
+    _irrigationReason: Card.prototype._irrigationReason,
+    _renderHeader: Card.prototype._renderHeader,
+    _renderReason: Card.prototype._renderReason,
+    _renderGauge: () => "",
+    _renderLastWashed: () => "",
+    _renderRainGauge: () => "",
+    _renderForecastStrip: () => "",
+    _renderDiagnostics: () => "",
+    _renderActions: () => "",
+    _shouldWashStateObj: () => null,
+  };
+  return Card.prototype.render.call(self).__html;
+}
+
+test("irrigation badge and reason follow irrigation_suppressed, not just the forecast", () => {
+  // Gauge-only suppression: forecast clear (can_wash off), suppressed on.
+  const gauge = renderIrrigation("de", "off", "on");
+  assert.match(gauge, /class="ww-badge bad"/);
+  assert.ok(gauge.includes(I18N.de.badge_skip), "badge says skip");
+  assert.ok(gauge.includes(I18N.de.irr_gauge), "gauge-specific reason");
+  assert.ok(!gauge.includes(I18N.de.irr_clear), "no 'no rain forecast — irrigate' text");
+
+  // Forecast-driven suppression keeps the forecast wording.
+  const forecast = renderIrrigation("de", "on", "on");
+  assert.match(forecast, /class="ww-badge bad"/);
+  assert.ok(forecast.includes(I18N.de.irr_rain));
+  assert.ok(!forecast.includes(I18N.de.irr_gauge));
+
+  // Not suppressed: irrigate, existing text.
+  const go = renderIrrigation("de", "off", "off");
+  assert.match(go, /class="ww-badge ok"/);
+  assert.ok(go.includes(I18N.de.badge_irrigate));
+  assert.ok(go.includes(I18N.de.irr_clear));
+
+  // Sensor missing: falls back to the can_wash-driven behaviour.
+  const missing = renderIrrigation("de", "off", null);
+  assert.match(missing, /class="ww-badge ok"/);
+  assert.ok(missing.includes(I18N.de.irr_clear));
+});
+
+test("forecast tile labels never wrap", () => {
+  assert.match(SRC, /\.ww-day \.label \{[^}]*white-space: nowrap/);
+});
