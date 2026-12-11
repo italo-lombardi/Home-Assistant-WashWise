@@ -113,6 +113,7 @@ def _make_coordinator(
     """
     return SimpleNamespace(
         data=decision,
+        forecast_type="daily",
         last_update_success=decision is not None,
         active_weather_entity=active_weather_entity,
         async_add_listener=lambda update_callback, context=None: lambda: None,
@@ -273,6 +274,8 @@ def test_can_wash_attributes_populated() -> None:
     assert attrs["score"] == 72
     assert attrs["reason"] == "clear"
     assert attrs["active_weather_entity"] == "weather.home"
+    # The card labels tiles by hour only when it knows the forecast type.
+    assert attrs["forecast_type"] == "daily"
     # should_wash gate inputs are surfaced here too (card diagnostics read them
     # even in can_wash verdict mode).
     assert attrs["min_days"] == 7

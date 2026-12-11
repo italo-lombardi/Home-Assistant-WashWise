@@ -31,9 +31,9 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.washwise.const import (
     CONF_BAD_CONDITIONS,
-    CONF_DAYS,
     CONF_CATEGORY,
     CONF_CUSTOMIZE_THRESHOLDS,
+    CONF_DAYS,
     CONF_FORECAST_TYPE,
     CONF_NAME,
     CONF_SCAN_INTERVAL_MINUTES,
@@ -2435,3 +2435,22 @@ def test_resolve_thresholds_keeps_explicit_empty_bad_conditions(hass: HomeAssist
     thresholds, _invert = coord._resolve_thresholds()
 
     assert thresholds["bad_conditions"] == []
+
+
+@freeze_time(FROZEN_NOW)
+async def test_forecast_type_exposed_after_walk(hass: HomeAssistant) -> None:
+    """The coordinator reports the forecast type it fetched with."""
+    entry = _make_entry(
+        ["weather.primary"],
+        category="laundry",
+        customize=True,
+        options={CONF_FORECAST_TYPE: "hourly"},
+    )
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+    assert coord.forecast_type is None
+    with contextlib.ExitStack() as stack:
+        for p in _sunny_patch():
+            stack.enter_context(p)
+        await coord._async_update_data()
+    assert coord.forecast_type == "hourly"

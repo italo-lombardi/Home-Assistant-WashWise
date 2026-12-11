@@ -104,6 +104,8 @@ class ForecastDay:
     temp_max_c: float | None
     wind_speed_kmh: float | None = None
     raw: dict[str, Any] = field(default_factory=dict)
+    # Slot start (HA-local, aware) for hourly rows; None for daily rows.
+    start: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -470,6 +472,7 @@ def _walk_forecast(
         forecast_summary.append(
             {
                 "date": day.date.isoformat() if day.date is not None else None,
+                "datetime": day.start.isoformat() if day.start is not None else None,
                 "condition": cond,
                 "precipitation": precip,
                 "temp_min": tmin,

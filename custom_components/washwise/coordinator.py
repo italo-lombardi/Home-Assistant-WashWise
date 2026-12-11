@@ -131,6 +131,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         # Bus events queued by _set_decision, fired after listeners (entities)
         # have written their new state, so automations see current state.
         self._pending_events: list[tuple[str, dict[str, Any]]] = []
+        self._forecast_type: str | None = None
         self._unsub_registry: CALLBACK_TYPE | None = None
         self._unsub_state: CALLBACK_TYPE | None = None
         self._unsub_gauge: CALLBACK_TYPE | None = None
@@ -191,6 +192,11 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
     def enabled(self) -> bool:
         """Return whether the coordinator is currently running updates."""
         return self._enabled
+
+    @property
+    def forecast_type(self) -> str | None:
+        """Forecast type ("daily" / "hourly") used by the last provider walk."""
+        return self._forecast_type
 
     @property
     def active_weather_entity(self) -> str | None:
@@ -416,6 +422,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
             )
             preset = CATEGORY_PRESETS.get(category, CATEGORY_PRESETS[DEFAULT_CATEGORY])
             forecast_type = preset.get("forecast_type", DEFAULT_FORECAST_TYPE)
+        self._forecast_type = forecast_type
         thresholds, invert = self._resolve_thresholds()
         horizon = int(thresholds.get("days", 3))
 
@@ -486,6 +493,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                         temp_max_c=fd.temp_max_c,
                         wind_speed_kmh=fd.wind_speed_kmh,
                         raw=dict(fd.raw or {}),
+                        start=fd.start,
                     )
                     for fd in forecast
                 ],

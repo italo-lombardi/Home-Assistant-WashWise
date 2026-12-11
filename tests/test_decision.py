@@ -813,3 +813,22 @@ def test_requested_days_but_no_rows_is_still_no_data() -> None:
     result = compute(cur, [], _thresholds(days=2), invert=True, now=NOW)
 
     assert result.reason == REASON_NO_DATA
+
+
+def test_summary_carries_slot_datetime_when_present() -> None:
+    """forecast_summary exposes each slot's start (hourly) or None (daily)."""
+    cur = CurrentWeather(condition="sunny", temperature_c=20.0)
+    start = datetime(2026, 6, 11, 14, 0, tzinfo=UTC)
+    hourly = ForecastDay(
+        date=TODAY,
+        condition="sunny",
+        precipitation_mm=0.0,
+        temp_min_c=None,
+        temp_max_c=20.0,
+        start=start,
+    )
+
+    result = compute(cur, [hourly, _day(1)], _thresholds(days=2), invert=False, now=NOW)
+
+    assert result.forecast_summary[0]["datetime"] == start.isoformat()
+    assert result.forecast_summary[1]["datetime"] is None

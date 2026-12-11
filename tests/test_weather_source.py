@@ -755,3 +755,44 @@ async def test_daily_midnight_utc_keeps_calendar_date(hass: HomeAssistant, tz: s
         assert hourly[0].date == expected
     finally:
         dt_util.set_default_time_zone(original)
+
+
+async def test_hourly_rows_carry_local_slot_start(hass: HomeAssistant) -> None:
+    """Hourly rows expose the slot start (HA-local); daily rows do not."""
+    from homeassistant.util import dt as dt_util
+
+    entity_id = "weather.home"
+    row = {"datetime": "2026-06-11T14:00:00+00:00", "condition": "sunny"}
+    _register_forecast_service(hass, {entity_id: {"forecast": [row]}})
+    original = dt_util.DEFAULT_TIME_ZONE
+    try:
+        dt_util.set_default_time_zone(dt_util.get_time_zone("Europe/Helsinki"))
+        hourly = await weather_source.get_forecast(hass, entity_id, mode="hourly", days=1)
+        daily = await weather_source.get_forecast(hass, entity_id, mode="daily", days=1)
+    finally:
+        dt_util.set_default_time_zone(original)
+    assert hourly[0].start is not None
+    assert hourly[0].start.isoformat() == "2026-06-11T17:00:00+03:00"
+    assert daily[0].start is None
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("2026-06-11T14:00:00Z", "2026-06-11T14:00:00+00:00"),
+        (datetime(2026, 6, 11, 14, tzinfo=UTC_TZ), "2026-06-11T14:00:00+00:00"),
+        (
+            int(datetime(2026, 6, 11, 14, tzinfo=UTC_TZ).timestamp() * 1000),
+            "2026-06-11T14:00:00+00:00",
+        ),
+        ("2026-06-11", None),
+        ("not-a-dateTtime", None),
+        (True, None),
+        (1e300, None),
+        (None, None),
+    ],
+)
+def test_parse_start_inputs(value: Any, expected: str | None) -> None:
+    """_parse_start mirrors _parse_time's inputs and returns a local datetime."""
+    result = weather_source._parse_start(value)
+    assert (result.isoformat() if result else None) == expected
