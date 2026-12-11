@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 import pytest_asyncio
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.washwise.const import (
     CONF_CATEGORY,
@@ -23,16 +23,7 @@ from custom_components.washwise.const import (
     DOMAIN,
 )
 
-pytest_plugins = "pytest_homeassistant_custom_component"
-
-
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
-    """Enable loading of custom integrations for every test."""
-    yield
 
 
 @pytest.fixture(autouse=True)
