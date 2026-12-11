@@ -10,7 +10,6 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.washwise import (
     _CARD_INSTALLED_KEY,
     _async_install_card,
-    _update_listener,
     async_migrate_entry,
     async_remove_entry,
     async_setup_entry,
@@ -71,7 +70,8 @@ async def test_async_setup_entry_success(
     )
     mock_refresh.assert_called_once()
     mock_forward.assert_called_once_with(mock_config_entry, PLATFORMS)
-    mock_register_services.assert_called_once_with(hass)
+    # Services are registered once in async_setup, not per entry.
+    mock_register_services.assert_not_called()
     mock_register_frontend.assert_called_once_with(hass)
 
 
@@ -117,18 +117,12 @@ async def test_async_unload_entry_removes_coordinator(
             new_callable=AsyncMock,
             return_value=True,
         ) as mock_unload,
-        patch(
-            "custom_components.washwise.async_unregister_services",
-            new_callable=MagicMock,
-        ) as mock_unregister,
     ):
         result = await async_unload_entry(hass, mock_config_entry)
 
     assert result is True
     assert mock_config_entry.entry_id not in hass.data[DOMAIN]
     mock_unload.assert_called_once_with(mock_config_entry, PLATFORMS)
-    # Last entry removed → services unregistered.
-    mock_unregister.assert_called_once_with(hass)
 
 
 async def test_async_unload_entry_failure_keeps_coordinator(
@@ -214,60 +208,53 @@ async def test_async_remove_entry_swallows_storage_errors(
 # ---------------------------------------------------------------------------
 
 
-async def test_update_listener_triggers_reload(
+async def test_setup_entry_registers_no_update_listener(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
-    """_update_listener calls hass.config_entries.async_reload(entry_id)."""
+    """Reloads come from OptionsFlowWithReload / reconfigure, not a listener.
+
+    An update listener double-reloads on reconfigure (HA warns about it) and
+    raises ValueError with OptionsFlowWithReload.
+    """
     mock_config_entry.add_to_hass(hass)
-
-    with patch.object(
-        hass.config_entries,
-        "async_reload",
-        new_callable=AsyncMock,
-    ) as mock_reload:
-        await _update_listener(hass, mock_config_entry)
-
-    mock_reload.assert_called_once_with(mock_config_entry.entry_id)
-
-
-async def test_update_listener_registered_during_setup(
-    hass: HomeAssistant, mock_config_entry: MockConfigEntry
-) -> None:
-    """async_setup_entry wires the update listener and updating the entry triggers reload."""
-    mock_config_entry.add_to_hass(hass)
-
     with (
         patch.object(
-            WashWiseCoordinator,
-            "async_config_entry_first_refresh",
-            new_callable=AsyncMock,
+            WashWiseCoordinator, "async_config_entry_first_refresh", new_callable=AsyncMock
         ),
-        patch.object(
-            hass.config_entries,
-            "async_forward_entry_setups",
-            new_callable=AsyncMock,
-        ),
-        patch(
-            "custom_components.washwise.async_register_services",
-            new_callable=AsyncMock,
-        ),
-        patch(
-            "custom_components.washwise._async_install_card",
-            new_callable=AsyncMock,
-        ),
+        patch.object(hass.config_entries, "async_forward_entry_setups", new_callable=AsyncMock),
+        patch("custom_components.washwise._async_install_card", new_callable=AsyncMock),
     ):
         await async_setup_entry(hass, mock_config_entry)
+    assert mock_config_entry.update_listeners == []
 
-    with patch.object(
-        hass.config_entries,
-        "async_reload",
-        new_callable=AsyncMock,
-    ) as mock_reload:
-        # Mutate options → triggers update listener.
-        hass.config_entries.async_update_entry(mock_config_entry, options={"changed": True})
+
+async def test_services_registered_in_async_setup(hass: HomeAssistant) -> None:
+    """Services exist even before (or without) a loaded entry."""
+    from custom_components.washwise import async_setup
+
+    await async_setup(hass, {})
+    assert hass.services.has_service(DOMAIN, "mark_washed")
+
+
+async def test_ha_stop_flushes_provider_health(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """HA stop does not unload entries, so setup wires a stop-time shutdown."""
+    from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+
+    mock_config_entry.add_to_hass(hass)
+    with (
+        patch.object(
+            WashWiseCoordinator, "async_config_entry_first_refresh", new_callable=AsyncMock
+        ),
+        patch.object(hass.config_entries, "async_forward_entry_setups", new_callable=AsyncMock),
+        patch("custom_components.washwise._async_install_card", new_callable=AsyncMock),
+    ):
+        await async_setup_entry(hass, mock_config_entry)
+    with patch.object(WashWiseCoordinator, "async_shutdown", new_callable=AsyncMock) as shut:
+        hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
         await hass.async_block_till_done()
-
-    mock_reload.assert_called_once_with(mock_config_entry.entry_id)
+    shut.assert_awaited_once()
 
 
 # ---------------------------------------------------------------------------

@@ -664,3 +664,18 @@ async def test_remove_serializes_with_in_flight_load(store: WashWiseStore) -> No
 
     assert store._data is None
     assert fake_remove.await_count == 1
+
+
+async def test_append_wash_backfill_keeps_log_time_ordered(
+    store: WashWiseStore, utc_now: datetime
+) -> None:
+    """A backdated wash lands in time order, so log[-1] stays the newest."""
+    newest = WashEntry(timestamp=utc_now.isoformat(), source="manual")
+    await store.save(StoredData(wash_log=[newest]))
+
+    await store.append_wash(
+        WashEntry(timestamp=(utc_now - timedelta(days=10)).isoformat(), source="manual")
+    )
+
+    data = await store.load()
+    assert data.wash_log[-1] == newest

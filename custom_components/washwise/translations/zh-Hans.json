@@ -14,7 +14,7 @@
         "data_description": {
           "weather_entities": "选择一个或多个 HA 天气实体。优先使用列表中第一个可用来源；仅当前一个不可用时才尝试下一个。",
           "name": "此 WashWise 实例的友好名称，用作该条目所创建的每个实体的前缀。",
-          "category": "您要清洗的对象。每个类别都内置了合理的默认阈值和默认图标。选择\"自定义\"可从中性默认值开始。",
+          "category": "您要清洗的对象。每个类别都内置了合理的默认阈值和默认图标。选择“自定义”可从中性默认值开始。",
           "customize_thresholds": "开启后可在下一页覆盖类别默认值；关闭则使用所选类别的预设值。",
           "should_wash_min_days": "只有距上次记录的清洗已过去至少这么多整天后，才开启“应当清洗”。设为 0 将禁用此限制，使“应当清洗”与“可以清洗”保持一致。从未清洗过的条目视为已逾期。"
         }
@@ -72,7 +72,7 @@
         "data_description": {
           "weather_entities": "选择一个或多个 HA 天气实体。优先使用列表中第一个可用来源；仅当前一个不可用时才尝试下一个。",
           "name": "此 WashWise 实例的友好名称，用作该条目所创建的每个实体的前缀。",
-          "category": "您要清洗的对象。每个类别都内置了合理的默认阈值和默认图标。选择\"自定义\"可从中性默认值开始。",
+          "category": "您要清洗的对象。每个类别都内置了合理的默认阈值和默认图标。选择“自定义”可从中性默认值开始。",
           "customize_thresholds": "开启后可在下一页覆盖类别默认值；关闭则使用所选类别的预设值。",
           "should_wash_min_days": "只有距上次记录的清洗已过去至少这么多整天后，才开启“应当清洗”。设为 0 将禁用此限制，使“应当清洗”与“可以清洗”保持一致。从未清洗过的条目视为已逾期。"
         }
@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "在未指定明确时长的情况下调用暂停服务时所应用的默认时长。",
-          "temperature_unit": "覆盖用于解读预报温度的单位。\"自动\"从来源天气实体读取（推荐）。仅当提供商元数据有误或缺失时，才手动选择摄氏度 / 华氏度 / 开尔文。"
+          "temperature_unit": "预报温度的备用单位，仅在天气实体自身未报告单位时使用。实体报告的单位始终优先。“自动”使用 Home Assistant 的系统单位。"
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "配置",
-          "description": "要操作的 WashWise 配置条目。"
+          "description": "要操作的 WashWise 配置条目。此项与“实体”二选一，不可同时使用。"
+        },
+        "entity_id": {
+          "name": "实体",
+          "description": "要操作其配置条目的 WashWise 实体。此项与“配置”二选一，不可同时使用。"
         },
         "timestamp": {
           "name": "时间戳",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "暂停",
-      "description": "暂停 WashWise 判断若干小时，未指定时默认为 24 小时。",
+      "description": "暂停 WashWise 判断若干小时。未指定时使用已配置的默认暂停时长（未设置则为 24 小时）。",
       "fields": {
         "entry_id": {
           "name": "配置",
-          "description": "要操作的 WashWise 配置条目。"
+          "description": "要操作的 WashWise 配置条目。此项与“实体”二选一，不可同时使用。"
+        },
+        "entity_id": {
+          "name": "实体",
+          "description": "要操作其配置条目的 WashWise 实体。此项与“配置”二选一，不可同时使用。"
         },
         "hours": {
           "name": "小时数",
-          "description": "暂停的小时数（最少 1 小时），默认为 24。"
+          "description": "暂停的小时数（1-720）。未指定时使用已配置的默认暂停时长（未设置则为 24 小时）。"
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "配置",
-          "description": "要操作的 WashWise 配置条目。"
+          "description": "要操作的 WashWise 配置条目。此项与“实体”二选一，不可同时使用。"
+        },
+        "entity_id": {
+          "name": "实体",
+          "description": "要操作其配置条目的 WashWise 实体。此项与“配置”二选一，不可同时使用。"
         }
       }
     },
     "set_irrigation_switch": {
       "name": "设置灌溉开关",
-      "description": "手动覆盖灌溉程序开关的状态。",
+      "description": "立即打开或关闭已配置的灌溉开关。自动灌溉逻辑会在下次刷新时重新应用其自身状态。",
       "fields": {
         "entry_id": {
           "name": "配置",
-          "description": "要操作的 WashWise garden_irrigation 配置条目。"
+          "description": "要操作的 WashWise garden_irrigation 配置条目。此项与“实体”二选一，不可同时使用。"
+        },
+        "entity_id": {
+          "name": "实体",
+          "description": "要操作其配置条目的 WashWise 实体。此项与“配置”二选一，不可同时使用。"
         },
         "state": {
           "name": "状态",
@@ -264,7 +280,7 @@
     "bad_condition": {
       "options": {
         "lightning-rainy": "雷雨",
-        "rainy": "小雨",
+        "rainy": "下雨",
         "pouring": "大雨",
         "snowy": "降雪",
         "snowy-rainy": "雨夹雪",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "自动（使用来源实体）",
+        "auto": "自动（Home Assistant 系统单位）",
         "celsius": "摄氏度（°C）",
         "fahrenheit": "华氏度（°F）",
         "kelvin": "开尔文（K）"
@@ -319,7 +335,7 @@
           "wind": "大风",
           "bad_condition": "恶劣天气",
           "bad_current_condition": "当前天气恶劣",
-          "dirty_now": "表面脏污——立即清洗",
+          "raining_now": "正在下雨——自然清洁",
           "no_data": "无预报数据",
           "snoozed": "已暂停",
           "unavailable": "不可用"
@@ -329,7 +345,7 @@
         "name": "清洗状态",
         "state": {
           "ok_clear": "是——天气晴好",
-          "ok_dirty_now": "是——表面脏污——立即清洗",
+          "ok_raining_now": "是——正在下雨，自然清洁",
           "ok_rain": "是——预计降雨",
           "ok_freeze": "是——预计结冰",
           "ok_snow": "是——预计降雪",
@@ -350,7 +366,7 @@
         "name": "是否该清洗状态",
         "state": {
           "ok_clear": "立即清洗——天气晴好且已逾期",
-          "ok_dirty_now": "立即清洗——表面脏污",
+          "ok_raining_now": "立即清洗——当前降雨会有帮助",
           "ok_rain": "立即清洗——降雨会有帮助",
           "ok_freeze": "立即清洗——结冰会有帮助",
           "ok_snow": "立即清洗——降雪会有帮助",
@@ -501,6 +517,11 @@
           "description": "将此触发器限定为单个 WashWise 条目。留空则对任意条目触发。"
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "清洗时间戳不能是未来的时间。"
     }
   }
 }

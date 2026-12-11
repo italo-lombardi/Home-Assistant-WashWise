@@ -42,7 +42,6 @@ from .const import (
     CONF_DAYS,
     CONF_FREEZE_CHECK,
     CONF_FREEZE_WEIGHT,
-    CONF_IRRIGATION_SWITCH_ENTITY,
     CONF_PRECIP_THRESHOLD,
     CONF_PRECIP_WEIGHT,
     DEFAULT_CATEGORY,
@@ -51,8 +50,8 @@ from .const import (
     DEFAULT_PRECIP_WEIGHT,
     DOMAIN,
 )
-from .coordinator import WashWiseCoordinator
-from .device import device_info
+from .coordinator import WashWiseCoordinator, irrigation_switch_entity
+from .device import async_prune_entities, device_info, preset_icon
 
 
 def _forecast_aggregates(summary: list[dict[str, Any]]) -> dict[str, Any]:
@@ -138,7 +137,7 @@ def _resolve_thresholds(entry: ConfigEntry) -> dict[str, Any]:
             "condition_weight": float(_pick(CONF_CONDITION_WEIGHT, DEFAULT_CONDITION_WEIGHT)),
         }
         bad_override = _pick(CONF_BAD_CONDITIONS, None)
-        if bad_override:
+        if bad_override is not None:
             thresholds["bad_conditions"] = list(bad_override)
         return thresholds
 
@@ -175,6 +174,7 @@ async def async_setup_entry(
         entities.append(ForecastBlocksIrrigationBinarySensor(coordinator, entry))
         entities.append(IrrigationSwitchStateBinarySensor(coordinator, entry))
 
+    async_prune_entities(hass, entry, "binary_sensor", entities)
     async_add_entities(entities)
 
 
@@ -201,11 +201,11 @@ class WashWiseCanWashBinarySensor(_WashWiseBinarySensorBase):
     """Primary verdict: ON when the surface can be washed."""
 
     _attr_translation_key = "can_wash"
-    _attr_icon = "mdi:car-wash"
 
     def __init__(self, coordinator: WashWiseCoordinator, entry: ConfigEntry) -> None:
         """Initialise with key ``can_wash``."""
         super().__init__(coordinator, entry, "can_wash")
+        self._attr_icon = preset_icon(entry)
 
     @property
     def is_on(self) -> bool | None:
@@ -471,11 +471,7 @@ class IrrigationSwitchStateBinarySensor(_WashWiseBinarySensorBase):
     async def async_added_to_hass(self) -> None:
         """Subscribe to switch state changes for live updates."""
         await super().async_added_to_hass()
-        options = self._entry.options or {}
-        data = self._entry.data or {}
-        switch_entity = options.get(CONF_IRRIGATION_SWITCH_ENTITY) or data.get(
-            CONF_IRRIGATION_SWITCH_ENTITY
-        )
+        switch_entity = irrigation_switch_entity(self._entry)
         if switch_entity:
             self._unsub_switch = async_track_state_change_event(
                 self.hass,
@@ -502,9 +498,5 @@ class IrrigationSwitchStateBinarySensor(_WashWiseBinarySensorBase):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Expose the switch entity id for reference."""
-        options = self._entry.options or {}
-        data = self._entry.data or {}
-        switch_entity = options.get(CONF_IRRIGATION_SWITCH_ENTITY) or data.get(
-            CONF_IRRIGATION_SWITCH_ENTITY
-        )
+        switch_entity = irrigation_switch_entity(self._entry)
         return {"switch_entity_id": switch_entity}

@@ -226,6 +226,8 @@ def test_to_celsius_conversions(value: Any, unit: Any, expected: float | None) -
         (None, "m/s", None),  # missing value
         ("nope", "m/s", None),  # unparseable value
         (5.0, 123, 5.0),  # non-string unit -> raw numeric
+        (6.0, "Beaufort", 44.23),  # HA-native unit outside the alias map
+        (10.0, "ft/s", 10.97),  # HA-native unit outside the alias map
     ],
 )
 def test_to_kmh_conversions(value: Any, unit: Any, expected: float | None) -> None:
@@ -697,3 +699,59 @@ def test_parse_time_date_only_via_fallback() -> None:
 def test_parse_time_unsupported_type_returns_none() -> None:
     """Types that hit no branch (e.g. a list) return ``None``."""
     assert weather_source._parse_time([2026, 6, 11]) is None
+
+
+@pytest.mark.parametrize(
+    ("value", "unit", "expected"),
+    [
+        (0.3, "in", 7.62),
+        (1.5, "cm", 15.0),
+        (2.0, "mm", 2.0),
+        (2.0, None, 2.0),  # no unit -> assume mm
+        (2.0, "furlongs", 2.0),  # unknown unit -> raw numeric
+        (None, "in", None),
+        ("nope", "in", None),
+    ],
+)
+def test_to_mm_conversions(value: Any, unit: Any, expected: float | None) -> None:
+    """Precipitation is normalized to mm (inch installs must not read as mm)."""
+    result = weather_source._to_mm(value, unit)
+    if expected is None:
+        assert result is None
+    else:
+        assert result == pytest.approx(expected, abs=1e-2)
+
+
+async def test_get_forecast_converts_precip_using_entity_unit(hass: HomeAssistant) -> None:
+    """Rows without their own unit use the entity's ``precipitation_unit``."""
+    entity_id = "weather.home"
+    hass.states.async_set(entity_id, "sunny", {"precipitation_unit": "in"})
+    forecast = [{"datetime": "2026-06-11", "condition": "cloudy", "precipitation": 0.15}]
+    _register_forecast_service(hass, {entity_id: {"forecast": forecast}})
+    result = await weather_source.get_forecast(hass, entity_id, mode="daily", days=1)
+    assert result[0].precipitation_mm == pytest.approx(3.81)
+
+
+@pytest.mark.parametrize("tz", ["America/New_York", "Pacific/Honolulu", "Europe/Helsinki"])
+async def test_daily_midnight_utc_keeps_calendar_date(hass: HomeAssistant, tz: str) -> None:
+    """Daily rows stamped 00:00 UTC are calendar dates in every zone.
+
+    Open-Meteo stamps each daily row ``YYYY-MM-DDT00:00:00+00:00``; converting
+    that to local time moved every day one day back in UTC- zones. Hourly rows
+    are real instants and must still localize.
+    """
+    from homeassistant.util import dt as dt_util
+
+    entity_id = "weather.home"
+    row = {"datetime": "2026-06-11T00:00:00+00:00", "condition": "sunny"}
+    _register_forecast_service(hass, {entity_id: {"forecast": [row]}})
+    original = dt_util.DEFAULT_TIME_ZONE
+    try:
+        dt_util.set_default_time_zone(dt_util.get_time_zone(tz))
+        daily = await weather_source.get_forecast(hass, entity_id, mode="daily", days=1)
+        assert daily[0].date == date(2026, 6, 11)
+        hourly = await weather_source.get_forecast(hass, entity_id, mode="hourly", days=1)
+        expected = date(2026, 6, 10) if tz != "Europe/Helsinki" else date(2026, 6, 11)
+        assert hourly[0].date == expected
+    finally:
+        dt_util.set_default_time_zone(original)

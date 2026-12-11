@@ -55,7 +55,7 @@
         },
         "data_description": {
           "rain_gauge_entity": "回報實測降雨量（毫米）的感測器實體（例如來自氣象站雨量計）。留空則僅使用預報抑制。",
-          "rain_gauge_threshold_mm": "當雨量計讀數達到或超過此值時，灌溉程式將自動暫停。",
+          "rain_gauge_threshold_mm": "當雨量計讀數達到或超過此值時，灌溉程式將自動被抑制。",
           "irrigation_switch_entity": "啟動灌溉程式的開關、input_boolean 或自動化。當降雨抑制灌溉時，WashWise 會將其關閉；當條件恢復正常時再重新開啟。"
         }
       },
@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "在未指定明確時間的情況下呼叫暫停服務時所套用的預設持續時間。",
-          "temperature_unit": "覆蓋用於解析預報溫度的單位。「自動」從來源天氣實體讀取（建議使用）。僅在提供者的中繼資料有誤或缺失時才選擇攝氏、華氏或克氏。"
+          "temperature_unit": "預報溫度的備用單位，僅在天氣實體本身未回報單位時使用。實體回報的單位一律優先。「自動」使用 Home Assistant 的系統單位。"
         }
       },
       "irrigation": {
@@ -179,7 +179,7 @@
         },
         "data_description": {
           "rain_gauge_entity": "回報實測降雨量（毫米）的感測器實體。留空則僅依賴預報。",
-          "rain_gauge_threshold_mm": "實測降雨量達到或超過此值時，將自動暫停灌溉。",
+          "rain_gauge_threshold_mm": "實測降雨量達到或超過此值時，將自動抑制灌溉。",
           "irrigation_switch_entity": "啟動灌溉程式的開關或自動化。被抑制時 WashWise 將其關閉，條件恢復正常後再重新開啟。"
         }
       }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "要操作的 WashWise 設定項目。"
+          "description": "要操作的 WashWise 設定項目。此項與「實體」擇一使用，不可同時使用。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "要操作其設定項目的 WashWise 實體。此項與「設定」擇一使用，不可同時使用。"
         },
         "timestamp": {
           "name": "時間戳記",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "暫停",
-      "description": "暫停 WashWise 判斷結果數小時。若未指定則預設為 24 小時。",
+      "description": "暫停 WashWise 判斷結果數小時。若未指定，則使用已設定的預設暫停時數（未設定則為 24 小時）。",
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "要操作的 WashWise 設定項目。"
+          "description": "要操作的 WashWise 設定項目。此項與「實體」擇一使用，不可同時使用。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "要操作其設定項目的 WashWise 實體。此項與「設定」擇一使用，不可同時使用。"
         },
         "hours": {
           "name": "小時數",
-          "description": "要暫停的小時數（最少 1 小時），預設為 24。"
+          "description": "要暫停的小時數（1-720）。若未指定，則使用已設定的預設暫停時數（未設定則為 24 小時）。"
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "要操作的 WashWise 設定項目。"
+          "description": "要操作的 WashWise 設定項目。此項與「實體」擇一使用，不可同時使用。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "要操作其設定項目的 WashWise 實體。此項與「設定」擇一使用，不可同時使用。"
         }
       }
     },
     "set_irrigation_switch": {
       "name": "設定灌溉開關",
-      "description": "手動覆蓋灌溉程式開關的狀態。",
+      "description": "立即開啟或關閉已設定的灌溉開關。自動灌溉邏輯會在下次重新整理時重新套用其自身狀態。",
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "要操作的 WashWise garden_irrigation 設定項目。"
+          "description": "要操作的 WashWise garden_irrigation 設定項目。此項與「實體」擇一使用，不可同時使用。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "要操作其設定項目的 WashWise 實體。此項與「設定」擇一使用，不可同時使用。"
         },
         "state": {
           "name": "狀態",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "自動（使用來源實體）",
+        "auto": "自動（Home Assistant 系統單位）",
         "celsius": "攝氏（°C）",
         "fahrenheit": "華氏（°F）",
         "kelvin": "克氏（K）"
@@ -293,7 +309,7 @@
         "name": "預報結凍風險"
       },
       "irrigation_suppressed": {
-        "name": "灌溉已暫停"
+        "name": "灌溉已被抑制"
       },
       "forecast_blocks_irrigation": {
         "name": "預報封鎖灌溉"
@@ -319,7 +335,7 @@
           "wind": "強風",
           "bad_condition": "惡劣天氣",
           "bad_current_condition": "目前天氣惡劣",
-          "dirty_now": "表面已髒——立即清洗",
+          "raining_now": "正在下雨——自然清潔",
           "no_data": "無預報資料",
           "snoozed": "已暫停",
           "unavailable": "無法使用"
@@ -329,7 +345,7 @@
         "name": "清洗狀態",
         "state": {
           "ok_clear": "是——晴朗",
-          "ok_dirty_now": "是——表面已髒——立即清洗",
+          "ok_raining_now": "是——正在下雨，自然清潔",
           "ok_rain": "是——預期降雨",
           "ok_freeze": "是——預期結凍",
           "ok_snow": "是——預期降雪",
@@ -350,7 +366,7 @@
         "name": "是否該清洗狀態",
         "state": {
           "ok_clear": "立即清洗——晴朗且已逾期",
-          "ok_dirty_now": "立即清洗——表面已髒",
+          "ok_raining_now": "立即清洗——目前降雨會有幫助",
           "ok_rain": "立即清洗——降雨會有幫助",
           "ok_freeze": "立即清洗——結凍會有幫助",
           "ok_snow": "立即清洗——降雪會有幫助",
@@ -501,6 +517,11 @@
           "description": "將此觸發器限制為單一 WashWise 項目。留空則對任何項目觸發。"
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "清洗時間戳記不可為未來時間。"
     }
   }
 }

@@ -1,17 +1,17 @@
 mark_washed:
   name: Mark as washed
-  description: Record that the surface was just washed. Appends an entry to the wash log. Provide either entry_id or entity_id.
+  description: Append a wash entry to the wash log for the selected WashWise instance.
   fields:
     entry_id:
       name: Configuration
-      description: WashWise configuration entry to update. Mutually exclusive with entity_id.
+      description: WashWise configuration entry to target. Use either this or Entity, not both.
       required: false
       selector:
         config_entry:
           integration: washwise
     entity_id:
       name: Entity
-      description: A WashWise entity whose configuration entry to update. Mutually exclusive with entry_id.
+      description: A WashWise entity whose configuration entry to target. Use either this or Configuration, not both.
       required: false
       selector:
         entity:
@@ -19,7 +19,7 @@ mark_washed:
           domain: binary_sensor
     timestamp:
       name: Timestamp
-      description: Optional timestamp for the wash event. Defaults to now.
+      description: When the wash happened. Defaults to now.
       required: false
       example: "2026-06-11T10:30:00+00:00"
       selector:
@@ -27,18 +27,18 @@ mark_washed:
 
 snooze:
   name: Snooze
-  description: Pause the wash advisor for a number of hours. Provide either entry_id or entity_id.
+  description: Pause WashWise verdicts for a number of hours. Defaults to the configured snooze default (24 hours if unset).
   fields:
     entry_id:
       name: Configuration
-      description: WashWise configuration entry to snooze. Mutually exclusive with entity_id.
+      description: WashWise configuration entry to target. Use either this or Entity, not both.
       required: false
       selector:
         config_entry:
           integration: washwise
     entity_id:
       name: Entity
-      description: A WashWise entity whose configuration entry to snooze. Mutually exclusive with entry_id.
+      description: A WashWise entity whose configuration entry to target. Use either this or Configuration, not both.
       required: false
       selector:
         entity:
@@ -46,9 +46,8 @@ snooze:
           domain: binary_sensor
     hours:
       name: Hours
-      description: How many hours to snooze (minimum 1). Defaults to 24.
+      description: How many hours to snooze (1-720). Defaults to the configured snooze default (24 hours if unset).
       required: false
-      default: 24
       example: 24
       selector:
         number:
@@ -58,18 +57,18 @@ snooze:
 
 clear_snooze:
   name: Clear snooze
-  description: Cancel any active snooze and return to the normal verdict. Provide either entry_id or entity_id.
+  description: Cancel the active snooze.
   fields:
     entry_id:
       name: Configuration
-      description: WashWise configuration entry to clear snooze for. Mutually exclusive with entity_id.
+      description: WashWise configuration entry to target. Use either this or Entity, not both.
       required: false
       selector:
         config_entry:
           integration: washwise
     entity_id:
       name: Entity
-      description: A WashWise entity whose configuration entry to clear snooze for. Mutually exclusive with entry_id.
+      description: A WashWise entity whose configuration entry to target. Use either this or Configuration, not both.
       required: false
       selector:
         entity:
@@ -78,18 +77,18 @@ clear_snooze:
 
 set_irrigation_switch:
   name: Set irrigation switch
-  description: Manually turn the configured irrigation program switch on or off, overriding the automatic suppression logic. Provide either entry_id or entity_id.
+  description: Turn the configured irrigation switch on or off now. The automatic irrigation logic re-applies its own state at the next refresh.
   fields:
     entry_id:
       name: Configuration
-      description: WashWise garden_irrigation configuration entry to target. Mutually exclusive with entity_id.
+      description: WashWise garden_irrigation configuration entry to target. Use either this or Entity, not both.
       required: false
       selector:
         config_entry:
           integration: washwise
     entity_id:
       name: Entity
-      description: A WashWise entity whose garden_irrigation configuration entry to target. Mutually exclusive with entry_id.
+      description: A WashWise entity whose configuration entry to target. Use either this or Configuration, not both.
       required: false
       selector:
         entity:

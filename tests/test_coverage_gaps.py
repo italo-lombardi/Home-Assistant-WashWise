@@ -148,7 +148,6 @@ async def test_snooze_service_calls_coordinator(
         ATTR_HOURS,
         SERVICE_SNOOZE,
         async_register_services,
-        async_unregister_services,
     )
 
     mock_config_entry.add_to_hass(hass)
@@ -157,20 +156,17 @@ async def test_snooze_service_calls_coordinator(
     hass.data.setdefault(DOMAIN, {})[mock_config_entry.entry_id] = coord
 
     await async_register_services(hass)
-    try:
-        await hass.services.async_call(
-            DOMAIN,
-            SERVICE_SNOOZE,
-            {ATTR_ENTRY_ID: mock_config_entry.entry_id, ATTR_HOURS: 6},
-            blocking=True,
-        )
-        coord.async_snooze.assert_awaited_once()
-        args, _ = coord.async_snooze.call_args
-        from datetime import timedelta
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SNOOZE,
+        {ATTR_ENTRY_ID: mock_config_entry.entry_id, ATTR_HOURS: 6},
+        blocking=True,
+    )
+    coord.async_snooze.assert_awaited_once()
+    args, _ = coord.async_snooze.call_args
+    from datetime import timedelta
 
-        assert args[0] == timedelta(hours=6)
-    finally:
-        async_unregister_services(hass)
+    assert args[0] == timedelta(hours=6)
 
 
 async def test_clear_snooze_service_calls_coordinator(
@@ -182,7 +178,6 @@ async def test_clear_snooze_service_calls_coordinator(
         ATTR_ENTRY_ID,
         SERVICE_CLEAR_SNOOZE,
         async_register_services,
-        async_unregister_services,
     )
 
     mock_config_entry.add_to_hass(hass)
@@ -191,16 +186,13 @@ async def test_clear_snooze_service_calls_coordinator(
     hass.data.setdefault(DOMAIN, {})[mock_config_entry.entry_id] = coord
 
     await async_register_services(hass)
-    try:
-        await hass.services.async_call(
-            DOMAIN,
-            SERVICE_CLEAR_SNOOZE,
-            {ATTR_ENTRY_ID: mock_config_entry.entry_id},
-            blocking=True,
-        )
-        coord.async_clear_snooze.assert_awaited_once()
-    finally:
-        async_unregister_services(hass)
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_CLEAR_SNOOZE,
+        {ATTR_ENTRY_ID: mock_config_entry.entry_id},
+        blocking=True,
+    )
+    coord.async_clear_snooze.assert_awaited_once()
 
 
 # ---------------------------------------------------------------------------
@@ -1203,24 +1195,32 @@ async def test_irrigation_switch_remove_without_subscription(
     assert sensor._unsub_switch is None
 
 
-def test_existing_names_skips_blank_entries() -> None:
-    """``_existing_names`` skips entries whose name folds to empty.
+def test_taken_device_names_normalizes_and_excludes() -> None:
+    """Device-name keys fold case, add the ``WashWise `` prefix once, skip the excluded entry.
 
-    Covers branch ``config_flow.py:116->114`` where the ``if name`` check
-    is False and the loop continues without appending.
+    Title falls back to the stored name, then to ``WashWise`` itself, mirroring
+    ``device.device_info``.
     """
-    from custom_components.washwise.config_flow import _existing_names
+    from custom_components.washwise.config_flow import _taken_device_names
     from custom_components.washwise.const import CONF_NAME, DOMAIN
 
-    e1 = MagicMock()
-    e1.data = {CONF_NAME: "  "}  # whitespace folds to empty
-    e2 = MagicMock()
-    e2.data = {CONF_NAME: "Real"}
+    plain = MagicMock(entry_id="a", title="Car", data={})
+    prefixed = MagicMock(entry_id="b", title="WashWise Garden", data={})
+    no_title = MagicMock(entry_id="c", title="", data={CONF_NAME: "Boat"})
+    nothing = MagicMock(entry_id="d", title="", data={})
+    skipped = MagicMock(entry_id="e", title="Skipped", data={})
 
     hass = MagicMock()
-    hass.config_entries.async_entries = MagicMock(return_value=[e1, e2])
+    hass.config_entries.async_entries = MagicMock(
+        return_value=[plain, prefixed, no_title, nothing, skipped]
+    )
 
-    assert _existing_names(hass) == ["real"]
+    assert _taken_device_names(hass, "e") == {
+        "washwise car",
+        "washwise garden",
+        "washwise boat",
+        "washwise",
+    }
     hass.config_entries.async_entries.assert_called_once_with(DOMAIN)
 
 
@@ -1345,26 +1345,6 @@ def test_temp_check_unchanged_when_both_temps_missing() -> None:
     thresholds = {"days": 2, "precip_threshold_mm": 0.2, "freeze_check": True}
     result = compute(cur, forecast, thresholds, invert=False, now=now)
     assert result.days_analyzed == 2
-
-
-async def test_unregister_services_skips_missing_service(hass: HomeAssistant) -> None:
-    """``async_unregister_services`` skips services that are not registered.
-
-    Covers branch ``services.py:160->154`` where ``has_service`` is False so
-    ``async_remove`` is not called and the loop continues.
-    """
-    from custom_components.washwise.const import DOMAIN
-    from custom_components.washwise.services import (
-        _SERVICES_REGISTERED_FLAG,
-        SERVICE_MARK_WASHED,
-        async_unregister_services,
-    )
-
-    hass.data[DOMAIN] = {_SERVICES_REGISTERED_FLAG: True}
-    # Register only one of the four services so the others trip 160->154.
-    hass.services.async_register(DOMAIN, SERVICE_MARK_WASHED, lambda call: None)
-    async_unregister_services(hass)
-    assert not hass.services.has_service(DOMAIN, SERVICE_MARK_WASHED)
 
 
 async def test_weather_source_temperature_unit_attr_blank_falls_back(

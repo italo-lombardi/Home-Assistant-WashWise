@@ -16,7 +16,7 @@
           "name": "Nome amigável para esta instância do WashWise. Usado como prefixo de cada entidade criada por esta entrada.",
           "category": "O que você está lavando. Cada categoria vem com limites padrão sensatos e um ícone padrão. Escolha Personalizado para começar com valores neutros.",
           "customize_thresholds": "Ative para substituir os valores padrão da categoria na próxima tela. Deixe desativado para usar os valores predefinidos da categoria escolhida.",
-          "should_wash_min_days": "Só ativar 'Deve lavar' depois de terem passado pelo menos este número de dias completos desde a última lavagem registada. 0 desativa a restrição, por isso 'Deve lavar' reflete 'Pode lavar'. Uma entrada nunca lavada conta como em atraso."
+          "should_wash_min_days": "Só ativar 'Deve lavar' depois de terem passado pelo menos este número de dias completos desde a última lavagem registrada. 0 desativa a restrição, por isso 'Deve lavar' reflete 'Pode lavar'. Uma entrada nunca lavada conta como em atraso."
         }
       },
       "thresholds": {
@@ -56,7 +56,7 @@
         "data_description": {
           "rain_gauge_entity": "Selecione o sensor que reporta a precipitação medida em milímetros. Quando o valor medido ultrapassar o limite de chuva, a irrigação será suprimida.",
           "rain_gauge_threshold_mm": "Precipitação total medida (mm) acima da qual a irrigação é considerada desnecessária e será suprimida.",
-          "irrigation_switch_entity": "A entidade de interruptor do HA que liga ou desliga o programa de irrigação. O WashWise pode desligar este interruptor quando a chuva for suficiente."
+          "irrigation_switch_entity": "O interruptor, input_boolean ou automação que inicia o seu programa de irrigação. O WashWise o desliga quando a chuva suprime a irrigação e o liga novamente quando as condições melhoram."
         }
       },
       "reconfigure": {
@@ -74,7 +74,7 @@
           "name": "Nome amigável para esta instância do WashWise. Usado como prefixo de cada entidade criada por esta entrada.",
           "category": "O que você está lavando. Cada categoria vem com limites padrão sensatos e um ícone padrão. Escolha Personalizado para começar com valores neutros.",
           "customize_thresholds": "Ative para substituir os valores padrão da categoria na próxima tela. Deixe desativado para usar os valores predefinidos da categoria escolhida.",
-          "should_wash_min_days": "Só ativar 'Deve lavar' depois de terem passado pelo menos este número de dias completos desde a última lavagem registada. 0 desativa a restrição, por isso 'Deve lavar' reflete 'Pode lavar'. Uma entrada nunca lavada conta como em atraso."
+          "should_wash_min_days": "Só ativar 'Deve lavar' depois de terem passado pelo menos este número de dias completos desde a última lavagem registrada. 0 desativa a restrição, por isso 'Deve lavar' reflete 'Pode lavar'. Uma entrada nunca lavada conta como em atraso."
         }
       }
     },
@@ -130,7 +130,7 @@
           "freeze_check": "Quando ativado, um dia de previsão cuja temperatura cruze 0 °C bloqueia a lavagem.",
           "forecast_type": "Diária usa uma entrada por dia; Horária agrega entradas horárias quando suportadas.",
           "wind_threshold_kmh": "Deixe em branco para desativar. Um dia de previsão com vento mais forte do que este bloqueia a lavagem.",
-          "should_wash_min_days": "Só ativar 'Deve lavar' depois de terem passado pelo menos este número de dias completos desde a última lavagem registada. 0 desativa a restrição, por isso 'Deve lavar' reflete 'Pode lavar'. Uma entrada nunca lavada conta como em atraso."
+          "should_wash_min_days": "Só ativar 'Deve lavar' depois de terem passado pelo menos este número de dias completos desde a última lavagem registrada. 0 desativa a restrição, por isso 'Deve lavar' reflete 'Pode lavar'. Uma entrada nunca lavada conta como em atraso."
         }
       },
       "scoring": {
@@ -168,7 +168,7 @@
         "data_description": {
           "rain_gauge_entity": "Selecione o sensor que reporta a precipitação medida em milímetros. Quando o valor medido ultrapassar o limite de chuva, a irrigação será suprimida.",
           "rain_gauge_threshold_mm": "Precipitação total medida (mm) acima da qual a irrigação é considerada desnecessária e será suprimida.",
-          "irrigation_switch_entity": "A entidade de interruptor do HA que liga ou desliga o programa de irrigação. O WashWise pode desligar este interruptor quando a chuva for suficiente."
+          "irrigation_switch_entity": "O interruptor ou automação que inicia o seu programa de irrigação. O WashWise o desliga quando a irrigação é suprimida e o liga novamente quando as condições melhoram."
         }
       },
       "advanced": {
@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Duração padrão aplicada quando o serviço de adiamento é chamado sem uma duração explícita.",
-          "temperature_unit": "Substitui a unidade usada para interpretar as temperaturas da previsão. Auto a lê da entidade meteorológica de origem (recomendado). Escolha Celsius / Fahrenheit / Kelvin somente quando os metadados de um provedor estiverem incorretos ou ausentes."
+          "temperature_unit": "Unidade de reserva para as temperaturas da previsão, usada somente quando a entidade meteorológica não informa uma unidade própria. A unidade informada pela entidade sempre prevalece. Auto usa a unidade do sistema do Home Assistant."
         }
       }
     }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuração",
-          "description": "Entrada de configuração WashWise a atualizar."
+          "description": "Entrada de configuração WashWise a usar. Use esta ou Entidade, não ambas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "Uma entidade WashWise cuja entrada de configuração será usada. Use esta ou Configuração, não ambas."
         },
         "timestamp": {
           "name": "Carimbo de data/hora",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Adiar",
-      "description": "Pausa os veredictos WashWise por um número de horas. Padrão: 24 horas.",
+      "description": "Adia os vereditos WashWise por um número de horas. Por padrão, usa o adiamento configurado (24 horas se não definido).",
       "fields": {
         "entry_id": {
           "name": "Configuração",
-          "description": "Entrada de configuração WashWise a atualizar."
+          "description": "Entrada de configuração WashWise a usar. Use esta ou Entidade, não ambas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "Uma entidade WashWise cuja entrada de configuração será usada. Use esta ou Configuração, não ambas."
         },
         "hours": {
           "name": "Horas",
-          "description": "Número de horas de pausa (mínimo 1). Padrão: 24."
+          "description": "Número de horas de adiamento (1-720). Por padrão, usa o adiamento configurado (24 horas se não definido)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Configuração",
-          "description": "Entrada de configuração WashWise a atualizar."
+          "description": "Entrada de configuração WashWise a usar. Use esta ou Entidade, não ambas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "Uma entidade WashWise cuja entrada de configuração será usada. Use esta ou Configuração, não ambas."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Definir interruptor de irrigação",
-      "description": "Liga ou desliga manualmente o programa de irrigação para a instância WashWise selecionada.",
+      "description": "Liga ou desliga agora o interruptor de irrigação configurado. A lógica automática de irrigação reaplica o próprio estado na próxima atualização.",
       "fields": {
         "entry_id": {
-          "name": "Entrada de configuração",
-          "description": "Entrada de configuração WashWise cujo interruptor de irrigação deve ser acionado."
+          "name": "Configuração",
+          "description": "Entrada de configuração WashWise garden_irrigation a usar. Use esta ou Entidade, não ambas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "Uma entidade WashWise cuja entrada de configuração será usada. Use esta ou Configuração, não ambas."
         },
         "state": {
           "name": "Estado",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (usar entidade de origem)",
+        "auto": "Auto (unidade do sistema do Home Assistant)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Vento",
           "bad_condition": "Tempo ruim",
           "bad_current_condition": "Tempo ruim atual",
-          "dirty_now": "Superfície suja — lavar agora",
+          "raining_now": "Chovendo agora — limpeza natural",
           "no_data": "Sem dados de previsão",
           "snoozed": "Adiado",
           "unavailable": "Indisponível"
@@ -329,7 +345,7 @@
         "name": "Estado de lavagem",
         "state": {
           "ok_clear": "Sim — Limpo",
-          "ok_dirty_now": "Sim — Superfície suja — lavar agora",
+          "ok_raining_now": "Sim — Chovendo agora, limpeza natural",
           "ok_rain": "Sim — Chuva prevista",
           "ok_freeze": "Sim — Congelamento previsto",
           "ok_snow": "Sim — Neve prevista",
@@ -350,7 +366,7 @@
         "name": "Estado de deve lavar",
         "state": {
           "ok_clear": "Lavar agora — Limpo e atrasado",
-          "ok_dirty_now": "Lavar agora — Superfície suja",
+          "ok_raining_now": "Lavar agora — Chuva agora ajuda",
           "ok_rain": "Lavar agora — Chuva vai ajudar",
           "ok_freeze": "Lavar agora — Congelamento vai ajudar",
           "ok_snow": "Lavar agora — Neve vai ajudar",
@@ -423,7 +439,7 @@
         "name": "Chuva medida"
       },
       "rain_gauge_threshold_mm": {
-        "name": "Limite do pluviómetro"
+        "name": "Limite do pluviômetro"
       },
       "category": {
         "name": "Categoria",
@@ -433,11 +449,11 @@
           "bicycle": "Bicicleta",
           "boat": "Barco",
           "rv_camper": "Motorhome",
-          "windows_house": "Janelas de casa",
+          "windows_house": "Janelas da casa",
           "laundry": "Roupa",
           "solar_panels": "Painéis solares",
-          "patio_deck": "Varanda",
-          "garden_irrigation": "Irrigação do jardim",
+          "patio_deck": "Pátio",
+          "garden_irrigation": "Irrigação de jardim",
           "custom": "Personalizado"
         }
       }
@@ -484,7 +500,7 @@
     },
     "can_wash_off": {
       "name": "'Pode lavar' desativado",
-      "description": "O tempo já não permite uma lavagem.",
+      "description": "O tempo não permite mais uma lavagem.",
       "fields": {
         "config_entry_id": {
           "name": "Entrada do WashWise",
@@ -501,6 +517,11 @@
           "description": "Limita este acionador a uma única entrada do WashWise. Deixe em branco para disparar com qualquer entrada."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "O carimbo de data/hora da lavagem não pode estar no futuro."
     }
   }
 }

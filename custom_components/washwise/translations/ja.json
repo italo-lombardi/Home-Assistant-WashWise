@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "明示的な時間を指定せずにスヌーズサービスが呼び出された場合に適用されるデフォルトの時間。",
-          "temperature_unit": "予報気温の解釈に使用する単位を上書きします。「自動」はソースの天気エンティティから読み取ります（推奨）。プロバイダーのメタデータが誤っている場合や欠落している場合のみ、摂氏・華氏・ケルビンを選択してください。"
+          "temperature_unit": "天気エンティティが独自の単位を報告しない場合にのみ使用される、予報気温のフォールバック単位。エンティティが報告する単位が常に優先されます。「自動」はHome Assistantのシステム単位を使用します。"
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "対象のWashWise設定エントリ。"
+          "description": "対象のWashWise設定エントリ。これかエンティティのどちらか一方を指定してください（両方は不可）。"
+        },
+        "entity_id": {
+          "name": "エンティティ",
+          "description": "対象とする設定エントリを持つWashWiseエンティティ。これか設定のどちらか一方を指定してください（両方は不可）。"
         },
         "timestamp": {
           "name": "タイムスタンプ",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "スヌーズ",
-      "description": "WashWiseの判定を指定した時間数だけ一時停止します。指定しない場合はデフォルトで24時間です。",
+      "description": "WashWiseの判定を指定した時間数だけ一時停止します。指定しない場合は、設定されているスヌーズのデフォルト値（未設定の場合は24時間）になります。",
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "対象のWashWise設定エントリ。"
+          "description": "対象のWashWise設定エントリ。これかエンティティのどちらか一方を指定してください（両方は不可）。"
+        },
+        "entity_id": {
+          "name": "エンティティ",
+          "description": "対象とする設定エントリを持つWashWiseエンティティ。これか設定のどちらか一方を指定してください（両方は不可）。"
         },
         "hours": {
           "name": "時間数",
-          "description": "スヌーズする時間数（最小1）。デフォルトは24です。"
+          "description": "スヌーズする時間数（1～720）。指定しない場合は、設定されているスヌーズのデフォルト値（未設定の場合は24時間）になります。"
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "対象のWashWise設定エントリ。"
+          "description": "対象のWashWise設定エントリ。これかエンティティのどちらか一方を指定してください（両方は不可）。"
+        },
+        "entity_id": {
+          "name": "エンティティ",
+          "description": "対象とする設定エントリを持つWashWiseエンティティ。これか設定のどちらか一方を指定してください（両方は不可）。"
         }
       }
     },
     "set_irrigation_switch": {
       "name": "灌漑スイッチを設定",
-      "description": "灌漑プログラムスイッチの状態を手動で上書きします。",
+      "description": "設定済みの灌漑スイッチを今すぐオンまたはオフにします。自動灌漑ロジックは、次回の更新時に独自の状態を再適用します。",
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "対象のWashWise garden_irrigation設定エントリ。"
+          "description": "対象のWashWise garden_irrigation設定エントリ。これかエンティティのどちらか一方を指定してください（両方は不可）。"
+        },
+        "entity_id": {
+          "name": "エンティティ",
+          "description": "対象とする設定エントリを持つWashWiseエンティティ。これか設定のどちらか一方を指定してください（両方は不可）。"
         },
         "state": {
           "name": "状態",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "自動（ソースエンティティを使用）",
+        "auto": "自動（Home Assistantのシステム単位）",
         "celsius": "摂氏（°C）",
         "fahrenheit": "華氏（°F）",
         "kelvin": "ケルビン（K）"
@@ -319,7 +335,7 @@
           "wind": "風",
           "bad_condition": "悪天候",
           "bad_current_condition": "現在の悪天候",
-          "dirty_now": "表面が汚れています — 今すぐ洗浄",
+          "raining_now": "現在降雨中 — 自然洗浄",
           "no_data": "予報データなし",
           "snoozed": "スヌーズ中",
           "unavailable": "利用不可"
@@ -329,7 +345,7 @@
         "name": "洗浄ステータス",
         "state": {
           "ok_clear": "可 — 晴れ",
-          "ok_dirty_now": "可 — 表面が汚れています — 今すぐ洗浄",
+          "ok_raining_now": "可 — 現在降雨中、自然洗浄",
           "ok_rain": "可 — 雨予想",
           "ok_freeze": "可 — 凍結予想",
           "ok_snow": "可 — 雪予想",
@@ -350,7 +366,7 @@
         "name": "洗浄要否ステータス",
         "state": {
           "ok_clear": "今すぐ洗浄 — 晴れで期限超過",
-          "ok_dirty_now": "今すぐ洗浄 — 表面が汚れています",
+          "ok_raining_now": "今すぐ洗浄 — 現在の雨が役立ちます",
           "ok_rain": "今すぐ洗浄 — 雨が役立ちます",
           "ok_freeze": "今すぐ洗浄 — 凍結が役立ちます",
           "ok_snow": "今すぐ洗浄 — 雪が役立ちます",
@@ -501,6 +517,11 @@
           "description": "このトリガーを単一の WashWise エントリに限定します。空欄のままにすると、すべてのエントリで発火します。"
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "洗浄のタイムスタンプを未来の日時にすることはできません。"
     }
   }
 }

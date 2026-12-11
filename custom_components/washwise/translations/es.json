@@ -23,7 +23,7 @@
         "title": "Umbrales personalizados",
         "description": "Anula los valores predeterminados que vienen con la categoría elegida. Estos valores controlan qué días de la previsión bloquean un lavado y cómo se calcula la puntuación.",
         "data": {
-          "days": "Horizonte de previsión (días)",
+          "days": "Horizonte de previsión (intervalos)",
           "precip_threshold_mm": "Umbral de precipitación (mm)",
           "freeze_check": "Bloquear con temperaturas bajo cero",
           "forecast_type": "Tipo de previsión",
@@ -34,10 +34,10 @@
           "wind_threshold_kmh": "Velocidad máxima del viento (km/h)"
         },
         "data_description": {
-          "days": "Cuántos días de previsión mirar hacia adelante, incluido hoy. Los horizontes más amplios captan más fenómenos meteorológicos, pero producen veredictos más conservadores.",
+          "days": "Número de intervalos de previsión que se analizan. Con previsión diaria cada intervalo = 1 día; con horaria cada intervalo = 1 hora. Los valores más altos captan más fenómenos meteorológicos, pero producen veredictos más conservadores.",
           "precip_threshold_mm": "La precipitación total diaria por encima de este valor bloquea el lavado. Los valores más bajos (0,1) son más estrictos; los más altos (1,0) toleran lloviznas ligeras.",
           "freeze_check": "Cuando está activado, un día de previsión cuya temperatura cruce los 0 °C bloquea el lavado para evitar que el agua se congele sobre la superficie.",
-          "forecast_type": "Diaria usa una entrada por día; Horaria agrupa las próximas N×24 entradas horarias. Horaria es más precisa, pero requiere que la fuente exponga datos horarios.",
+          "forecast_type": "Diaria usa una entrada por día; Horaria usa una entrada por hora. Horaria es más precisa, pero requiere que la fuente exponga datos horarios.",
           "bad_conditions": "Códigos de condición meteorológica que bloquean el lavado cuando aparecen en la previsión o como condición actual.",
           "precip_weight": "Cuánto resta a la puntuación de 0–100 la lluvia en la previsión. Un valor más alto penaliza los días lluviosos de forma más agresiva.",
           "freeze_weight": "Cuánto resta a la puntuación de 0–100 un día de heladas. Ponlo a 0 para ignorar las heladas en la puntuación, pero seguir bloqueando el veredicto.",
@@ -117,7 +117,7 @@
         "title": "Umbrales",
         "description": "Anula los valores predeterminados que vienen con la categoría elegida.",
         "data": {
-          "days": "Horizonte de previsión (días)",
+          "days": "Horizonte de previsión (intervalos)",
           "precip_threshold_mm": "Umbral de precipitación (mm)",
           "freeze_check": "Bloquear con temperaturas bajo cero",
           "forecast_type": "Tipo de previsión",
@@ -125,10 +125,10 @@
           "should_wash_min_days": "Días mínimos desde el último lavado"
         },
         "data_description": {
-          "days": "Cuántos días de previsión mirar hacia adelante, incluido hoy.",
+          "days": "Número de intervalos de previsión que se analizan. Con previsión diaria cada intervalo = 1 día; con horaria cada intervalo = 1 hora.",
           "precip_threshold_mm": "La precipitación total diaria por encima de este valor bloquea el lavado.",
           "freeze_check": "Cuando está activado, un día de previsión cuya temperatura cruce los 0 °C bloquea el lavado.",
-          "forecast_type": "Diaria usa una entrada por día; Horaria agrupa las entradas horarias cuando son compatibles.",
+          "forecast_type": "Diaria usa una entrada por día; Horaria usa una entrada por hora. Horaria es más precisa, pero requiere que la fuente exponga datos horarios.",
           "wind_threshold_kmh": "Déjalo en blanco para desactivarlo. Un día de la previsión con más viento que este valor bloquea el lavado.",
           "should_wash_min_days": "Activa «Conviene lavar» solo cuando hayan pasado al menos estos días completos desde el último lavado registrado. 0 desactiva esta condición, por lo que «Conviene lavar» coincide con «Apto para lavar». Una entrada que nunca se ha lavado cuenta como pendiente."
         }
@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Duración predeterminada que se aplica cuando se llama al servicio de posposición sin una duración explícita.",
-          "temperature_unit": "Anula la unidad utilizada para interpretar las temperaturas de la previsión. Auto la lee desde la entidad meteorológica de origen (recomendado). Elige Celsius / Fahrenheit / Kelvin solo cuando los metadatos del proveedor sean incorrectos o falten."
+          "temperature_unit": "Unidad de respaldo para las temperaturas de la previsión, usada solo cuando la entidad meteorológica no informa de una unidad propia. Una unidad informada por la entidad siempre prevalece. Auto usa la unidad del sistema de Home Assistant."
         }
       }
     }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuración",
-          "description": "Entrada de configuración WashWise a actualizar."
+          "description": "Entrada de configuración de WashWise a la que apuntar. Usa esta o Entidad, no ambas."
+        },
+        "entity_id": {
+          "name": "Entidad",
+          "description": "Una entidad de WashWise cuya entrada de configuración se usará como destino. Usa esta o Configuración, no ambas."
         },
         "timestamp": {
           "name": "Marca de tiempo",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Posponer",
-      "description": "Pausa los veredictos de WashWise durante un número de horas. Por defecto: 24 horas.",
+      "description": "Pausa los veredictos de WashWise durante un número de horas. Por defecto se usa el valor de posposición configurado (24 horas si no se ha establecido).",
       "fields": {
         "entry_id": {
           "name": "Configuración",
-          "description": "Entrada de configuración WashWise a actualizar."
+          "description": "Entrada de configuración de WashWise a la que apuntar. Usa esta o Entidad, no ambas."
+        },
+        "entity_id": {
+          "name": "Entidad",
+          "description": "Una entidad de WashWise cuya entrada de configuración se usará como destino. Usa esta o Configuración, no ambas."
         },
         "hours": {
           "name": "Horas",
-          "description": "Número de horas de pausa (mínimo 1). Por defecto: 24."
+          "description": "Cuántas horas posponer (1-720). Por defecto se usa el valor de posposición configurado (24 horas si no se ha establecido)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Configuración",
-          "description": "Entrada de configuración WashWise a actualizar."
+          "description": "Entrada de configuración de WashWise a la que apuntar. Usa esta o Entidad, no ambas."
+        },
+        "entity_id": {
+          "name": "Entidad",
+          "description": "Una entidad de WashWise cuya entrada de configuración se usará como destino. Usa esta o Configuración, no ambas."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Establecer interruptor de riego",
-      "description": "Anula manualmente el estado del interruptor del programa de riego.",
+      "description": "Enciende o apaga ahora el interruptor de riego configurado. La lógica automática de riego vuelve a aplicar su propio estado en la siguiente actualización.",
       "fields": {
         "entry_id": {
           "name": "Configuración",
-          "description": "Entrada de configuración de WashWise para riego_jardín a la que apuntar."
+          "description": "Entrada de configuración garden_irrigation de WashWise a la que apuntar. Usa esta o Entidad, no ambas."
+        },
+        "entity_id": {
+          "name": "Entidad",
+          "description": "Una entidad de WashWise cuya entrada de configuración se usará como destino. Usa esta o Configuración, no ambas."
         },
         "state": {
           "name": "Estado",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (usar entidad de origen)",
+        "auto": "Auto (unidad del sistema de Home Assistant)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -296,10 +312,10 @@
         "name": "Riego suprimido"
       },
       "forecast_blocks_irrigation": {
-        "name": "Pronóstico bloquea el riego"
+        "name": "La previsión bloquea el riego"
       },
       "irrigation_switch_state": {
-        "name": "Estado interruptor de riego"
+        "name": "Estado del interruptor de riego"
       },
       "should_wash": {
         "name": "Conviene lavar"
@@ -319,7 +335,7 @@
           "wind": "Viento",
           "bad_condition": "Mal tiempo",
           "bad_current_condition": "Mal tiempo actual",
-          "dirty_now": "Superficie sucia — lavar ahora",
+          "raining_now": "Lloviendo ahora — limpieza natural",
           "no_data": "Sin datos de previsión",
           "snoozed": "Pospuesto",
           "unavailable": "No disponible"
@@ -329,7 +345,7 @@
         "name": "Estado de lavado",
         "state": {
           "ok_clear": "Sí — Sin incidencias",
-          "ok_dirty_now": "Sí — Superficie sucia — lavar ahora",
+          "ok_raining_now": "Sí — Lloviendo ahora, limpieza natural",
           "ok_rain": "Sí — Lluvia prevista",
           "ok_freeze": "Sí — Heladas previstas",
           "ok_snow": "Sí — Nieve prevista",
@@ -350,7 +366,7 @@
         "name": "Estado de si conviene lavar",
         "state": {
           "ok_clear": "Lava ahora — despejado y atrasado",
-          "ok_dirty_now": "Lava ahora — superficie sucia",
+          "ok_raining_now": "Lava ahora — la lluvia actual ayuda",
           "ok_rain": "Lava ahora — la lluvia ayudará",
           "ok_freeze": "Lava ahora — las heladas ayudarán",
           "ok_snow": "Lava ahora — la nieve ayudará",
@@ -501,6 +517,11 @@
           "description": "Limita este activador a una sola entrada de WashWise. Déjalo en blanco para que se dispare con cualquier entrada."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "La marca de tiempo del lavado no puede estar en el futuro."
     }
   }
 }

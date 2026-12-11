@@ -56,7 +56,7 @@
         "data_description": {
           "rain_gauge_entity": "Sensora objekts, kas ziņo par izmērīto nokrišņu daudzumu mm (piemēram, no meteoroloģiskās stacijas pluviometra). Atstājiet tukšu, lai izmantotu tikai prognozes bāzētu apturēšanu.",
           "rain_gauge_threshold_mm": "Kad lietus mērītājs uzrāda šo vai augstāku vērtību, apūdeņošanas programma tiek automātiski apturēta.",
-          "irrigation_switch_entity": "Slēdzis, ievades būla vērtība vai automatizācija, kas startē jūsu apūdeņošanas programmu. WashWise to izslēgs, kad lietus aptur apūdeņošanu, un atkal ieslēgs, kad apstākļi uzlabosies."
+          "irrigation_switch_entity": "Slēdzis, input_boolean vai automatizācija, kas startē jūsu apūdeņošanas programmu. WashWise to izslēgs, kad lietus aptur apūdeņošanu, un atkal ieslēgs, kad apstākļi uzlabosies."
         }
       },
       "reconfigure": {
@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Noklusētais ilgums, kas tiek piemērots, kad atlikšanas pakalpojums tiek izsaukts bez norādīta ilguma.",
-          "temperature_unit": "Ignorē vienību, ko izmanto prognozes temperatūru interpretācijai. Automātiskais režīms to nolasa no avota laika objekta (ieteicams). Izvēlieties Celsiju / Fārenheitu / Kelvinu tikai tad, ja pakalpojumu sniedzēja metadati ir nepareizi vai trūkst."
+          "temperature_unit": "Rezerves vienība prognozes temperatūrām, ko izmanto tikai tad, ja laika objekts nenorāda savu vienību. Objekta norādītā vienība vienmēr ir prioritāra. Automātiskais režīms izmanto Home Assistant sistēmas vienību."
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurācija",
-          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību."
+          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību. Izmantojiet vai nu šo, vai Objektu, bet ne abus."
+        },
+        "entity_id": {
+          "name": "Objekts",
+          "description": "WashWise objekts, kura konfigurācijas ierakstu vērst darbībai. Izmantojiet vai nu šo, vai Konfigurāciju, bet ne abus."
         },
         "timestamp": {
           "name": "Laika zīmogs",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Atlikt",
-      "description": "Apturēt WashWise verdiktus uz noteiktu stundu skaitu. Noklusējums — 24 stundas, ja nav norādīts.",
+      "description": "Apturēt WashWise verdiktus uz noteiktu stundu skaitu. Ja nav norādīts, tiek izmantots konfigurētais noklusējuma atlikšanas laiks (24 stundas, ja nav iestatīts).",
       "fields": {
         "entry_id": {
           "name": "Konfigurācija",
-          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību."
+          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību. Izmantojiet vai nu šo, vai Objektu, bet ne abus."
+        },
+        "entity_id": {
+          "name": "Objekts",
+          "description": "WashWise objekts, kura konfigurācijas ierakstu vērst darbībai. Izmantojiet vai nu šo, vai Konfigurāciju, bet ne abus."
         },
         "hours": {
           "name": "Stundas",
-          "description": "Uz cik stundām atlikt (minimums 1). Noklusējums — 24."
+          "description": "Uz cik stundām atlikt (1–720). Ja nav norādīts, tiek izmantots konfigurētais noklusējuma atlikšanas laiks (24 stundas, ja nav iestatīts)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurācija",
-          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību."
+          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību. Izmantojiet vai nu šo, vai Objektu, bet ne abus."
+        },
+        "entity_id": {
+          "name": "Objekts",
+          "description": "WashWise objekts, kura konfigurācijas ierakstu vērst darbībai. Izmantojiet vai nu šo, vai Konfigurāciju, bet ne abus."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Iestatīt apūdeņošanas slēdzi",
-      "description": "Manuāli ignorēt apūdeņošanas programmas slēdža stāvokli.",
+      "description": "Ieslēgt vai izslēgt konfigurēto apūdeņošanas slēdzi tagad. Automātiskā apūdeņošanas loģika nākamās atjaunināšanas laikā atkārtoti piemēro savu stāvokli.",
       "fields": {
         "entry_id": {
           "name": "Konfigurācija",
-          "description": "WashWise garden_irrigation konfigurācijas ieraksts, uz kuru vērst darbību."
+          "description": "WashWise garden_irrigation konfigurācijas ieraksts, uz kuru vērst darbību. Izmantojiet vai nu šo, vai Objektu, bet ne abus."
+        },
+        "entity_id": {
+          "name": "Objekts",
+          "description": "WashWise objekts, kura konfigurācijas ierakstu vērst darbībai. Izmantojiet vai nu šo, vai Konfigurāciju, bet ne abus."
         },
         "state": {
           "name": "Stāvoklis",
@@ -245,7 +261,7 @@
         "car": "Automašīna",
         "motorcycle": "Motocikls",
         "bicycle": "Velosipēds",
-        "boat": "Laivu",
+        "boat": "Laiva",
         "rv_camper": "Kemperis / Kempinga auto",
         "windows_house": "Mājas logi",
         "laundry": "Veļas mazgāšana",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Automātiski (izmantot avota objektu)",
+        "auto": "Automātiski (Home Assistant sistēmas vienība)",
         "celsius": "Celsijs (°C)",
         "fahrenheit": "Fārenheits (°F)",
         "kelvin": "Kelvins (K)"
@@ -319,7 +335,7 @@
           "wind": "Vējš",
           "bad_condition": "Slikti laika apstākļi",
           "bad_current_condition": "Slikti pašreizējie laika apstākļi",
-          "dirty_now": "Virsma netīra — mazgājiet tagad",
+          "raining_now": "Pašlaik līst — dabiska tīrīšana",
           "no_data": "Nav prognozes datu",
           "snoozed": "Atlikts",
           "unavailable": "Nav pieejams"
@@ -329,7 +345,7 @@
         "name": "Mazgāšanas statuss",
         "state": {
           "ok_clear": "Jā — Skaidrs",
-          "ok_dirty_now": "Jā — Virsma netīra — mazgājiet tagad",
+          "ok_raining_now": "Jā — Pašlaik līst, dabiska tīrīšana",
           "ok_rain": "Jā — Gaidāms lietus",
           "ok_freeze": "Jā — Gaidāma sasalšana",
           "ok_snow": "Jā — Gaidāms sniegs",
@@ -350,9 +366,9 @@
         "name": "Mazgāšanas nepieciešamības statuss",
         "state": {
           "ok_clear": "Mazgājiet tagad — tīrs un nokavēts",
-          "ok_dirty_now": "Mazgājiet tagad — virsma netīra",
+          "ok_raining_now": "Mazgājiet tagad — lietus palīdz",
           "ok_rain": "Mazgājiet tagad — lietus palīdzēs",
-          "ok_freeze": "Mazgājiet tagad — sals palīdzēs",
+          "ok_freeze": "Mazgājiet tagad — sasalšana palīdzēs",
           "ok_snow": "Mazgājiet tagad — sniegs palīdzēs",
           "ok_wind": "Mazgājiet tagad — vējš palīdzēs",
           "ok_bad_condition": "Mazgājiet tagad — slikti laika apstākļi palīdzēs",
@@ -425,7 +441,7 @@
           "car": "Automašīna",
           "motorcycle": "Motocikls",
           "bicycle": "Velosipēds",
-          "boat": "Laivu",
+          "boat": "Laiva",
           "rv_camper": "Kemperis / Kempinga auto",
           "windows_house": "Mājas logi",
           "solar_panels": "Saules paneļi",
@@ -501,6 +517,11 @@
           "description": "Ierobežot šo aktivizētāju līdz vienam WashWise ierakstam. Atstājiet tukšu, lai aktivizētu jebkuram ierakstam."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Mazgāšanas laika zīmogs nevar būt nākotnē."
     }
   }
 }

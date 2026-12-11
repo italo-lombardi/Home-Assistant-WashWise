@@ -31,7 +31,6 @@ from custom_components.washwise.services import (
     SERVICE_SET_IRRIGATION_SWITCH,
     SERVICE_SNOOZE,
     async_register_services,
-    async_unregister_services,
 )
 
 
@@ -44,7 +43,6 @@ async def stub_coordinator(hass: HomeAssistant, mock_config_entry: MockConfigEnt
 
     await async_register_services(hass)
     yield hass, coord, mock_config_entry.entry_id
-    async_unregister_services(hass)
 
 
 # ---------------------------------------------------------------------------
@@ -67,11 +65,6 @@ async def test_register_services_idempotent(stub_coordinator) -> None:
     hass, _, _ = stub_coordinator
     await async_register_services(hass)
     assert hass.services.has_service(DOMAIN, SERVICE_MARK_WASHED)
-
-
-async def test_unregister_services_when_not_registered(hass: HomeAssistant) -> None:
-    async_unregister_services(hass)
-    assert not hass.services.has_service(DOMAIN, SERVICE_MARK_WASHED)
 
 
 # ---------------------------------------------------------------------------
@@ -164,14 +157,11 @@ async def test_snooze_missing_hours_uses_configured_default(
     coord.entry = mock_config_entry
     hass.data.setdefault(DOMAIN, {})[mock_config_entry.entry_id] = coord
     await async_register_services(hass)
-    try:
-        await hass.services.async_call(
-            DOMAIN, SERVICE_SNOOZE, {ATTR_ENTRY_ID: mock_config_entry.entry_id}, blocking=True
-        )
-        args, _ = coord.async_snooze.call_args
-        assert args[0] == timedelta(hours=6)
-    finally:
-        async_unregister_services(hass)
+    await hass.services.async_call(
+        DOMAIN, SERVICE_SNOOZE, {ATTR_ENTRY_ID: mock_config_entry.entry_id}, blocking=True
+    )
+    args, _ = coord.async_snooze.call_args
+    assert args[0] == timedelta(hours=6)
 
 
 async def test_clear_snooze_calls_coordinator(stub_coordinator) -> None:
@@ -256,3 +246,46 @@ async def test_entity_id_unregistered_raises(stub_coordinator) -> None:
             blocking=True,
         )
     coord.async_mark_washed.assert_not_called()
+
+
+async def test_mark_washed_rejects_future_timestamp(stub_coordinator) -> None:
+    """A future timestamp would pin last_washed; it is rejected."""
+    from homeassistant.exceptions import ServiceValidationError
+
+    hass, coord, entry_id = stub_coordinator
+    future = datetime.now(UTC) + timedelta(days=30)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_MARK_WASHED,
+            {ATTR_ENTRY_ID: entry_id, ATTR_TIMESTAMP: future.isoformat()},
+            blocking=True,
+        )
+    coord.async_mark_washed.assert_not_awaited()
+
+
+async def test_snooze_rejects_hours_over_max(stub_coordinator) -> None:
+    hass, _coord, entry_id = stub_coordinator
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN, SERVICE_SNOOZE, {ATTR_ENTRY_ID: entry_id, ATTR_HOURS: 721}, blocking=True
+        )
+
+
+async def test_target_entity_id_list_form_accepted(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """``target: {entity_id: x}`` reaches the handler as a one-element list."""
+    mock_config_entry.add_to_hass(hass)
+    coord = AsyncMock(spec=WashWiseCoordinator)
+    coord.entry = mock_config_entry
+    hass.data.setdefault(DOMAIN, {})[mock_config_entry.entry_id] = coord
+    er.async_get(hass).async_get_or_create(
+        "binary_sensor", DOMAIN, "u1", config_entry=mock_config_entry, suggested_object_id="car"
+    )
+    await async_register_services(hass)
+
+    await hass.services.async_call(
+        DOMAIN, SERVICE_CLEAR_SNOOZE, {}, target={"entity_id": "binary_sensor.car"}, blocking=True
+    )
+    coord.async_clear_snooze.assert_awaited_once()

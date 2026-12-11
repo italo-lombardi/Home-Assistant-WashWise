@@ -56,7 +56,7 @@
         "data_description": {
           "rain_gauge_entity": "Wybierz czujnik raportujący zmierzone opady w milimetrach. Gdy zmierzona wartość przekroczy próg opadów, nawadnianie zostanie wstrzymane.",
           "rain_gauge_threshold_mm": "Łączne zmierzone opady (mm), po przekroczeniu których nawadnianie jest uznawane za zbędne i zostaje wstrzymane.",
-          "irrigation_switch_entity": "Encja przełącznika HA włączająca lub wyłączająca program nawadniania. WashWise może wyłączyć ten przełącznik, gdy deszcz jest wystarczający."
+          "irrigation_switch_entity": "Przełącznik, input_boolean lub automatyzacja uruchamiająca program nawadniania. WashWise wyłączy go, gdy deszcz spowoduje wstrzymanie nawadniania, i włączy ponownie, gdy warunki się poprawią."
         }
       },
       "reconfigure": {
@@ -168,7 +168,7 @@
         "data_description": {
           "rain_gauge_entity": "Wybierz czujnik raportujący zmierzone opady w milimetrach. Gdy zmierzona wartość przekroczy próg opadów, nawadnianie zostanie wstrzymane.",
           "rain_gauge_threshold_mm": "Łączne zmierzone opady (mm), po przekroczeniu których nawadnianie jest uznawane za zbędne i zostaje wstrzymane.",
-          "irrigation_switch_entity": "Encja przełącznika HA włączająca lub wyłączająca program nawadniania. WashWise może wyłączyć ten przełącznik, gdy deszcz jest wystarczający."
+          "irrigation_switch_entity": "Przełącznik lub automatyzacja uruchamiająca program nawadniania. WashWise wyłącza go, gdy nawadnianie jest wstrzymane, i włącza ponownie, gdy warunki się poprawią."
         }
       },
       "advanced": {
@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Domyślny czas trwania stosowany, gdy usługa drzemki zostanie wywołana bez podanego czasu trwania.",
-          "temperature_unit": "Nadpisuje jednostkę używaną do interpretacji temperatur z prognozy. Auto odczytuje ją ze źródłowej encji pogody (zalecane). Wybierz Celsius / Fahrenheit / Kelvin tylko wtedy, gdy metadane dostawcy są błędne lub ich brakuje."
+          "temperature_unit": "Zapasowa jednostka temperatur z prognozy, używana tylko wtedy, gdy encja pogody nie podaje własnej jednostki. Jednostka podana przez encję zawsze ma pierwszeństwo. Auto używa jednostki systemowej Home Assistant."
         }
       }
     }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguracja",
-          "description": "Wpis konfiguracji WashWise do zaktualizowania."
+          "description": "Wpis konfiguracji WashWise, który ma być użyty. Użyj tego pola albo Encji, nie obu naraz."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja WashWise, której wpis konfiguracji ma być użyty. Użyj tego pola albo Konfiguracji, nie obu naraz."
         },
         "timestamp": {
           "name": "Sygnatura czasowa",
@@ -201,36 +205,48 @@
       }
     },
     "snooze": {
-      "name": "Odłóż",
-      "description": "Wstrzymuje werdykty WashWise na określoną liczbę godzin. Domyślnie: 24 godziny.",
+      "name": "Włącz drzemkę",
+      "description": "Włącza drzemkę werdyktów WashWise na określoną liczbę godzin. Domyślnie używany jest skonfigurowany domyślny czas drzemki (24 godziny, jeśli nie ustawiono).",
       "fields": {
         "entry_id": {
           "name": "Konfiguracja",
-          "description": "Wpis konfiguracji WashWise do zaktualizowania."
+          "description": "Wpis konfiguracji WashWise, który ma być użyty. Użyj tego pola albo Encji, nie obu naraz."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja WashWise, której wpis konfiguracji ma być użyty. Użyj tego pola albo Konfiguracji, nie obu naraz."
         },
         "hours": {
           "name": "Godziny",
-          "description": "Liczba godzin wstrzymania (minimum 1). Domyślnie: 24."
+          "description": "Na ile godzin włączyć drzemkę (1-720). Domyślnie używany jest skonfigurowany domyślny czas drzemki (24 godziny, jeśli nie ustawiono)."
         }
       }
     },
     "clear_snooze": {
-      "name": "Anuluj wstrzymanie",
-      "description": "Anuluje aktywne wstrzymanie.",
+      "name": "Anuluj drzemkę",
+      "description": "Anuluje aktywną drzemkę.",
       "fields": {
         "entry_id": {
           "name": "Konfiguracja",
-          "description": "Wpis konfiguracji WashWise do zaktualizowania."
+          "description": "Wpis konfiguracji WashWise, który ma być użyty. Użyj tego pola albo Encji, nie obu naraz."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja WashWise, której wpis konfiguracji ma być użyty. Użyj tego pola albo Konfiguracji, nie obu naraz."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Ustaw przełącznik nawadniania",
-      "description": "Ręcznie włącza lub wyłącza program nawadniania dla wybranej instancji WashWise.",
+      "description": "Natychmiast włącza lub wyłącza skonfigurowany przełącznik nawadniania. Automatyczna logika nawadniania przy następnym odświeżeniu ponownie zastosuje własny stan.",
       "fields": {
         "entry_id": {
-          "name": "Wpis konfiguracji",
-          "description": "Wpis konfiguracji WashWise, którego przełącznik nawadniania ma zostać zmieniony."
+          "name": "Konfiguracja",
+          "description": "Wpis konfiguracji WashWise garden_irrigation, który ma być użyty. Użyj tego pola albo Encji, nie obu naraz."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja WashWise, której wpis konfiguracji ma być użyty. Użyj tego pola albo Konfiguracji, nie obu naraz."
         },
         "state": {
           "name": "Stan",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (użyj encji źródłowej)",
+        "auto": "Auto (jednostka systemowa Home Assistant)",
         "celsius": "Celsjusz (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelwin (K)"
@@ -319,7 +335,7 @@
           "wind": "Wiatr",
           "bad_condition": "Zła pogoda",
           "bad_current_condition": "Zła bieżąca pogoda",
-          "dirty_now": "Brudna powierzchnia — myj teraz",
+          "raining_now": "Teraz pada deszcz — naturalne czyszczenie",
           "no_data": "Brak danych prognozy",
           "snoozed": "Drzemka",
           "unavailable": "Niedostępne"
@@ -329,7 +345,7 @@
         "name": "Status mycia",
         "state": {
           "ok_clear": "Tak — Brak przeszkód",
-          "ok_dirty_now": "Tak — Brudna powierzchnia — myj teraz",
+          "ok_raining_now": "Tak — Teraz pada deszcz, naturalne czyszczenie",
           "ok_rain": "Tak — Deszcz w prognozie",
           "ok_freeze": "Tak — Mróz w prognozie",
           "ok_snow": "Tak — Śnieg w prognozie",
@@ -350,7 +366,7 @@
         "name": "Status potrzeby mycia",
         "state": {
           "ok_clear": "Myj teraz — czysto i zaległe",
-          "ok_dirty_now": "Myj teraz — brudna powierzchnia",
+          "ok_raining_now": "Myj teraz — padający deszcz pomaga",
           "ok_rain": "Myj teraz — deszcz pomoże",
           "ok_freeze": "Myj teraz — mróz pomoże",
           "ok_snow": "Myj teraz — śnieg pomoże",
@@ -501,6 +517,11 @@
           "description": "Ogranicz ten wyzwalacz do jednego wpisu WashWise. Pozostaw puste, aby uruchamiał się dla dowolnego wpisu."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Znacznik czasu mycia nie może być w przyszłości."
     }
   }
 }

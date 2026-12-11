@@ -739,7 +739,7 @@ def test_reason_empty_string_yields_none() -> None:
     ("can_wash", "reason", "expected"),
     [
         (True, "clear", "ok_clear"),
-        (True, "dirty_now", "ok_dirty_now"),
+        (True, "raining_now", "ok_raining_now"),
         # Inverted categories (solar/garden) return can_wash=True with a weather
         # reason — these must resolve to a real OK state, not ``unknown``.
         (True, "rain", "ok_rain"),
@@ -805,7 +805,7 @@ def test_wash_status_options_match_state_keys() -> None:
     """Enum options expose every key the mapping can emit (no ``unavailable``)."""
     expected = {
         "ok_clear",
-        "ok_dirty_now",
+        "ok_raining_now",
         "ok_rain",
         "ok_freeze",
         "ok_snow",
@@ -844,7 +844,7 @@ def test_wash_status_options_match_state_keys() -> None:
     [
         # Gate ON -> OK reason map (can_wash implied True).
         (True, True, "clear", 9, 3, "ok_clear"),
-        (True, True, "dirty_now", 9, 3, "ok_dirty_now"),
+        (True, True, "raining_now", 9, 3, "ok_raining_now"),
         (True, True, "rain", 9, 3, "ok_rain"),  # inverted mode
         (True, True, "snow", 9, 3, "ok_snow"),
         (True, True, "freeze", 9, 3, "ok_freeze"),
@@ -852,7 +852,7 @@ def test_wash_status_options_match_state_keys() -> None:
         (True, True, "bad_condition", 9, 3, "ok_bad_condition"),
         # Gate OFF but weather fine (recency holds it) -> not_due_yet.
         (False, True, "clear", 1, 3, "not_due_yet"),
-        (False, True, "dirty_now", 1, 3, "not_due_yet"),
+        (False, True, "raining_now", 1, 3, "not_due_yet"),
         # Gate OFF, weather blocks, NOT recently washed -> plain NO key.
         (False, False, "rain", 10, 3, "no_rain"),
         (False, False, "freeze", None, 3, "no_freeze"),  # never washed

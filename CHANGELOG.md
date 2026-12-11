@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.4] - 2026-12-11
+
+### Breaking
+- **Reason key `dirty_now` is renamed to `raining_now`** (and the `wash_status` / `should_wash_status` state `ok_dirty_now` to `ok_raining_now`). It is reported by solar panels and garden irrigation when it is raining (or another bad condition) right now. If an automation or template checks `dirty_now` / `ok_dirty_now`, change it to `raining_now` / `ok_raining_now`.
+
+### Fixed
+- **US / imperial installs: rain amounts are converted to mm.** Forecast precipitation reported in inches (or cm) was read as mm, so rain counted about 25× too low against the thresholds. Wind speeds in Beaufort, ft/s and other Home Assistant units are now converted too, instead of being read as km/h.
+- **Daily forecasts no longer shift one day early west of UTC.** Providers such as Open-Meteo stamp each daily row at midnight UTC; in the Americas that was converted to the previous local evening, so today's verdict used tomorrow's weather. Daily midnight-UTC rows now keep their calendar date; hourly rows still convert to local time.
+- **Laundry (hourly): one rainy hour no longer blocks the whole day.** "Days until wash" now finds the first clear slot, and blocking days are listed once.
+- **Reconfigure keeps your saved settings.** With *Customize thresholds* on, the form now starts from your saved values instead of the preset, so a rename no longer wipes custom thresholds or brings back a cleared wind limit. Garden irrigation keeps its gauge, switch and threshold on reconfigure, and a changed *Minimum days since last wash* takes effect. Changing category starts from the new category's preset (including wind).
+- **Options → Thresholds no longer switches laundry to daily forecasts** on save.
+- **Options → Irrigation can clear the rain gauge and the irrigation switch.**
+- **Mark as washed:** a time picked in the UI is read as your local time (it was read as UTC), a backdated wash no longer replaces the latest one, and timestamps in the future are rejected.
+- **Automations see the updated state.** WashWise events and triggers now fire after the entities update, so conditions on WashWise entities no longer read the previous value.
+- **Clearing a snooze no longer fires automation events from an old cached verdict;** events come from the fresh refresh.
+- **Services accept the standard `target: entity_id:` syntax,** are available while an entry is still setting up, and limit snooze to 1–720 hours.
+- **Deselecting every bad condition now disables condition blocking** instead of silently reverting to the defaults.
+- **Solar panels / garden:** the per-day forecast details stay filled in while it is raining now, and the "raining now" reason (now `raining_now`, see Breaking) reads *Raining now — natural cleaning* instead of *Surface dirty — wash now*.
+- **Garden irrigation:** a dry (0 mm) gauge never suppresses irrigation, even with a 0 mm threshold.
+- **Weather providers:** a recovered primary provider takes over again from a fallback, and removing the only weather entity no longer empties the configuration.
+- **Reconfigure reloads once** (it reloaded twice and logged a Home Assistant warning), and provider-health counters are saved when Home Assistant stops.
+- **Entities left over after a horizon or category change are removed,** entity icons follow the category, and duplicate device names are detected more reliably (existing entries stay editable).
+- **Card:** follows the Home Assistant theme in auto mode, shows the rain-gauge row by default in irrigation mode, and keeps "Last washed … ago" up to date.
+
+### Changed
+- **Translations:** service fields (including the Entity target), snooze defaults, the temperature-unit help text and a new error message are translated in every language.
+- **Card bumped to v0.3.4.**
+- **Docs:** README, automation examples and BEHAVIOR_REFERENCE.md synced with the current behavior.
+
 ## [0.3.3] - 2026-11-30
 
 ### Fixed
@@ -10,27 +39,11 @@ All notable changes to this project will be documented in this file.
 
 ## [0.3.2] - 2026-11-13
 
-> ⭐ **If WashWise is useful to you, please [star the repo](https://github.com/italo-lombardi/Home-Assistant-WashWise)** — it helps others find it and keeps development going.
-
 ### Fixed
 - **No more constant disk writes for provider health.** The integration persisted its provider-health record (success/failure counters, last-seen timestamp) to disk on *every* coordinator update — including the normal healthy case — so a working install rewrote its storage file every poll (~every 15 min per entry, more often when a weather entity changes state). On SD-card / eMMC-backed Home Assistant hosts that is needless flash wear just to save an incrementing counter. The counters now accrue in memory and are written to disk only when something meaningful changes (a provider goes down or recovers, or its error changes) and are flushed on a periodic cadence and at shutdown, so they still survive a restart. Values are unchanged; only the redundant writes are gone.
 - **No more coordinator deprecation warning on HA 2026.8+.** The data coordinator is now constructed with the `config_entry` argument Home Assistant expects, silencing the deprecation warning and the removed-in-a-future-release implicit fallback.
 
-### Other Home Assistant integrations by the same author
-
-| Integration | Description |
-|---|---|
-| [Entity Availability](https://github.com/italo-lombardi/Home-Assistant-EntityAvailability) | Monitor entity availability by group — tracks offline entities, availability history, and degraded states with a custom dashboard card |
-| [Entity Guard](https://github.com/italo-lombardi/Home-Assistant-EntityGuard) | Enforce entity state via declarative rules — replaces hand-written auto-off / auto-lock / kill-switch automations |
-| [Entity Distance](https://github.com/italo-lombardi/Home-Assistant-EntityDistance) | Tracks distance between 2–5 HA entities (persons, devices, zones) — direction, closing speed, ETA, proximity, group sensors |
-| [Entity State Tracker](https://github.com/italo-lombardi/Home-Assistant-EntityStateTracker) | Tracks time-in-state and transitions across time frames — per-state breakdowns and compliance scoring, with a custom card |
-| [Fuel Compare](https://github.com/italo-lombardi/Home-Assistant-FuelCompare) | Live fuel prices from 36 providers across 30 countries |
-| [DashSnap](https://github.com/italo-lombardi/DashSnap) | Record or screenshot any web page via headless Chromium — HA dashboards, Grafana, public pages; HA Add-on or Docker |
-| [DashSnap Integration](https://github.com/italo-lombardi/DashSnap-Integration) | Trigger DashSnap recordings and screenshots from HA automations and scripts |
-
 ## [0.3.1] - 2026-11-06
-
-> ⭐ **If WashWise is useful to you, please [star the repo](https://github.com/italo-lombardi/Home-Assistant-WashWise)** — it helps others find it and keeps development going.
 
 ### Added
 - **`should_wash_status` sensor** — a combined enum sensor mirroring `wash_status` but for the recency-aware should-wash gate. It merges the verdict and reason into one translated string (e.g. *Wash now — clear & overdue*, *Not yet — washed recently*, *Hold off — rain coming*), distinct from `wash_status` which only reflects `can_wash`. When the weather blocks a wash **and** the surface was also washed too recently, the state carries both facts (e.g. *Hold off — rain coming, washed recently*). Fully translated across all 29 locales.
@@ -43,18 +56,6 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - **Card bumped to v0.3.1** — carries the should-wash reason fix above.
-
-### Other Home Assistant integrations by the same author
-
-| Integration | Description |
-|---|---|
-| [Entity Availability](https://github.com/italo-lombardi/Home-Assistant-EntityAvailability) | Monitor entity availability by group — tracks offline entities, availability history, and degraded states with a custom dashboard card |
-| [Entity Guard](https://github.com/italo-lombardi/Home-Assistant-EntityGuard) | Enforce entity state via declarative rules — replaces hand-written auto-off / auto-lock / kill-switch automations |
-| [Entity Distance](https://github.com/italo-lombardi/Home-Assistant-EntityDistance) | Tracks distance between 2–5 HA entities (persons, devices, zones) — direction, closing speed, ETA, proximity, group sensors |
-| [Entity State Tracker](https://github.com/italo-lombardi/Home-Assistant-EntityStateTracker) | Tracks time-in-state and transitions across time frames — per-state breakdowns and compliance scoring, with a custom card |
-| [Fuel Compare](https://github.com/italo-lombardi/Home-Assistant-FuelCompare) | Live fuel prices from 36 providers across 30 countries |
-| [DashSnap](https://github.com/italo-lombardi/DashSnap) | Record or screenshot any web page via headless Chromium — HA dashboards, Grafana, public pages; HA Add-on or Docker |
-| [DashSnap Integration](https://github.com/italo-lombardi/DashSnap-Integration) | Trigger DashSnap recordings and screenshots from HA automations and scripts |
 
 ## [0.3.0] - 2026-11-05
 
@@ -98,7 +99,7 @@ All notable changes to this project will be documented in this file.
 - **Instant card response to Mark washed / Snooze / Clear snooze** — these actions previously called a full coordinator refresh, which re-fetches the weather forecast over the network, so the card took several seconds to reflect a tap. They now push the updated state synchronously: Mark washed re-renders the wash-log sensors against the current verdict (the weather-derived verdict is unchanged by a wash), Snooze pushes the deterministic snoozed verdict, and Clear snooze restores the last cached verdict immediately while a background refresh recomputes against current weather. No forecast fetch blocks the UI update.
 - **Card action row no longer silently hidden** — enabling the `show_actions` toggle previously appeared to do nothing in the card-editor preview pane and during early page load, because the row was gated on the entity-registry `config_entry_id`, which is absent there. The row now renders whenever `show_actions` is on (wash mode); the config entry is resolved lazily when a button is tapped, and a tap before the registry hydrates harmlessly no-ops. Buttons remain disabled while the entity is unavailable.
 - **Honest verdict when no forecast data** — when every forecast entry is missing (`days_analyzed == 0`), the reason is now `no_data` instead of the misleading `clear`. The verdict was already `can_wash == False`; the card and `reason`/`wash_status` sensors now say *why* rather than reporting a confident-looking "clear".
-- **Card reason labels** — the card now renders friendly text for every decision reason (including the new `wind` / `no_data` plus the previously-unmapped `dirty_now` / `bad_current_condition`) instead of leaking the raw reason key onto the dashboard. A regression test walks the full reason enum so a future reason can't silently render raw.
+- **Card reason labels** — the card now renders friendly text for every decision reason (including the new `wind` / `no_data` plus the previously-unmapped `raining_now` / `bad_current_condition`) instead of leaking the raw reason key onto the dashboard. A regression test walks the full reason enum so a future reason can't silently render raw.
 
 ## [0.2.6] - 2026-07-03
 
@@ -172,12 +173,12 @@ All notable changes to this project will be documented in this file.
 - New sensors (garden irrigation): `measured_rain_mm`, `rain_gauge_threshold_mm`.
 - `set_irrigation_switch` service: manually override the irrigation switch via `entry_id` + `state`.
 - `mark_irrigated` button translation key for garden irrigation instances.
-- `REASON_DIRTY_NOW = "dirty_now"` reason key for inverted short-circuit path ("Surface dirty — wash now").
+- `REASON_RAINING_NOW = "raining_now"` reason key for inverted short-circuit path ("Surface dirty — wash now").
 - `docs/TESTING_DOCKER.md` — live integration testing guide for HA Docker dev container.
 - Translations updated for all 11 languages: new irrigation step, entity names, `garden_irrigation` category label, `set_irrigation_switch` service.
 
 ### Fixed
-- **Invert-mode bad-current-condition short-circuit** — `solar_panels` / `garden_irrigation` silently fell through on bad weather (e.g. `exceptional`); now returns `can_wash=True, reason=dirty_now` immediately.
+- **Invert-mode bad-current-condition short-circuit** — `solar_panels` / `garden_irrigation` silently fell through on bad weather (e.g. `exceptional`); now returns `can_wash=True, reason=raining_now` immediately.
 - **Score sensor float rendering** — `ScoreSensor` / `DayScoreSensor` had `MEASUREMENT` state class, storing scores as float in long-term statistics. State class removed (point-in-time verdict, not time-series).
 - **Coordinator crash on naive snooze timestamp** — `fromisoformat()` could return naive `datetime` from legacy data; now always promoted to UTC before comparison.
 - **Spurious double-freeze blocker** — carry-forward temperature used `tmin` even when freeze triggered by `tmax`; now prefers `tmax`.

@@ -23,7 +23,7 @@
         "title": "Brugerdefinerede tærskler",
         "description": "Tilsidesæt standardværdierne, der følger med den valgte kategori. Disse værdier styrer, hvilke prognosedage der blokerer en vask, og hvordan scoren beregnes.",
         "data": {
-          "days": "Prognosehorisont (dage)",
+          "days": "Prognosehorisont (intervaller)",
           "precip_threshold_mm": "Nedbørstærskel (mm)",
           "freeze_check": "Bloker ved frostgrader",
           "forecast_type": "Prognosetype",
@@ -34,10 +34,10 @@
           "wind_threshold_kmh": "Maksimal vindhastighed (km/h)"
         },
         "data_description": {
-          "days": "Hvor mange prognosedage der skal kigges frem, inklusive i dag. En længere horisont fanger mere vejr, men giver mere konservative vurderinger.",
+          "days": "Antal prognoseintervaller, der skal analyseres. Ved daglig prognose svarer hvert interval til 1 dag; ved timevis svarer hvert interval til 1 time. Større værdier fanger mere vejr, men giver mere konservative vurderinger.",
           "precip_threshold_mm": "Samlet nedbør pr. dag over denne værdi blokerer vasken. Lavere værdier (0,1) er strengere; højere værdier (1,0) tolererer let støvregn.",
           "freeze_check": "Når slået til, blokeres vasken på en prognosedag, hvor temperaturen krydser 0 °C, så vaskevandet ikke fryser på overfladen.",
-          "forecast_type": "Daglig bruger én post pr. dag; Timevis sammenlægger de næste N×24 timeposter. Timevis er mere præcis, men kræver, at kilden leverer timedata.",
+          "forecast_type": "Daglig bruger én post pr. dag; Timevis bruger én post pr. time. Timevis er mere præcis, men kræver, at kilden leverer timedata.",
           "bad_conditions": "Vejrforholdskoder, der blokerer vask, når de optræder i prognosen eller som det aktuelle forhold.",
           "precip_weight": "Hvor meget regn i prognosen trækker fra 0–100-scoren. Højere værdi straffer regnvejrsdage hårdere.",
           "freeze_weight": "Hvor meget en frostdag trækker fra 0–100-scoren. Sæt til 0 for at se bort fra frost i scoringen, men stadig blokere vurderingen.",
@@ -47,16 +47,16 @@
       },
       "irrigation": {
         "title": "Vandingsindstillinger",
-        "description": "Konfigurer regnmåleren og styringen af havevandingsprogrammet til rådgiveren Havevanding.",
+        "description": "Konfigurer regnmåleren og kontakten til vandingsprogrammet for rådgiveren Havevanding.",
         "data": {
           "rain_gauge_entity": "Regnmåler-sensor",
           "rain_gauge_threshold_mm": "Regntærskel (mm)",
           "irrigation_switch_entity": "Kontakt til vandingsprogram"
         },
         "data_description": {
-          "rain_gauge_entity": "Vælg den sensor, der måler det faktiske regnfald. Bruges til at afgøre, om der allerede er faldet tilstrækkeligt regn til at springe vandingen over.",
-          "rain_gauge_threshold_mm": "Mængden af nedbør (i mm) målt af regnmåleren, der er nødvendig for at undertrykke vandingen. Vandingen springes over, når den målte nedbør overstiger denne tærskel.",
-          "irrigation_switch_entity": "Kontakten, der aktiverer eller deaktiverer vandingsprogrammet. WashWise vil slå den fra, når regntærsklen er nået."
+          "rain_gauge_entity": "En sensorentitet, der rapporterer målt nedbør i mm (f.eks. fra en regnmåler på en vejrstation). Lad stå tom for kun at bruge undertrykkelse baseret på prognosen.",
+          "rain_gauge_threshold_mm": "Når regnmåleren viser denne værdi eller mere, undertrykkes vandingsprogrammet automatisk.",
+          "irrigation_switch_entity": "Kontakten, input_boolean eller automatiseringen, der starter dit vandingsprogram. WashWise slår den fra, når regn undertrykker vandingen, og slår den til igen, når forholdene bedres."
         }
       },
       "reconfigure": {
@@ -117,7 +117,7 @@
         "title": "Tærskler",
         "description": "Tilsidesæt standardværdierne, der følger med den valgte kategori.",
         "data": {
-          "days": "Prognosehorisont (dage)",
+          "days": "Prognosehorisont (intervaller)",
           "precip_threshold_mm": "Nedbørstærskel (mm)",
           "freeze_check": "Bloker ved frostgrader",
           "forecast_type": "Prognosetype",
@@ -125,10 +125,10 @@
           "should_wash_min_days": "Minimum antal dage siden sidste vask"
         },
         "data_description": {
-          "days": "Hvor mange prognosedage der skal kigges frem, inklusive i dag.",
+          "days": "Antal prognoseintervaller, der skal analyseres. Ved daglig prognose svarer hvert interval til 1 dag; ved timevis svarer hvert interval til 1 time.",
           "precip_threshold_mm": "Samlet nedbør pr. dag over denne værdi blokerer vasken.",
           "freeze_check": "Når slået til, blokeres vasken på en prognosedag, hvor temperaturen krydser 0 °C.",
-          "forecast_type": "Daglig bruger én post pr. dag; Timevis sammenlægger timeposter, når det understøttes.",
+          "forecast_type": "Daglig bruger én post pr. dag; Timevis bruger én post pr. time. Timevis er mere præcis, men kræver, at kilden leverer timedata.",
           "wind_threshold_kmh": "Lad stå tom for at deaktivere. En prognosedag med mere vind end dette blokerer vask.",
           "should_wash_min_days": "Slå kun 'Bør vaske' til, når mindst så mange hele dage er gået siden den senest registrerede vask. 0 deaktiverer spærringen, så 'Bør vaske' følger 'Kan vaske'. En post, der aldrig er vasket, tæller som forfalden."
         }
@@ -159,16 +159,16 @@
       },
       "irrigation": {
         "title": "Vandingsindstillinger",
-        "description": "Konfigurer regnmåleren og styringen af havevandingsprogrammet til rådgiveren Havevanding.",
+        "description": "Konfigurer regnmåler-sensoren og kontakten til vandingsprogrammet.",
         "data": {
           "rain_gauge_entity": "Regnmåler-sensor",
           "rain_gauge_threshold_mm": "Regntærskel (mm)",
           "irrigation_switch_entity": "Kontakt til vandingsprogram"
         },
         "data_description": {
-          "rain_gauge_entity": "Vælg den sensor, der måler det faktiske regnfald. Bruges til at afgøre, om der allerede er faldet tilstrækkeligt regn til at springe vandingen over.",
-          "rain_gauge_threshold_mm": "Mængden af nedbør (i mm) målt af regnmåleren, der er nødvendig for at undertrykke vandingen. Vandingen springes over, når den målte nedbør overstiger denne tærskel.",
-          "irrigation_switch_entity": "Kontakten, der aktiverer eller deaktiverer vandingsprogrammet. WashWise vil slå den fra, når regntærsklen er nået."
+          "rain_gauge_entity": "En sensorentitet, der rapporterer målt nedbør i mm. Lad stå tom for kun at bruge prognosen.",
+          "rain_gauge_threshold_mm": "Målt nedbør på eller over denne værdi undertrykker vandingen automatisk.",
+          "irrigation_switch_entity": "Kontakten eller automatiseringen, der starter dit vandingsprogram. WashWise slår den fra, når vandingen undertrykkes, og slår den til igen, når forholdene bedres."
         }
       },
       "advanced": {
@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Standardvarighed, der anvendes, når udsættelsestjenesten kaldes uden en eksplicit varighed.",
-          "temperature_unit": "Tilsidesæt enheden, der bruges til at fortolke prognosens temperaturer. Auto læser den fra kildevejrentiteten (anbefales). Vælg Celsius / Fahrenheit / Kelvin kun når en udbyders metadata er forkerte eller mangler."
+          "temperature_unit": "Reserveenhed for prognosens temperaturer, bruges kun når vejrentiteten ikke selv angiver en enhed. En enhed, som entiteten angiver, har altid forrang. Auto bruger Home Assistants systemenhed."
         }
       }
     }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "WashWise-konfigurationspost der skal opdateres."
+          "description": "WashWise-konfigurationspost, der skal bruges. Brug enten denne eller Entitet, ikke begge."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet, hvis konfigurationspost skal bruges. Brug enten denne eller Konfiguration, ikke begge."
         },
         "timestamp": {
           "name": "Tidsstempel",
@@ -201,40 +205,52 @@
       }
     },
     "snooze": {
-      "name": "Sæt på pause",
-      "description": "Sæt WashWise-vurderinger på pause i et antal timer. Standard er 24 timer.",
+      "name": "Udsæt",
+      "description": "Sæt WashWise-vurderinger på pause i et antal timer. Standard er den konfigurerede udsættelsesvarighed (24 timer, hvis den ikke er angivet).",
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "WashWise-konfigurationspost der skal opdateres."
+          "description": "WashWise-konfigurationspost, der skal bruges. Brug enten denne eller Entitet, ikke begge."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet, hvis konfigurationspost skal bruges. Brug enten denne eller Konfiguration, ikke begge."
         },
         "hours": {
           "name": "Timer",
-          "description": "Antal timer til pause (minimum 1). Standard er 24."
+          "description": "Antal timer, der skal udsættes (1-720). Standard er den konfigurerede udsættelsesvarighed (24 timer, hvis den ikke er angivet)."
         }
       }
     },
     "clear_snooze": {
-      "name": "Annuller pause",
-      "description": "Annuller den aktive pause.",
+      "name": "Annuller udsættelse",
+      "description": "Annuller den aktive udsættelse.",
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "WashWise-konfigurationspost der skal opdateres."
+          "description": "WashWise-konfigurationspost, der skal bruges. Brug enten denne eller Entitet, ikke begge."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet, hvis konfigurationspost skal bruges. Brug enten denne eller Konfiguration, ikke begge."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Indstil vandingskontakt",
-      "description": "Slå vandingsprogrammets kontakt til eller fra for den valgte WashWise-instans.",
+      "description": "Slå den konfigurerede vandingskontakt til eller fra med det samme. Den automatiske vandingslogik anvender sin egen tilstand igen ved næste opdatering.",
       "fields": {
         "entry_id": {
-          "name": "Konfigurationspost",
-          "description": "WashWise-konfigurationspost, der skal opdateres. Valgfri, når du angiver en entitet."
+          "name": "Konfiguration",
+          "description": "WashWise garden_irrigation-konfigurationspost, der skal bruges. Brug enten denne eller Entitet, ikke begge."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet, hvis konfigurationspost skal bruges. Brug enten denne eller Konfiguration, ikke begge."
         },
         "state": {
           "name": "Tilstand",
-          "description": "Den ønskede tilstand for vandingskontakten: true for til, false for fra."
+          "description": "Slå vandingskontakten til eller fra."
         }
       }
     }
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (brug kildeentitet)",
+        "auto": "Auto (Home Assistants systemenhed)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -296,7 +312,7 @@
         "name": "Vanding undertrykket"
       },
       "forecast_blocks_irrigation": {
-        "name": "Vejrudsigt blokerer vanding"
+        "name": "Prognosen blokerer vanding"
       },
       "irrigation_switch_state": {
         "name": "Status for vandingskontakt"
@@ -319,7 +335,7 @@
           "wind": "Vind",
           "bad_condition": "Dårligt vejr",
           "bad_current_condition": "Dårligt aktuelt vejr",
-          "dirty_now": "Beskidt — vask nu",
+          "raining_now": "Det regner nu — naturlig rengøring",
           "no_data": "Ingen prognosedata",
           "snoozed": "Udsat",
           "unavailable": "Utilgængelig"
@@ -329,7 +345,7 @@
         "name": "Vaskestatus",
         "state": {
           "ok_clear": "Ja — Klart",
-          "ok_dirty_now": "Ja — Beskidt — vask nu",
+          "ok_raining_now": "Ja — Det regner nu, naturlig rengøring",
           "ok_rain": "Ja — Regn forventet",
           "ok_freeze": "Ja — Frost forventet",
           "ok_snow": "Ja — Sne forventet",
@@ -350,7 +366,7 @@
         "name": "Status for om der skal vaskes",
         "state": {
           "ok_clear": "Vask nu — klart og overskredet",
-          "ok_dirty_now": "Vask nu — overfladen er beskidt",
+          "ok_raining_now": "Vask nu — regnen lige nu hjælper",
           "ok_rain": "Vask nu — regn vil hjælpe",
           "ok_freeze": "Vask nu — frost vil hjælpe",
           "ok_snow": "Vask nu — sne vil hjælpe",
@@ -423,7 +439,7 @@
         "name": "Målt nedbør (mm)"
       },
       "rain_gauge_threshold_mm": {
-        "name": "Regnmåler-grænse"
+        "name": "Regnmåler-tærskel"
       },
       "category": {
         "name": "Kategori",
@@ -501,6 +517,11 @@
           "description": "Begræns denne udløser til en enkelt WashWise-post. Lad stå tom for at udløse for enhver post."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Vaskens tidsstempel kan ikke ligge i fremtiden."
     }
   }
 }

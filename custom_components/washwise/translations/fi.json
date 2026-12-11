@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Oletuskesto jota sovelletaan kun torku-palvelua kutsutaan ilman eksplisiittistä kestoa.",
-          "temperature_unit": "Ohita yksikkö jota käytetään ennusteen lämpötilojen tulkitsemiseen. Auto lukee sen lähteen sääentiteetistä (suositeltu). Valitse Celsius / Fahrenheit / Kelvin vain kun palveluntarjoajan metadata on virheellinen tai puuttuu."
+          "temperature_unit": "Varayksikkö ennusteen lämpötiloille, jota käytetään vain, kun sääentiteetti ei ilmoita omaa yksikköä. Entiteetin ilmoittama yksikkö on aina ensisijainen. Auto käyttää Home Assistantin järjestelmäyksikköä."
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Määritys",
-          "description": "Kohteena oleva WashWise-määritysmerkintä."
+          "description": "Kohteena oleva WashWise-määritysmerkintä. Käytä joko tätä tai Entiteettiä, ei molempia."
+        },
+        "entity_id": {
+          "name": "Entiteetti",
+          "description": "WashWise-entiteetti, jonka määritysmerkintä valitaan kohteeksi. Käytä joko tätä tai Määritystä, ei molempia."
         },
         "timestamp": {
           "name": "Aikaleima",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Torku",
-      "description": "Keskeytä WashWise-tulokset tietyksi tuntimääräksi. Oletuksena 24 tuntia ellei toisin määritetä.",
+      "description": "Keskeytä WashWise-tulokset tietyksi tuntimääräksi. Oletuksena käytetään määritettyä torkun oletusarvoa (24 tuntia, jos sitä ei ole asetettu).",
       "fields": {
         "entry_id": {
           "name": "Määritys",
-          "description": "Kohteena oleva WashWise-määritysmerkintä."
+          "description": "Kohteena oleva WashWise-määritysmerkintä. Käytä joko tätä tai Entiteettiä, ei molempia."
+        },
+        "entity_id": {
+          "name": "Entiteetti",
+          "description": "WashWise-entiteetti, jonka määritysmerkintä valitaan kohteeksi. Käytä joko tätä tai Määritystä, ei molempia."
         },
         "hours": {
           "name": "Tuntia",
-          "description": "Kuinka monta tuntia torkutaan (vähintään 1). Oletuksena 24."
+          "description": "Kuinka monta tuntia torkutaan (1-720). Oletuksena käytetään määritettyä torkun oletusarvoa (24 tuntia, jos sitä ei ole asetettu)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Määritys",
-          "description": "Kohteena oleva WashWise-määritysmerkintä."
+          "description": "Kohteena oleva WashWise-määritysmerkintä. Käytä joko tätä tai Entiteettiä, ei molempia."
+        },
+        "entity_id": {
+          "name": "Entiteetti",
+          "description": "WashWise-entiteetti, jonka määritysmerkintä valitaan kohteeksi. Käytä joko tätä tai Määritystä, ei molempia."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Aseta kastelukytkin",
-      "description": "Ohita manuaalisesti kastelujärjestelmän kytkimen tila.",
+      "description": "Kytke määritetty kastelukytkin nyt päälle tai pois. Automaattinen kastelulogiikka asettaa oman tilansa uudelleen seuraavalla päivityksellä.",
       "fields": {
         "entry_id": {
           "name": "Määritys",
-          "description": "Kohteena oleva WashWise garden_irrigation -määritysmerkintä."
+          "description": "Kohteena oleva WashWise garden_irrigation -määritysmerkintä. Käytä joko tätä tai Entiteettiä, ei molempia."
+        },
+        "entity_id": {
+          "name": "Entiteetti",
+          "description": "WashWise-entiteetti, jonka määritysmerkintä valitaan kohteeksi. Käytä joko tätä tai Määritystä, ei molempia."
         },
         "state": {
           "name": "Tila",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Automaattinen (käytä lähde-entiteettiä)",
+        "auto": "Automaattinen (Home Assistantin järjestelmäyksikkö)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Tuuli",
           "bad_condition": "Huono sää",
           "bad_current_condition": "Huono nykyinen sää",
-          "dirty_now": "Pinta likainen — pese nyt",
+          "raining_now": "Sataa nyt — luonnollinen puhdistus",
           "no_data": "Ei ennustetietoja",
           "snoozed": "Torkussa",
           "unavailable": "Ei saatavilla"
@@ -329,7 +345,7 @@
         "name": "Pesun tila",
         "state": {
           "ok_clear": "Kyllä — Selkeä",
-          "ok_dirty_now": "Kyllä — Pinta likainen — pese nyt",
+          "ok_raining_now": "Kyllä — Sataa nyt, luonnollinen puhdistus",
           "ok_rain": "Kyllä — Sadetta odotettavissa",
           "ok_freeze": "Kyllä — Jäätymistä odotettavissa",
           "ok_snow": "Kyllä — Lunta odotettavissa",
@@ -350,7 +366,7 @@
         "name": "Pesutarpeen tila",
         "state": {
           "ok_clear": "Pese nyt — selkeää ja myöhässä",
-          "ok_dirty_now": "Pese nyt — pinta likainen",
+          "ok_raining_now": "Pese nyt — nykyinen sade auttaa",
           "ok_rain": "Pese nyt — sade auttaa",
           "ok_freeze": "Pese nyt — jäätyminen auttaa",
           "ok_snow": "Pese nyt — lumi auttaa",
@@ -501,6 +517,11 @@
           "description": "Rajaa tämä liipaisin yhteen WashWise-merkintään. Jätä tyhjäksi laukaistaksesi minkä tahansa merkinnän kohdalla."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Pesun aikaleima ei voi olla tulevaisuudessa."
     }
   }
 }

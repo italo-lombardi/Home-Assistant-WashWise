@@ -333,7 +333,7 @@ test("_renderReason: every backend reason key maps to a non-raw label (both mode
   // Keep in sync with decision.py REASON_* values.
   const BACKEND_REASONS = [
     "clear", "rain", "freeze", "snow", "bad_condition",
-    "bad_current_condition", "dirty_now", "no_data", "wind",
+    "bad_current_condition", "raining_now", "no_data", "wind",
   ];
   for (const reason of BACKEND_REASONS) {
     const wash = Card.prototype._renderReason.call({}, { attributes: { reason } }, false).__html;

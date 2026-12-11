@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Erteleme hizmeti açık bir süre belirtilmeden çağrıldığında uygulanan varsayılan süre.",
-          "temperature_unit": "Tahmin sıcaklıklarını yorumlamak için kullanılan birimi geçersiz kılın. Otomatik, kaynak hava durumu varlığından okur (önerilir). Yalnızca bir sağlayıcının meta verileri yanlış veya eksik olduğunda Celsius / Fahrenheit / Kelvin'i seçin."
+          "temperature_unit": "Hava durumu varlığı kendi birimini bildirmediğinde kullanılan, tahmin sıcaklıkları için yedek birim. Varlığın bildirdiği birim her zaman önceliklidir. Otomatik, Home Assistant'ın sistem birimini kullanır."
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Yapılandırma",
-          "description": "Hedef WashWise yapılandırma girişi."
+          "description": "Hedeflenecek WashWise yapılandırma girişi. Bunu veya Varlık alanını kullanın; ikisini birden kullanmayın."
+        },
+        "entity_id": {
+          "name": "Varlık",
+          "description": "Yapılandırma girişi hedeflenecek WashWise varlığı. Bunu veya Yapılandırma alanını kullanın; ikisini birden kullanmayın."
         },
         "timestamp": {
           "name": "Zaman damgası",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Ertele",
-      "description": "WashWise sonuçlarını belirli bir süre için duraklatın. Belirtilmezse varsayılan olarak 24 saate ayarlanır.",
+      "description": "WashWise sonuçlarını belirli sayıda saat boyunca duraklatın. Belirtilmezse yapılandırılmış varsayılan erteleme süresi kullanılır (ayarlanmamışsa 24 saat).",
       "fields": {
         "entry_id": {
           "name": "Yapılandırma",
-          "description": "Hedef WashWise yapılandırma girişi."
+          "description": "Hedeflenecek WashWise yapılandırma girişi. Bunu veya Varlık alanını kullanın; ikisini birden kullanmayın."
+        },
+        "entity_id": {
+          "name": "Varlık",
+          "description": "Yapılandırma girişi hedeflenecek WashWise varlığı. Bunu veya Yapılandırma alanını kullanın; ikisini birden kullanmayın."
         },
         "hours": {
           "name": "Saat",
-          "description": "Ertelenecek saat sayısı (en az 1). Varsayılan olarak 24."
+          "description": "Kaç saat ertelenecek (1-720). Belirtilmezse yapılandırılmış varsayılan erteleme süresi kullanılır (ayarlanmamışsa 24 saat)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Yapılandırma",
-          "description": "Hedef WashWise yapılandırma girişi."
+          "description": "Hedeflenecek WashWise yapılandırma girişi. Bunu veya Varlık alanını kullanın; ikisini birden kullanmayın."
+        },
+        "entity_id": {
+          "name": "Varlık",
+          "description": "Yapılandırma girişi hedeflenecek WashWise varlığı. Bunu veya Yapılandırma alanını kullanın; ikisini birden kullanmayın."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Sulama anahtarını ayarla",
-      "description": "Sulama programı anahtarının durumunu manuel olarak geçersiz kılın.",
+      "description": "Yapılandırılmış sulama anahtarını şimdi açın veya kapatın. Otomatik sulama mantığı, bir sonraki yenilemede kendi durumunu yeniden uygular.",
       "fields": {
         "entry_id": {
           "name": "Yapılandırma",
-          "description": "Hedef WashWise garden_irrigation yapılandırma girişi."
+          "description": "Hedeflenecek WashWise garden_irrigation yapılandırma girişi. Bunu veya Varlık alanını kullanın; ikisini birden kullanmayın."
+        },
+        "entity_id": {
+          "name": "Varlık",
+          "description": "Yapılandırma girişi hedeflenecek WashWise varlığı. Bunu veya Yapılandırma alanını kullanın; ikisini birden kullanmayın."
         },
         "state": {
           "name": "Durum",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Otomatik (kaynak varlığını kullan)",
+        "auto": "Otomatik (Home Assistant sistem birimi)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Rüzgar",
           "bad_condition": "Kötü hava",
           "bad_current_condition": "Kötü mevcut hava",
-          "dirty_now": "Yüzey kirli — şimdi yıkayın",
+          "raining_now": "Şu anda yağmur yağıyor — doğal temizlik",
           "no_data": "Tahmin verisi yok",
           "snoozed": "Ertelendi",
           "unavailable": "Kullanılamıyor"
@@ -329,7 +345,7 @@
         "name": "Yıkama durumu",
         "state": {
           "ok_clear": "Evet — Açık",
-          "ok_dirty_now": "Evet — Yüzey kirli — şimdi yıkayın",
+          "ok_raining_now": "Evet — Şu anda yağmur yağıyor, doğal temizlik",
           "ok_rain": "Evet — Yağmur bekleniyor",
           "ok_freeze": "Evet — Donma bekleniyor",
           "ok_snow": "Evet — Kar bekleniyor",
@@ -350,7 +366,7 @@
         "name": "Yıkamalı mı durumu",
         "state": {
           "ok_clear": "Şimdi yıkayın — Açık ve gecikmiş",
-          "ok_dirty_now": "Şimdi yıkayın — Yüzey kirli",
+          "ok_raining_now": "Şimdi yıkayın — Şu an yağan yağmur yardımcı oluyor",
           "ok_rain": "Şimdi yıkayın — Yağmur yardımcı olacak",
           "ok_freeze": "Şimdi yıkayın — Donma yardımcı olacak",
           "ok_snow": "Şimdi yıkayın — Kar yardımcı olacak",
@@ -501,6 +517,11 @@
           "description": "Bu tetikleyiciyi tek bir WashWise girişiyle sınırlayın. Herhangi bir giriş için tetiklenmesi amacıyla boş bırakın."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Yıkama zaman damgası gelecekte olamaz."
     }
   }
 }

@@ -23,7 +23,7 @@
         "title": "Benutzerdefinierte Schwellenwerte",
         "description": "Überschreiben Sie die Standardwerte, die mit der gewählten Kategorie ausgeliefert werden. Diese Werte legen fest, welche Vorhersagetage einen Waschvorgang blockieren und wie der Score berechnet wird.",
         "data": {
-          "days": "Vorhersagezeitraum (Tage)",
+          "days": "Vorhersagezeitraum (Intervalle)",
           "precip_threshold_mm": "Niederschlagsschwelle (mm)",
           "freeze_check": "Bei Frosttemperaturen blockieren",
           "forecast_type": "Vorhersagetyp",
@@ -34,10 +34,10 @@
           "wind_threshold_kmh": "Max. Windgeschwindigkeit (km/h)"
         },
         "data_description": {
-          "days": "Wie viele Vorhersagetage einschließlich heute berücksichtigt werden. Längere Zeiträume erfassen mehr Wetterereignisse, führen aber zu vorsichtigeren Bewertungen.",
+          "days": "Anzahl der zu analysierenden Vorhersageintervalle. Bei täglicher Vorhersage entspricht ein Intervall 1 Tag, bei stündlicher 1 Stunde. Größere Werte erfassen mehr Wetterereignisse, führen aber zu vorsichtigeren Bewertungen.",
           "precip_threshold_mm": "Eine Tagesniederschlagsmenge oberhalb dieses Werts blockiert den Waschvorgang. Niedrigere Werte (0,1) sind strenger, höhere Werte (1,0) tolerieren leichten Nieselregen.",
           "freeze_check": "Wenn aktiviert, blockiert ein Vorhersagetag, an dem die Temperatur 0 °C über- oder unterschreitet, den Waschvorgang, damit das Waschwasser nicht auf der Oberfläche gefriert.",
-          "forecast_type": "„Täglich“ verwendet einen Eintrag pro Tag; „Stündlich“ fasst die nächsten N×24 stündlichen Einträge zusammen. Stündlich ist genauer, setzt aber voraus, dass die Quelle stündliche Daten bereitstellt.",
+          "forecast_type": "„Täglich“ verwendet einen Eintrag pro Tag; „Stündlich“ verwendet einen Eintrag pro Stunde. Stündlich ist genauer, setzt aber voraus, dass die Quelle stündliche Daten bereitstellt.",
           "bad_conditions": "Wetterlagen-Codes, die das Waschen blockieren, wenn sie in der Vorhersage oder als aktuelle Wetterlage auftreten.",
           "precip_weight": "Wie stark Regen in der Vorhersage den Score (0–100) reduziert. Höhere Werte bestrafen Regentage stärker.",
           "freeze_weight": "Wie stark ein Frosttag den Score (0–100) reduziert. Auf 0 setzen, um Frost beim Score zu ignorieren, während die Bewertung weiterhin blockiert wird.",
@@ -117,7 +117,7 @@
         "title": "Schwellenwerte",
         "description": "Überschreiben Sie die Standardwerte, die mit der gewählten Kategorie ausgeliefert werden.",
         "data": {
-          "days": "Vorhersagezeitraum (Tage)",
+          "days": "Vorhersagezeitraum (Intervalle)",
           "precip_threshold_mm": "Niederschlagsschwelle (mm)",
           "freeze_check": "Bei Frosttemperaturen blockieren",
           "forecast_type": "Vorhersagetyp",
@@ -125,10 +125,10 @@
           "should_wash_min_days": "Mindestanzahl Tage seit letzter Wäsche"
         },
         "data_description": {
-          "days": "Wie viele Vorhersagetage einschließlich heute berücksichtigt werden.",
+          "days": "Anzahl der zu analysierenden Vorhersageintervalle. Bei täglicher Vorhersage entspricht ein Intervall 1 Tag, bei stündlicher 1 Stunde.",
           "precip_threshold_mm": "Eine Tagesniederschlagsmenge oberhalb dieses Werts blockiert den Waschvorgang.",
           "freeze_check": "Wenn aktiviert, blockiert ein Vorhersagetag, an dem die Temperatur 0 °C über- oder unterschreitet, den Waschvorgang.",
-          "forecast_type": "„Täglich“ verwendet einen Eintrag pro Tag; „Stündlich“ fasst die stündlichen Einträge zusammen, sofern unterstützt.",
+          "forecast_type": "„Täglich“ verwendet einen Eintrag pro Tag; „Stündlich“ verwendet einen Eintrag pro Stunde. Stündlich ist genauer, setzt aber voraus, dass die Quelle stündliche Daten bereitstellt.",
           "wind_threshold_kmh": "Leer lassen, um zu deaktivieren. Ein Vorhersagetag mit stärkerem Wind als diesem Wert blockiert den Waschvorgang.",
           "should_wash_min_days": "„Waschen empfohlen“ erst aktivieren, wenn seit der letzten erfassten Wäsche mindestens so viele ganze Tage vergangen sind. 0 deaktiviert die Sperre, sodass „Waschen empfohlen“ dem Wert „Waschen möglich“ entspricht. Ein nie gewaschener Eintrag gilt als überfällig."
         }
@@ -175,12 +175,12 @@
         "title": "Erweitert",
         "description": "Weniger gebräuchliche Einstellungen.",
         "data": {
-          "snooze_default_hours": "Standard-Schlummerdauer (Stunden)",
+          "snooze_default_hours": "Standard-Pausendauer (Stunden)",
           "temperature_unit": "Temperatureinheit"
         },
         "data_description": {
-          "snooze_default_hours": "Standarddauer, die angewendet wird, wenn der Schlummer-Service ohne explizite Dauer aufgerufen wird.",
-          "temperature_unit": "Überschreibt die Einheit, mit der Vorhersagetemperaturen interpretiert werden. „Auto“ liest sie aus der Quell-Wetterentität (empfohlen). Wählen Sie Celsius / Fahrenheit / Kelvin nur dann, wenn die Metadaten eines Anbieters falsch sind oder fehlen."
+          "snooze_default_hours": "Standarddauer, die angewendet wird, wenn der Pausieren-Service ohne explizite Dauer aufgerufen wird.",
+          "temperature_unit": "Ersatzeinheit für Vorhersagetemperaturen, die nur verwendet wird, wenn die Wetterentität keine eigene Einheit meldet. Eine von der Entität gemeldete Einheit hat immer Vorrang. „Auto“ verwendet die Systemeinheit von Home Assistant."
         }
       }
     }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "Zu aktualisierende WashWise-Konfiguration."
+          "description": "Zu verwendende WashWise-Konfiguration. Entweder diese oder Entität angeben, nicht beides."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Eine WashWise-Entität, deren Konfiguration verwendet werden soll. Entweder diese oder Konfiguration angeben, nicht beides."
         },
         "timestamp": {
           "name": "Zeitstempel",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Pausieren",
-      "description": "Hält WashWise-Urteile für eine Anzahl von Stunden an. Standard: 24 Stunden.",
+      "description": "Hält WashWise-Bewertungen für eine Anzahl von Stunden an. Standard ist die konfigurierte Standard-Pausendauer (24 Stunden, falls nicht festgelegt).",
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "Zu aktualisierende WashWise-Konfiguration."
+          "description": "Zu verwendende WashWise-Konfiguration. Entweder diese oder Entität angeben, nicht beides."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Eine WashWise-Entität, deren Konfiguration verwendet werden soll. Entweder diese oder Konfiguration angeben, nicht beides."
         },
         "hours": {
           "name": "Stunden",
-          "description": "Anzahl der Stunden zum Pausieren (mindestens 1). Standard: 24."
+          "description": "Anzahl der Stunden zum Pausieren (1-720). Standard ist die konfigurierte Standard-Pausendauer (24 Stunden, falls nicht festgelegt)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "Zu aktualisierende WashWise-Konfiguration."
+          "description": "Zu verwendende WashWise-Konfiguration. Entweder diese oder Entität angeben, nicht beides."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Eine WashWise-Entität, deren Konfiguration verwendet werden soll. Entweder diese oder Konfiguration angeben, nicht beides."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Bewässerungsschalter setzen",
-      "description": "Überschreibt den Zustand des Bewässerungsprogramm-Schalters manuell.",
+      "description": "Schaltet den konfigurierten Bewässerungsschalter jetzt ein oder aus. Die automatische Bewässerungslogik wendet ihren eigenen Zustand bei der nächsten Aktualisierung erneut an.",
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "WashWise-Konfigurationseintrag für Gartenbewässerung, der angesteuert werden soll."
+          "description": "Zu verwendende WashWise-garden_irrigation-Konfiguration. Entweder diese oder Entität angeben, nicht beides."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Eine WashWise-Entität, deren Konfiguration verwendet werden soll. Entweder diese oder Konfiguration angeben, nicht beides."
         },
         "state": {
           "name": "Zustand",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (Quellenentität verwenden)",
+        "auto": "Auto (Systemeinheit von Home Assistant)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,9 +335,9 @@
           "wind": "Wind",
           "bad_condition": "Schlechtes Wetter",
           "bad_current_condition": "Aktuell schlechtes Wetter",
-          "dirty_now": "Schmutzig — jetzt waschen",
+          "raining_now": "Es regnet gerade — natürliche Reinigung",
           "no_data": "Keine Vorhersagedaten",
-          "snoozed": "Schlummert",
+          "snoozed": "Pausiert",
           "unavailable": "Nicht verfügbar"
         }
       },
@@ -329,7 +345,7 @@
         "name": "Waschstatus",
         "state": {
           "ok_clear": "Ja — Klar",
-          "ok_dirty_now": "Ja — Schmutzig — jetzt waschen",
+          "ok_raining_now": "Ja — Es regnet gerade, natürliche Reinigung",
           "ok_rain": "Ja — Regen erwartet",
           "ok_freeze": "Ja — Frost erwartet",
           "ok_snow": "Ja — Schnee erwartet",
@@ -343,14 +359,14 @@
           "no_bad_condition": "Nein — Schlechtes Wetter",
           "no_bad_current_condition": "Nein — Aktuell schlechtes Wetter",
           "no_data": "Nein — Keine Vorhersagedaten",
-          "snoozed": "Schlummert"
+          "snoozed": "Pausiert"
         }
       },
       "should_wash_status": {
         "name": "Status Waschempfehlung",
         "state": {
           "ok_clear": "Jetzt waschen — klar und überfällig",
-          "ok_dirty_now": "Jetzt waschen — Oberfläche schmutzig",
+          "ok_raining_now": "Jetzt waschen — aktueller Regen hilft",
           "ok_rain": "Jetzt waschen — Regen hilft",
           "ok_freeze": "Jetzt waschen — Frost hilft",
           "ok_snow": "Jetzt waschen — Schnee hilft",
@@ -371,7 +387,7 @@
           "recent_no_bad_condition": "Abwarten — schlechtes Wetter kommt, kürzlich gewaschen",
           "recent_no_bad_current_condition": "Abwarten — aktuell schlechtes Wetter, kürzlich gewaschen",
           "no_data": "Keine Vorhersagedaten",
-          "snoozed": "Schlummert"
+          "snoozed": "Pausiert"
         }
       },
       "days_until_wash": {
@@ -414,7 +430,7 @@
         "name": "Verfügbarkeit primärer Anbieter"
       },
       "snooze_remaining": {
-        "name": "Verbleibende Schlummerzeit"
+        "name": "Verbleibende Pausenzeit"
       },
       "day_score": {
         "name": "Score Tag {day}"
@@ -435,7 +451,7 @@
           "rv_camper": "Wohnmobil",
           "windows_house": "Hausfenster",
           "laundry": "Wäsche",
-          "solar_panels": "Solaranlage",
+          "solar_panels": "Solarmodule",
           "patio_deck": "Terrasse",
           "garden_irrigation": "Gartenbewässerung",
           "custom": "Benutzerdefiniert"
@@ -501,6 +517,11 @@
           "description": "Beschränkt diesen Auslöser auf einen einzelnen WashWise-Eintrag. Leer lassen, um bei jedem Eintrag auszulösen."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Der Zeitstempel des Waschgangs darf nicht in der Zukunft liegen."
     }
   }
 }

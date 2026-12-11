@@ -47,7 +47,7 @@
       },
       "irrigation": {
         "title": "Vanningsinnstillinger",
-        "description": "Konfigurer regnmåleren og bryteren for hageanleggsprogrammet til rådgiveren Havevanning.",
+        "description": "Konfigurer regnmåleren og bryteren for vanningsprogrammet til rådgiveren Havevanning.",
         "data": {
           "rain_gauge_entity": "Regnmålersensor",
           "rain_gauge_threshold_mm": "Regnterskel (mm)",
@@ -56,7 +56,7 @@
         "data_description": {
           "rain_gauge_entity": "Velg sensoren som måler faktisk nedbør. Brukes til å avgjøre om det allerede har falt nok regn til å hoppe over vanning.",
           "rain_gauge_threshold_mm": "Nedbørsmengde (i mm) målt av regnmåleren som kreves for å undertrykke vanning. Vanning hoppes over når målt nedbør overskrider denne terskelen.",
-          "irrigation_switch_entity": "Bryteren som aktiverer eller deaktiverer vanningsprogrammet. WashWise vil slå den av når regnterskelen er nådd."
+          "irrigation_switch_entity": "Bryteren, input_boolean eller automasjonen som starter vanningsprogrammet ditt. WashWise slår den av når regn undertrykker vanning, og på igjen når forholdene er klare."
         }
       },
       "reconfigure": {
@@ -159,7 +159,7 @@
       },
       "irrigation": {
         "title": "Vanningsinnstillinger",
-        "description": "Konfigurer regnmåleren og bryteren for hageanleggsprogrammet til rådgiveren Havevanning.",
+        "description": "Konfigurer regnmålersensoren og bryteren for vanningsprogrammet.",
         "data": {
           "rain_gauge_entity": "Regnmålersensor",
           "rain_gauge_threshold_mm": "Regnterskel (mm)",
@@ -168,7 +168,7 @@
         "data_description": {
           "rain_gauge_entity": "Velg sensoren som måler faktisk nedbør. Brukes til å avgjøre om det allerede har falt nok regn til å hoppe over vanning.",
           "rain_gauge_threshold_mm": "Nedbørsmengde (i mm) målt av regnmåleren som kreves for å undertrykke vanning. Vanning hoppes over når målt nedbør overskrider denne terskelen.",
-          "irrigation_switch_entity": "Bryteren som aktiverer eller deaktiverer vanningsprogrammet. WashWise vil slå den av når regnterskelen er nådd."
+          "irrigation_switch_entity": "Bryteren eller automasjonen som starter vanningsprogrammet ditt. WashWise slår den av når vanning undertrykkes, og på igjen når forholdene er klare."
         }
       },
       "advanced": {
@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Standardvarighet som brukes når slumretjenesten kalles uten en eksplisitt varighet.",
-          "temperature_unit": "Overstyr enheten som brukes for å tolke prognose-temperaturer. Auto leser den fra værkildens entitet (anbefalt). Velg Celsius / Fahrenheit / Kelvin bare når en leverandørs metadata er feil eller mangler."
+          "temperature_unit": "Reserveenhet for prognose-temperaturer, brukes bare når værentiteten ikke oppgir noen egen enhet. En enhet som entiteten oppgir, gjelder alltid. Auto bruker Home Assistants systemenhet."
         }
       }
     }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurasjon",
-          "description": "WashWise-konfigurasjonsoppføring som skal oppdateres."
+          "description": "WashWise-konfigurasjonsoppføring som skal brukes. Bruk enten denne eller Entitet, ikke begge."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet hvis konfigurasjonsoppføring skal brukes. Bruk enten denne eller Konfigurasjon, ikke begge."
         },
         "timestamp": {
           "name": "Tidsstempel",
@@ -201,36 +205,48 @@
       }
     },
     "snooze": {
-      "name": "Sett på pause",
-      "description": "Pauser WashWise-vurderinger i et antall timer. Standard: 24 timer.",
+      "name": "Slumre",
+      "description": "Slumrer WashWise-avgjørelser i et antall timer. Standard er den konfigurerte slumrevarigheten (24 timer hvis ikke angitt).",
       "fields": {
         "entry_id": {
           "name": "Konfigurasjon",
-          "description": "WashWise-konfigurasjonsoppføring som skal oppdateres."
+          "description": "WashWise-konfigurasjonsoppføring som skal brukes. Bruk enten denne eller Entitet, ikke begge."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet hvis konfigurasjonsoppføring skal brukes. Bruk enten denne eller Konfigurasjon, ikke begge."
         },
         "hours": {
           "name": "Timer",
-          "description": "Antall timer med pause (minimum 1). Standard: 24."
+          "description": "Hvor mange timer slumringen skal vare (1–720). Standard er den konfigurerte slumrevarigheten (24 timer hvis ikke angitt)."
         }
       }
     },
     "clear_snooze": {
-      "name": "Fjern pause",
-      "description": "Avbryter den aktive pausen.",
+      "name": "Fjern slumring",
+      "description": "Avbryter den aktive slumringen.",
       "fields": {
         "entry_id": {
           "name": "Konfigurasjon",
-          "description": "WashWise-konfigurasjonsoppføring som skal oppdateres."
+          "description": "WashWise-konfigurasjonsoppføring som skal brukes. Bruk enten denne eller Entitet, ikke begge."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet hvis konfigurasjonsoppføring skal brukes. Bruk enten denne eller Konfigurasjon, ikke begge."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Sett vanningsbryter",
-      "description": "Slå vanningsprogrammets bryter på eller av for valgt WashWise-instans.",
+      "description": "Slå den konfigurerte vanningsbryteren på eller av nå. Den automatiske vanningslogikken gjenoppretter sin egen tilstand ved neste oppdatering.",
       "fields": {
         "entry_id": {
-          "name": "Konfigurasjonsoppføring",
-          "description": "WashWise-konfigurasjonsoppføring som skal oppdateres. Valgfritt når du retter mot en entitet."
+          "name": "Konfigurasjon",
+          "description": "WashWise garden_irrigation-konfigurasjonsoppføring som skal brukes. Bruk enten denne eller Entitet, ikke begge."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet hvis konfigurasjonsoppføring skal brukes. Bruk enten denne eller Konfigurasjon, ikke begge."
         },
         "state": {
           "name": "Tilstand",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (bruk kildeentitet)",
+        "auto": "Auto (Home Assistants systemenhet)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Vind",
           "bad_condition": "Dårlig vær",
           "bad_current_condition": "Dårlig vær akkurat nå",
-          "dirty_now": "Skitten overflate — vask nå",
+          "raining_now": "Regner nå — naturlig rengjøring",
           "no_data": "Ingen værvarseldata",
           "snoozed": "Slumret",
           "unavailable": "Utilgjengelig"
@@ -329,7 +345,7 @@
         "name": "Vaskestatus",
         "state": {
           "ok_clear": "Ja — Klart",
-          "ok_dirty_now": "Ja — Skitten overflate — vask nå",
+          "ok_raining_now": "Ja — Regner nå, naturlig rengjøring",
           "ok_rain": "Ja — Regn ventet",
           "ok_freeze": "Ja — Frost ventet",
           "ok_snow": "Ja — Snø ventet",
@@ -350,7 +366,7 @@
         "name": "Vaskebehov-status",
         "state": {
           "ok_clear": "Vask nå — klart og på overtid",
-          "ok_dirty_now": "Vask nå — skitten overflate",
+          "ok_raining_now": "Vask nå — regn akkurat nå hjelper",
           "ok_rain": "Vask nå — regn hjelper",
           "ok_freeze": "Vask nå — frost hjelper",
           "ok_snow": "Vask nå — snø hjelper",
@@ -437,7 +453,7 @@
           "laundry": "Klesvask",
           "solar_panels": "Solcellepaneler",
           "patio_deck": "Terrasse",
-          "garden_irrigation": "Hagevanningsanlegg",
+          "garden_irrigation": "Havevanning",
           "custom": "Egendefinert"
         }
       }
@@ -447,7 +463,7 @@
         "name": "Merk som vasket"
       },
       "mark_irrigated": {
-        "name": "Marker som vannet"
+        "name": "Merk som vannet"
       }
     }
   },
@@ -501,6 +517,11 @@
           "description": "Begrens denne utløseren til én enkelt WashWise-oppføring. La stå tom for å utløse for alle oppføringer."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Vasketidspunktet kan ikke ligge i fremtiden."
     }
   }
 }

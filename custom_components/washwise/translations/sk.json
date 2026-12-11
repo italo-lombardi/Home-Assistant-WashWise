@@ -54,8 +54,8 @@
           "irrigation_switch_entity": "Prepínač programu zavlažovania"
         },
         "data_description": {
-          "rain_gauge_entity": "Entita snímača, ktorá hlási namerané zrážky v mm (napr. z pluviometra meteostanice). Nechajte prázdne, ak chcete používať iba potlačenie na základe predpovede.",
-          "rain_gauge_threshold_mm": "Keď dažďomer nameraná hodnota dosiahne alebo prekročí túto hodnotu, program zavlažovania sa automaticky potlačí.",
+          "rain_gauge_entity": "Entita snímača, ktorá hlási namerané zrážky v mm (napr. z dažďomeru meteostanice). Nechajte prázdne, ak chcete používať iba potlačenie na základe predpovede.",
+          "rain_gauge_threshold_mm": "Keď dažďomer nameria túto hodnotu alebo vyššiu, program zavlažovania sa automaticky potlačí.",
           "irrigation_switch_entity": "Prepínač, input_boolean alebo automatizácia, ktorá spúšťa váš program zavlažovania. WashWise ho vypne, keď dážď potlačí zavlažovanie, a znova zapne, keď sa podmienky zlepšia."
         }
       },
@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Predvolená dĺžka platná pri volaní služby odloženia bez explicitnej dĺžky.",
-          "temperature_unit": "Prepíše jednotku používanú na interpretáciu teplôt z predpovede. Automaticky ju načítava zo zdrojovej entity počasia (odporúčané). Zvoľte Celsius / Fahrenheit / Kelvin iba vtedy, ak sú metadáta poskytovateľa nesprávne alebo chýbajú."
+          "temperature_unit": "Záložná jednotka pre teploty z predpovede, použije sa iba vtedy, keď entita počasia nehlási vlastnú jednotku. Jednotka nahlásená entitou má vždy prednosť. Automaticky používa systémovú jednotku Home Assistant."
         }
       },
       "irrigation": {
@@ -178,7 +178,7 @@
           "irrigation_switch_entity": "Prepínač programu zavlažovania"
         },
         "data_description": {
-          "rain_gauge_entity": "Entita snímača hlásiaца namerané zrážky v mm. Nechajte prázdne, ak chcete spoliehať sa iba na predpoveď.",
+          "rain_gauge_entity": "Entita snímača, ktorá hlási namerané zrážky v mm. Nechajte prázdne, ak sa chcete spoliehať iba na predpoveď.",
           "rain_gauge_threshold_mm": "Namerané zrážky rovné alebo vyššie ako táto hodnota automaticky potlačia zavlažovanie.",
           "irrigation_switch_entity": "Prepínač alebo automatizácia, ktorá spúšťa váš program zavlažovania. WashWise ho vypne pri potlačení a znova zapne, keď sa podmienky zlepšia."
         }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurácia",
-          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť."
+          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť. Použite buď tento, alebo Entitu, nie oboje."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita WashWise, ktorej konfiguračný záznam sa má použiť. Použite buď túto, alebo Konfiguráciu, nie oboje."
         },
         "timestamp": {
           "name": "Časová pečiatka",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Odložiť",
-      "description": "Pozastaví verdikty WashWise na určitý počet hodín. Predvolene 24 hodín, ak nie je zadané.",
+      "description": "Pozastaví verdikty WashWise na určitý počet hodín. Ak sa nezadá, použije sa nastavená predvolená hodnota odloženia (24 hodín, ak nie je nastavená).",
       "fields": {
         "entry_id": {
           "name": "Konfigurácia",
-          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť."
+          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť. Použite buď tento, alebo Entitu, nie oboje."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita WashWise, ktorej konfiguračný záznam sa má použiť. Použite buď túto, alebo Konfiguráciu, nie oboje."
         },
         "hours": {
           "name": "Hodiny",
-          "description": "Počet hodín odloženia (minimálne 1). Predvolene 24."
+          "description": "Počet hodín odloženia (1-720). Ak sa nezadá, použije sa nastavená predvolená hodnota odloženia (24 hodín, ak nie je nastavená)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurácia",
-          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť."
+          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť. Použite buď tento, alebo Entitu, nie oboje."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita WashWise, ktorej konfiguračný záznam sa má použiť. Použite buď túto, alebo Konfiguráciu, nie oboje."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Nastaviť prepínač zavlažovania",
-      "description": "Ručne prepíše stav prepínača programu zavlažovania.",
+      "description": "Okamžite zapne alebo vypne nakonfigurovaný prepínač zavlažovania. Automatická logika zavlažovania znovu použije vlastný stav pri ďalšom obnovení.",
       "fields": {
         "entry_id": {
           "name": "Konfigurácia",
-          "description": "Konfiguračný záznam WashWise pre garden_irrigation, ktorý sa má použiť."
+          "description": "Konfiguračný záznam WashWise pre garden_irrigation, ktorý sa má použiť. Použite buď tento, alebo Entitu, nie oboje."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita WashWise, ktorej konfiguračný záznam sa má použiť. Použite buď túto, alebo Konfiguráciu, nie oboje."
         },
         "state": {
           "name": "Stav",
@@ -264,7 +280,7 @@
     "bad_condition": {
       "options": {
         "lightning-rainy": "Búrka s dažďom",
-        "rainy": "Dažďovo",
+        "rainy": "Daždivo",
         "pouring": "Silný dážď",
         "snowy": "Sneženie",
         "snowy-rainy": "Sneh s dažďom",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Automaticky (použiť zdrojovú entitu)",
+        "auto": "Automaticky (systémová jednotka Home Assistant)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Vietor",
           "bad_condition": "Zlé počasie",
           "bad_current_condition": "Zlé aktuálne počasie",
-          "dirty_now": "Povrch špinavý — umyte teraz",
+          "raining_now": "Práve prší — prirodzené čistenie",
           "no_data": "Žiadne dáta predpovede",
           "snoozed": "Odložené",
           "unavailable": "Nedostupné"
@@ -329,7 +345,7 @@
         "name": "Stav umývania",
         "state": {
           "ok_clear": "Áno — Bez prekážok",
-          "ok_dirty_now": "Áno — Povrch špinavý — umyte teraz",
+          "ok_raining_now": "Áno — Práve prší, prirodzené čistenie",
           "ok_rain": "Áno — Očakáva sa dážď",
           "ok_freeze": "Áno — Očakáva sa mráz",
           "ok_snow": "Áno — Očakáva sa sneh",
@@ -347,10 +363,10 @@
         }
       },
       "should_wash_status": {
-        "name": "Stav či umývať",
+        "name": "Stav „Treba umyť“",
         "state": {
-          "ok_clear": "Umyte teraz — Jasno a po termíne",
-          "ok_dirty_now": "Umyte teraz — Povrch špinavý",
+          "ok_clear": "Umyte teraz — Bez prekážok a po termíne",
+          "ok_raining_now": "Umyte teraz — Dážď práve pomáha",
           "ok_rain": "Umyte teraz — Dážď pomôže",
           "ok_freeze": "Umyte teraz — Mráz pomôže",
           "ok_snow": "Umyte teraz — Sneh pomôže",
@@ -501,6 +517,11 @@
           "description": "Obmedzte tento spúšťač na jeden záznam WashWise. Nechajte prázdne, aby sa spustil pre ľubovoľný záznam."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Časová pečiatka umytia nemôže byť v budúcnosti."
     }
   }
 }

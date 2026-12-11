@@ -23,7 +23,7 @@
         "title": "Seuils personnalisés",
         "description": "Remplacez les valeurs par défaut livrées avec la catégorie choisie. Ces valeurs déterminent quels jours de prévision bloquent un lavage et comment le score est calculé.",
         "data": {
-          "days": "Horizon de prévision (jours)",
+          "days": "Horizon de prévision (créneaux)",
           "precip_threshold_mm": "Seuil de précipitations (mm)",
           "freeze_check": "Bloquer en cas de températures de gel",
           "forecast_type": "Type de prévision",
@@ -34,10 +34,10 @@
           "wind_threshold_kmh": "Vitesse maximale du vent (km/h)"
         },
         "data_description": {
-          "days": "Nombre de jours de prévision à anticiper, aujourd'hui inclus. Des horizons plus longs détectent plus d'aléas mais produisent des verdicts plus prudents.",
+          "days": "Nombre de créneaux de prévision à analyser. Avec une prévision quotidienne, chaque créneau = 1 jour ; avec une prévision horaire, chaque créneau = 1 heure. Des valeurs plus élevées détectent plus d'aléas météo mais produisent des verdicts plus prudents.",
           "precip_threshold_mm": "Toute précipitation quotidienne totale supérieure à cette valeur bloque le lavage. Des valeurs plus basses (0,1) sont plus strictes ; des valeurs plus élevées (1,0) tolèrent une bruine légère.",
           "freeze_check": "Si activé, un jour de prévision dont la température franchit 0 °C bloque le lavage afin d'éviter que l'eau ne gèle sur la surface.",
-          "forecast_type": "Quotidien utilise une entrée par jour ; Horaire agrège les N×24 prochaines entrées horaires. L'horaire est plus précis mais nécessite que la source expose des données horaires.",
+          "forecast_type": "Quotidien utilise une entrée par jour ; Horaire utilise une entrée par heure. L'horaire est plus précis mais nécessite que la source expose des données horaires.",
           "bad_conditions": "Codes de conditions météo qui bloquent le lavage lorsqu'ils apparaissent dans la prévision ou comme condition actuelle.",
           "precip_weight": "Nombre de points retirés du score de 0 à 100 en fonction de la pluie prévue. Une valeur plus élevée pénalise plus fortement les jours pluvieux.",
           "freeze_weight": "Nombre de points retirés du score de 0 à 100 par un jour de gel. Mettez 0 pour ignorer le gel dans le calcul du score tout en bloquant le verdict.",
@@ -117,7 +117,7 @@
         "title": "Seuils",
         "description": "Remplacez les valeurs par défaut livrées avec la catégorie choisie.",
         "data": {
-          "days": "Horizon de prévision (jours)",
+          "days": "Horizon de prévision (créneaux)",
           "precip_threshold_mm": "Seuil de précipitations (mm)",
           "freeze_check": "Bloquer en cas de températures de gel",
           "forecast_type": "Type de prévision",
@@ -125,10 +125,10 @@
           "should_wash_min_days": "Nombre minimal de jours depuis le dernier lavage"
         },
         "data_description": {
-          "days": "Nombre de jours de prévision à anticiper, aujourd'hui inclus.",
+          "days": "Nombre de créneaux de prévision à analyser. Avec une prévision quotidienne, chaque créneau = 1 jour ; avec une prévision horaire, chaque créneau = 1 heure.",
           "precip_threshold_mm": "Toute précipitation quotidienne totale supérieure à cette valeur bloque le lavage.",
           "freeze_check": "Si activé, un jour de prévision dont la température franchit 0 °C bloque le lavage.",
-          "forecast_type": "Quotidien utilise une entrée par jour ; Horaire agrège les entrées horaires lorsqu'elles sont prises en charge.",
+          "forecast_type": "Quotidien utilise une entrée par jour ; Horaire utilise une entrée par heure. L'horaire est plus précis mais nécessite que la source expose des données horaires.",
           "wind_threshold_kmh": "Laissez vide pour désactiver. Un jour de prévision plus venteux que cette valeur bloque le lavage.",
           "should_wash_min_days": "N'active « Lavage recommandé » que lorsqu'au moins ce nombre de jours entiers se sont écoulés depuis le dernier lavage enregistré. 0 désactive ce filtre, de sorte que « Lavage recommandé » reflète « Lavage possible ». Une entrée jamais lavée est considérée comme en retard."
         }
@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Durée par défaut appliquée lorsque le service de mise en pause est appelé sans durée explicite.",
-          "temperature_unit": "Remplace l'unité utilisée pour interpréter les températures des prévisions. Auto la lit depuis l'entité météo source (recommandé). Choisissez Celsius / Fahrenheit / Kelvin uniquement lorsque les métadonnées d'un fournisseur sont incorrectes ou manquantes."
+          "temperature_unit": "Unité de repli pour les températures des prévisions, utilisée uniquement lorsque l'entité météo ne fournit aucune unité. Une unité fournie par l'entité prévaut toujours. Auto utilise l'unité du système de Home Assistant."
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "Entrée de configuration WashWise à mettre à jour."
+          "description": "Entrée de configuration WashWise à cibler. Utilisez soit celle-ci, soit Entité, pas les deux."
+        },
+        "entity_id": {
+          "name": "Entité",
+          "description": "Une entité WashWise dont l'entrée de configuration est à cibler. Utilisez soit celle-ci, soit Configuration, pas les deux."
         },
         "timestamp": {
           "name": "Horodatage",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Mettre en pause",
-      "description": "Suspend les verdicts WashWise pendant un nombre d'heures. Par défaut : 24 heures.",
+      "description": "Suspend les verdicts WashWise pendant un nombre d'heures. Par défaut : la durée de pause configurée (24 heures si non définie).",
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "Entrée de configuration WashWise à mettre à jour."
+          "description": "Entrée de configuration WashWise à cibler. Utilisez soit celle-ci, soit Entité, pas les deux."
+        },
+        "entity_id": {
+          "name": "Entité",
+          "description": "Une entité WashWise dont l'entrée de configuration est à cibler. Utilisez soit celle-ci, soit Configuration, pas les deux."
         },
         "hours": {
           "name": "Heures",
-          "description": "Nombre d'heures de pause (minimum 1). Par défaut : 24."
+          "description": "Nombre d'heures de pause (1-720). Par défaut : la durée de pause configurée (24 heures si non définie)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "Entrée de configuration WashWise à mettre à jour."
+          "description": "Entrée de configuration WashWise à cibler. Utilisez soit celle-ci, soit Entité, pas les deux."
+        },
+        "entity_id": {
+          "name": "Entité",
+          "description": "Une entité WashWise dont l'entrée de configuration est à cibler. Utilisez soit celle-ci, soit Configuration, pas les deux."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Définir l'interrupteur d'arrosage",
-      "description": "Remplace manuellement l'état de l'interrupteur du programme d'arrosage.",
+      "description": "Active ou désactive immédiatement l'interrupteur d'arrosage configuré. La logique d'arrosage automatique réapplique son propre état à la prochaine actualisation.",
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "Entrée de configuration WashWise garden_irrigation à cibler."
+          "description": "Entrée de configuration WashWise garden_irrigation à cibler. Utilisez soit celle-ci, soit Entité, pas les deux."
+        },
+        "entity_id": {
+          "name": "Entité",
+          "description": "Une entité WashWise dont l'entrée de configuration est à cibler. Utilisez soit celle-ci, soit Configuration, pas les deux."
         },
         "state": {
           "name": "État",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (utiliser l'entité source)",
+        "auto": "Auto (unité du système de Home Assistant)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Vent",
           "bad_condition": "Mauvaise météo",
           "bad_current_condition": "Mauvaise météo actuelle",
-          "dirty_now": "Surface sale — laver maintenant",
+          "raining_now": "Il pleut — nettoyage naturel",
           "no_data": "Aucune donnée de prévision",
           "snoozed": "En pause",
           "unavailable": "Indisponible"
@@ -329,7 +345,7 @@
         "name": "Statut de lavage",
         "state": {
           "ok_clear": "Oui — Dégagé",
-          "ok_dirty_now": "Oui — Surface sale — laver maintenant",
+          "ok_raining_now": "Oui — Il pleut, nettoyage naturel",
           "ok_rain": "Oui — Pluie prévue",
           "ok_freeze": "Oui — Gel prévu",
           "ok_snow": "Oui — Neige prévue",
@@ -347,10 +363,10 @@
         }
       },
       "should_wash_status": {
-        "name": "Statut de nécessité de lavage",
+        "name": "Statut de lavage recommandé",
         "state": {
           "ok_clear": "Laver maintenant — dégagé et en retard",
-          "ok_dirty_now": "Laver maintenant — surface sale",
+          "ok_raining_now": "Laver maintenant — la pluie actuelle aide",
           "ok_rain": "Laver maintenant — la pluie aidera",
           "ok_freeze": "Laver maintenant — le gel aidera",
           "ok_snow": "Laver maintenant — la neige aidera",
@@ -501,6 +517,11 @@
           "description": "Limite ce déclencheur à une seule entrée WashWise. Laissez vide pour se déclencher pour n'importe quelle entrée."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "L'horodatage du lavage ne peut pas être dans le futur."
     }
   }
 }

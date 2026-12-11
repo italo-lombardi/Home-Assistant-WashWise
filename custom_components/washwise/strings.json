@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Default duration applied when the snooze service is called without an explicit duration.",
-          "temperature_unit": "Override the unit used to interpret forecast temperatures. Auto reads it from the source weather entity (recommended). Pick Celsius / Fahrenheit / Kelvin only when a provider's metadata is wrong or missing."
+          "temperature_unit": "Fallback unit for forecast temperatures, used only when the weather entity reports no unit of its own. A unit the entity reports always wins. Auto uses Home Assistant's system unit."
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "WashWise configuration entry to target."
+          "description": "WashWise configuration entry to target. Use either this or Entity, not both."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A WashWise entity whose configuration entry to target. Use either this or Configuration, not both."
         },
         "timestamp": {
           "name": "Timestamp",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Snooze",
-      "description": "Pause WashWise verdicts for a number of hours. Defaults to 24 hours if not specified.",
+      "description": "Pause WashWise verdicts for a number of hours. Defaults to the configured snooze default (24 hours if unset).",
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "WashWise configuration entry to target."
+          "description": "WashWise configuration entry to target. Use either this or Entity, not both."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A WashWise entity whose configuration entry to target. Use either this or Configuration, not both."
         },
         "hours": {
           "name": "Hours",
-          "description": "How many hours to snooze (minimum 1). Defaults to 24."
+          "description": "How many hours to snooze (1-720). Defaults to the configured snooze default (24 hours if unset)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "WashWise configuration entry to target."
+          "description": "WashWise configuration entry to target. Use either this or Entity, not both."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A WashWise entity whose configuration entry to target. Use either this or Configuration, not both."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Set irrigation switch",
-      "description": "Manually override the irrigation program switch state.",
+      "description": "Turn the configured irrigation switch on or off now. The automatic irrigation logic re-applies its own state at the next refresh.",
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "WashWise garden_irrigation configuration entry to target."
+          "description": "WashWise garden_irrigation configuration entry to target. Use either this or Entity, not both."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A WashWise entity whose configuration entry to target. Use either this or Configuration, not both."
         },
         "state": {
           "name": "State",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (use source entity)",
+        "auto": "Auto (Home Assistant system unit)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Wind",
           "bad_condition": "Bad weather",
           "bad_current_condition": "Bad current weather",
-          "dirty_now": "Surface dirty — wash now",
+          "raining_now": "Raining now — natural cleaning",
           "no_data": "No forecast data",
           "snoozed": "Snoozed",
           "unavailable": "Unavailable"
@@ -329,7 +345,7 @@
         "name": "Wash status",
         "state": {
           "ok_clear": "Yes — Clear",
-          "ok_dirty_now": "Yes — Surface dirty — wash now",
+          "ok_raining_now": "Yes — Raining now, natural cleaning",
           "ok_rain": "Yes — Rain expected",
           "ok_freeze": "Yes — Freeze expected",
           "ok_snow": "Yes — Snow expected",
@@ -350,7 +366,7 @@
         "name": "Should wash status",
         "state": {
           "ok_clear": "Wash now — clear & overdue",
-          "ok_dirty_now": "Wash now — surface dirty",
+          "ok_raining_now": "Wash now — raining now helps",
           "ok_rain": "Wash now — rain will help",
           "ok_freeze": "Wash now — freeze will help",
           "ok_snow": "Wash now — snow will help",
@@ -501,6 +517,11 @@
           "description": "Limit this trigger to a single WashWise entry. Leave blank to fire for any entry."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "The wash timestamp cannot be in the future."
     }
   }
 }

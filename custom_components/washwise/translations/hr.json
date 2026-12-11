@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Zadano trajanje primijenjeno kada se pozove usluga odgode bez eksplicitnog trajanja.",
-          "temperature_unit": "Nadjači jedinicu koja se koristi za interpretaciju temperatura prognoze. Automatski je čita iz izvornog vremenskog entiteta (preporučeno). Odaberi Celzij / Fahrenheit / Kelvin samo kada su metapodaci davatelja pogrešni ili nedostaju."
+          "temperature_unit": "Zamjenska jedinica za temperature prognoze, koristi se samo kada vremenski entitet ne navodi vlastitu jedinicu. Jedinica koju entitet navede uvijek ima prednost. Automatski koristi jedinicu sustava Home Assistant."
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguracija",
-          "description": "Ciljni unos konfiguracije WashWise."
+          "description": "Ciljni unos konfiguracije WashWise. Koristite ili ovo ili polje Entitet, ne oboje."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "WashWise entitet čiji unos konfiguracije treba ciljati. Koristite ili ovo ili polje Konfiguracija, ne oboje."
         },
         "timestamp": {
           "name": "Vremenska oznaka",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Odgodi",
-      "description": "Pauziraj WashWise presude na određeni broj sati. Zadano je 24 sata ako nije navedeno.",
+      "description": "Pauziraj WashWise presude na određeni broj sati. Ako nije navedeno, koristi se konfigurirano zadano trajanje odgode (24 sata ako nije postavljeno).",
       "fields": {
         "entry_id": {
           "name": "Konfiguracija",
-          "description": "Ciljni unos konfiguracije WashWise."
+          "description": "Ciljni unos konfiguracije WashWise. Koristite ili ovo ili polje Entitet, ne oboje."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "WashWise entitet čiji unos konfiguracije treba ciljati. Koristite ili ovo ili polje Konfiguracija, ne oboje."
         },
         "hours": {
           "name": "Sati",
-          "description": "Koliko sati odgoditi (najmanje 1). Zadano je 24."
+          "description": "Koliko sati odgoditi (1-720). Ako nije navedeno, koristi se konfigurirano zadano trajanje odgode (24 sata ako nije postavljeno)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguracija",
-          "description": "Ciljni unos konfiguracije WashWise."
+          "description": "Ciljni unos konfiguracije WashWise. Koristite ili ovo ili polje Entitet, ne oboje."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "WashWise entitet čiji unos konfiguracije treba ciljati. Koristite ili ovo ili polje Konfiguracija, ne oboje."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Postavi prekidač navodnjavanja",
-      "description": "Ručno nadjači stanje prekidača programa navodnjavanja.",
+      "description": "Odmah uključi ili isključi konfigurirani prekidač navodnjavanja. Automatska logika navodnjavanja ponovno primjenjuje vlastito stanje pri sljedećem osvježavanju.",
       "fields": {
         "entry_id": {
           "name": "Konfiguracija",
-          "description": "Ciljni WashWise unos konfiguracije garden_irrigation."
+          "description": "Ciljni WashWise unos konfiguracije garden_irrigation. Koristite ili ovo ili polje Entitet, ne oboje."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "WashWise entitet čiji unos konfiguracije treba ciljati. Koristite ili ovo ili polje Konfiguracija, ne oboje."
         },
         "state": {
           "name": "Stanje",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Automatski (koristi izvorni entitet)",
+        "auto": "Automatski (jedinica sustava Home Assistant)",
         "celsius": "Celzij (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Vjetar",
           "bad_condition": "Loše vrijeme",
           "bad_current_condition": "Loši trenutni vremenski uvjeti",
-          "dirty_now": "Površina prljava — operi odmah",
+          "raining_now": "Trenutno pada kiša — prirodno čišćenje",
           "no_data": "Nema podataka prognoze",
           "snoozed": "Odgođeno",
           "unavailable": "Nedostupno"
@@ -329,7 +345,7 @@
         "name": "Status pranja",
         "state": {
           "ok_clear": "Da — Vedro",
-          "ok_dirty_now": "Da — Površina prljava — operi odmah",
+          "ok_raining_now": "Da — Trenutno pada kiša, prirodno čišćenje",
           "ok_rain": "Da — Očekuje se kiša",
           "ok_freeze": "Da — Očekuje se smrzavanje",
           "ok_snow": "Da — Očekuje se snijeg",
@@ -350,7 +366,7 @@
         "name": "Status potrebe za pranjem",
         "state": {
           "ok_clear": "Operi odmah — vedro, a pranje kasni",
-          "ok_dirty_now": "Operi odmah — površina prljava",
+          "ok_raining_now": "Operi odmah — kiša sada pomaže",
           "ok_rain": "Operi odmah — kiša će pomoći",
           "ok_freeze": "Operi odmah — smrzavanje će pomoći",
           "ok_snow": "Operi odmah — snijeg će pomoći",
@@ -399,16 +415,16 @@
         "name": "Analizirani sati"
       },
       "precip_total_mm": {
-        "name": "Ukupne prognozovane oborine"
+        "name": "Ukupne prognozirane oborine"
       },
       "worst_condition": {
-        "name": "Najteži prognozovani uvjet"
+        "name": "Najteži prognozirani uvjet"
       },
       "min_temp": {
-        "name": "Minimalna prognozovana temperatura"
+        "name": "Minimalna prognozirana temperatura"
       },
       "max_temp": {
-        "name": "Maksimalna prognozovana temperatura"
+        "name": "Maksimalna prognozirana temperatura"
       },
       "primary_provider_uptime": {
         "name": "Dostupnost primarnog davatelja"
@@ -501,6 +517,11 @@
           "description": "Ograniči ovaj okidač na jedan WashWise unos. Ostavi prazno da se aktivira za bilo koji unos."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Vremenska oznaka pranja ne može biti u budućnosti."
     }
   }
 }

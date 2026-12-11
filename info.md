@@ -6,7 +6,7 @@ Decide whether to wash your car (or motorcycle, boat, solar panels, patio…) ba
 
 - **Generic weather model** — any HA `weather` entity works, no per-provider code
 - **Ordered fallback** — list multiple sources; first available wins, failovers persisted
-- **0–100 score** — weighted sum of precipitation, freeze, and bad-condition penalties
+- **0–100 score** — weighted sum of precipitation, freeze, bad-condition, and wind penalties
 - **Eleven categories** — Car, Motorcycle, Bicycle, Boat, RV, Windows, Laundry, Solar Panels, Patio, Garden Irrigation, Custom
 - **Solar panel inversion** — rain helps clean panels; verdict flips automatically
 - **Smart auto-recalc** — recomputes the moment the active weather entity changes state
@@ -28,6 +28,6 @@ The card auto-registers when the integration loads. No manual resource configura
 
 ## Setup
 
-1. Install via HACS (custom repository: `italo-lombardi/Home-Assistant-WashWise`)
+1. Install from the Home Assistant Marketplace (**Settings → Marketplace**), or via HACS — WashWise is a default HACS repository, so no custom repository is needed
 2. **Settings → Devices & Services → Add Integration → WashWise**
 3. Pick one or more weather entities, choose a category, optionally customize thresholds

@@ -199,9 +199,9 @@ CONF_CONFIG_ENTRY_ID = "config_entry_id"
 DEFAULT_RAIN_GAUGE_THRESHOLD_MM = 5.0
 CONF_TEMPERATURE_UNIT = "temperature_unit"
 
-# Allowed values for ``CONF_TEMPERATURE_UNIT``. ``auto`` (default) reads the
-# unit from the source weather entity / HA system unit; the explicit options
-# force a specific unit when the provider's metadata is wrong or missing.
+# Allowed values for ``CONF_TEMPERATURE_UNIT``. Only a fallback for weather
+# entities (and forecast rows) that declare no ``temperature_unit``; a declared
+# unit always wins. ``auto`` (default) falls back to HA's system unit.
 TEMPERATURE_UNIT_AUTO = "auto"
 TEMPERATURE_UNIT_CELSIUS = "celsius"
 TEMPERATURE_UNIT_FAHRENHEIT = "fahrenheit"

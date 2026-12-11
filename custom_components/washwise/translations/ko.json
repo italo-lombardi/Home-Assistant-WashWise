@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "명시적인 시간 없이 일시 중지 서비스가 호출될 때 적용되는 기본 시간입니다.",
-          "temperature_unit": "예보 온도 해석에 사용되는 단위를 재정의합니다. 자동은 소스 날씨 엔티티에서 읽어옵니다(권장). 공급자의 메타데이터가 잘못되었거나 없는 경우에만 섭씨 / 화씨 / 켈빈을 선택하세요."
+          "temperature_unit": "날씨 엔티티가 자체 단위를 보고하지 않는 경우에만 사용되는 예보 온도의 대체 단위입니다. 엔티티가 보고하는 단위가 항상 우선합니다. 자동은 Home Assistant의 시스템 단위를 사용합니다."
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "설정",
-          "description": "대상 WashWise 설정 항목입니다."
+          "description": "대상 WashWise 설정 항목입니다. 이 필드 또는 엔티티 중 하나만 사용하세요(둘 다 사용할 수 없음)."
+        },
+        "entity_id": {
+          "name": "엔티티",
+          "description": "설정 항목을 대상으로 지정할 WashWise 엔티티입니다. 이 필드 또는 설정 중 하나만 사용하세요(둘 다 사용할 수 없음)."
         },
         "timestamp": {
           "name": "타임스탬프",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "일시 중지",
-      "description": "WashWise 판정을 지정한 시간 동안 일시 중지합니다. 지정하지 않으면 기본값은 24시간입니다.",
+      "description": "WashWise 판정을 지정한 시간 동안 일시 중지합니다. 지정하지 않으면 설정된 일시 중지 기본값(설정하지 않은 경우 24시간)이 사용됩니다.",
       "fields": {
         "entry_id": {
           "name": "설정",
-          "description": "대상 WashWise 설정 항목입니다."
+          "description": "대상 WashWise 설정 항목입니다. 이 필드 또는 엔티티 중 하나만 사용하세요(둘 다 사용할 수 없음)."
+        },
+        "entity_id": {
+          "name": "엔티티",
+          "description": "설정 항목을 대상으로 지정할 WashWise 엔티티입니다. 이 필드 또는 설정 중 하나만 사용하세요(둘 다 사용할 수 없음)."
         },
         "hours": {
           "name": "시간",
-          "description": "일시 중지할 시간 수(최소 1). 기본값은 24입니다."
+          "description": "일시 중지할 시간 수(1-720). 지정하지 않으면 설정된 일시 중지 기본값(설정하지 않은 경우 24시간)이 사용됩니다."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "설정",
-          "description": "대상 WashWise 설정 항목입니다."
+          "description": "대상 WashWise 설정 항목입니다. 이 필드 또는 엔티티 중 하나만 사용하세요(둘 다 사용할 수 없음)."
+        },
+        "entity_id": {
+          "name": "엔티티",
+          "description": "설정 항목을 대상으로 지정할 WashWise 엔티티입니다. 이 필드 또는 설정 중 하나만 사용하세요(둘 다 사용할 수 없음)."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "관개 스위치 설정",
-      "description": "관개 프로그램 스위치 상태를 수동으로 재정의합니다.",
+      "description": "설정된 관개 스위치를 지금 켜거나 끕니다. 자동 관개 로직은 다음 새로 고침 시 자체 상태를 다시 적용합니다.",
       "fields": {
         "entry_id": {
           "name": "설정",
-          "description": "대상 WashWise garden_irrigation 설정 항목입니다."
+          "description": "대상 WashWise garden_irrigation 설정 항목입니다. 이 필드 또는 엔티티 중 하나만 사용하세요(둘 다 사용할 수 없음)."
+        },
+        "entity_id": {
+          "name": "엔티티",
+          "description": "설정 항목을 대상으로 지정할 WashWise 엔티티입니다. 이 필드 또는 설정 중 하나만 사용하세요(둘 다 사용할 수 없음)."
         },
         "state": {
           "name": "상태",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "자동 (소스 엔티티 사용)",
+        "auto": "자동 (Home Assistant 시스템 단위)",
         "celsius": "섭씨 (°C)",
         "fahrenheit": "화씨 (°F)",
         "kelvin": "켈빈 (K)"
@@ -319,7 +335,7 @@
           "wind": "바람",
           "bad_condition": "나쁜 날씨",
           "bad_current_condition": "현재 날씨 불량",
-          "dirty_now": "표면 오염 — 지금 세척하세요",
+          "raining_now": "현재 비 내리는 중 — 자연 세척",
           "no_data": "예보 데이터 없음",
           "snoozed": "일시 중지됨",
           "unavailable": "사용 불가"
@@ -329,7 +345,7 @@
         "name": "세척 상태",
         "state": {
           "ok_clear": "가능 — 맑음",
-          "ok_dirty_now": "가능 — 표면 오염 — 지금 세척하세요",
+          "ok_raining_now": "가능 — 현재 비 내리는 중, 자연 세척",
           "ok_rain": "가능 — 비 예상",
           "ok_freeze": "가능 — 동결 예상",
           "ok_snow": "가능 — 눈 예상",
@@ -350,7 +366,7 @@
         "name": "세척 필요 상태",
         "state": {
           "ok_clear": "지금 세척 — 맑고 기한 초과",
-          "ok_dirty_now": "지금 세척 — 표면 오염",
+          "ok_raining_now": "지금 세척 — 현재 내리는 비가 도움이 됨",
           "ok_rain": "지금 세척 — 비가 도움이 됨",
           "ok_freeze": "지금 세척 — 동결이 도움이 됨",
           "ok_snow": "지금 세척 — 눈이 도움이 됨",
@@ -501,6 +517,11 @@
           "description": "이 트리거를 단일 WashWise 항목으로 제한합니다. 모든 항목에 대해 실행하려면 비워두세요."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "세척 타임스탬프는 미래 시점일 수 없습니다."
     }
   }
 }

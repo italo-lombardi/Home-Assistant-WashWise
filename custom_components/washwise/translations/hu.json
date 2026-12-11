@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Alapértelmezett időtartam, amelyet a szünet szolgáltatás explicit időtartam nélküli hívásakor alkalmaz.",
-          "temperature_unit": "Felülírja az előrejelzési hőmérsékletek értelmezéséhez használt egységet. Az Automatikus a forrás időjárás-entitástól olvassa ki (ajánlott). Csak akkor válaszd a Celsius / Fahrenheit / Kelvin lehetőséget, ha a szolgáltató metaadatai hibásak vagy hiányoznak."
+          "temperature_unit": "Tartalék egység az előrejelzési hőmérsékletekhez, csak akkor használatos, ha az időjárás-entitás nem ad meg saját egységet. Az entitás által megadott egység mindig elsőbbséget élvez. Az Automatikus a Home Assistant rendszeregységét használja."
         }
       },
       "irrigation": {
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguráció",
-          "description": "A célzott WashWise konfigurációs bejegyzés."
+          "description": "A célzott WashWise konfigurációs bejegyzés. Használja ezt vagy az Entitás mezőt, a kettőt együtt ne."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az a WashWise entitás, amelynek konfigurációs bejegyzését célozni szeretné. Használja ezt vagy a Konfiguráció mezőt, a kettőt együtt ne."
         },
         "timestamp": {
           "name": "Időbélyeg",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Szünet",
-      "description": "A WashWise verdiktjeit meghatározott számú órára szünetelteti. Ha nincs megadva, alapértelmezés szerint 24 óra.",
+      "description": "A WashWise verdiktjeit meghatározott számú órára szünetelteti. Ha nincs megadva, a beállított alapértelmezett szünetidő érvényes (24 óra, ha nincs beállítva).",
       "fields": {
         "entry_id": {
           "name": "Konfiguráció",
-          "description": "A célzott WashWise konfigurációs bejegyzés."
+          "description": "A célzott WashWise konfigurációs bejegyzés. Használja ezt vagy az Entitás mezőt, a kettőt együtt ne."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az a WashWise entitás, amelynek konfigurációs bejegyzését célozni szeretné. Használja ezt vagy a Konfiguráció mezőt, a kettőt együtt ne."
         },
         "hours": {
           "name": "Óra",
-          "description": "Hány órára szüneteltet (minimum 1). Alapértelmezés: 24."
+          "description": "Hány órára szüneteltet (1-720). Ha nincs megadva, a beállított alapértelmezett szünetidő érvényes (24 óra, ha nincs beállítva)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguráció",
-          "description": "A célzott WashWise konfigurációs bejegyzés."
+          "description": "A célzott WashWise konfigurációs bejegyzés. Használja ezt vagy az Entitás mezőt, a kettőt együtt ne."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az a WashWise entitás, amelynek konfigurációs bejegyzését célozni szeretné. Használja ezt vagy a Konfiguráció mezőt, a kettőt együtt ne."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Öntözőkapcsoló beállítása",
-      "description": "Manuálisan felülírja az öntözőprogram-kapcsoló állapotát.",
+      "description": "Azonnal be- vagy kikapcsolja a beállított öntözőkapcsolót. Az automatikus öntözési logika a következő frissítéskor újra alkalmazza a saját állapotát.",
       "fields": {
         "entry_id": {
           "name": "Konfiguráció",
-          "description": "A célzott WashWise garden_irrigation konfigurációs bejegyzés."
+          "description": "A célzott WashWise garden_irrigation konfigurációs bejegyzés. Használja ezt vagy az Entitás mezőt, a kettőt együtt ne."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az a WashWise entitás, amelynek konfigurációs bejegyzését célozni szeretné. Használja ezt vagy a Konfiguráció mezőt, a kettőt együtt ne."
         },
         "state": {
           "name": "Állapot",
@@ -249,7 +265,7 @@
         "rv_camper": "Lakóautó / Lakókocsi",
         "windows_house": "Ház ablakai",
         "laundry": "Ruhamosás",
-        "patio_deck": "Terasz / Fedélzet",
+        "patio_deck": "Terasz / Faterasz",
         "solar_panels": "Napelemek",
         "garden_irrigation": "Kerti öntözés",
         "custom": "Egyéni"
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Automatikus (forrás entitásból)",
+        "auto": "Automatikus (Home Assistant rendszeregysége)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Szél",
           "bad_condition": "Rossz időjárás",
           "bad_current_condition": "Rossz jelenlegi időjárás",
-          "dirty_now": "Felület piszkos — most mosd le",
+          "raining_now": "Most esik az eső — természetes tisztulás",
           "no_data": "Nincs előrejelzési adat",
           "snoozed": "Szüneteltetve",
           "unavailable": "Nem elérhető"
@@ -329,7 +345,7 @@
         "name": "Mosási állapot",
         "state": {
           "ok_clear": "Igen — Tiszta",
-          "ok_dirty_now": "Igen — Felület piszkos — most mosd le",
+          "ok_raining_now": "Igen — Most esik az eső, természetes tisztulás",
           "ok_rain": "Igen — Eső várható",
           "ok_freeze": "Igen — Fagyás várható",
           "ok_snow": "Igen — Hó várható",
@@ -350,7 +366,7 @@
         "name": "Mosás szükségességi állapot",
         "state": {
           "ok_clear": "Mosd le most — tiszta és esedékes",
-          "ok_dirty_now": "Mosd le most — felület piszkos",
+          "ok_raining_now": "Mosd le most — a jelenlegi eső segít",
           "ok_rain": "Mosd le most — az eső segít",
           "ok_freeze": "Mosd le most — a fagyás segít",
           "ok_snow": "Mosd le most — a hó segít",
@@ -429,7 +445,7 @@
           "rv_camper": "Lakóautó / Lakókocsi",
           "windows_house": "Ház ablakai",
           "solar_panels": "Napelemek",
-          "patio_deck": "Terasz / Fedélzet",
+          "patio_deck": "Terasz / Faterasz",
           "garden_irrigation": "Kerti öntözés",
           "laundry": "Ruhamosás",
           "custom": "Egyéni"
@@ -501,6 +517,11 @@
           "description": "Korlátozza ezt az eseményindítót egyetlen WashWise bejegyzésre. Hagyd üresen, hogy bármely bejegyzésnél aktiválódjon."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "A mosás időbélyege nem lehet a jövőben."
     }
   }
 }

@@ -8,7 +8,7 @@ Verify that two simultaneous config entries do not collide on:
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
@@ -271,10 +271,6 @@ async def test_unloading_one_entry_keeps_other_functional(
             new_callable=AsyncMock,
             return_value=True,
         ),
-        patch(
-            "custom_components.washwise.async_unregister_services",
-            new_callable=MagicMock,
-        ) as mock_unregister,
     ):
         result = await async_unload_entry(hass, entry_a)
 
@@ -283,8 +279,6 @@ async def test_unloading_one_entry_keeps_other_functional(
     # Entry B remains intact AND is still the same instance — not rebuilt.
     assert entry_b.entry_id in hass.data[DOMAIN]
     assert hass.data[DOMAIN][entry_b.entry_id] is coord_b_before
-    # Services should NOT be unregistered while another entry remains loaded.
-    mock_unregister.assert_not_called()
 
 
 async def test_removing_one_entry_only_removes_its_storage(

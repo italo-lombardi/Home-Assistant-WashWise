@@ -55,7 +55,7 @@
         },
         "data_description": {
           "rain_gauge_entity": "O entitate senzor care raportează precipitațiile măsurate în mm (de ex. de la un pluviometru al unei stații meteo). Lăsați gol pentru a folosi doar suprimarea bazată pe prognoză.",
-          "rain_gauge_threshold_mm": "Când pluviometrul indică această valoare sau mai mult, programul de irigare este suprimate automat.",
+          "rain_gauge_threshold_mm": "Când pluviometrul indică această valoare sau mai mult, programul de irigare este suprimat automat.",
           "irrigation_switch_entity": "Comutatorul, input_boolean sau automatizarea care pornește programul de irigare. WashWise îl va opri când ploaia suprimă irigarea și îl va reporni când condițiile se ameliorează."
         }
       },
@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Durata implicită aplicată când serviciul de amânare este apelat fără o durată explicită.",
-          "temperature_unit": "Suprascrieți unitatea folosită pentru interpretarea temperaturilor din prognoză. Auto o citește din entitatea meteo sursă (recomandat). Selectați Celsius / Fahrenheit / Kelvin doar când metadatele unui furnizor sunt greșite sau lipsesc."
+          "temperature_unit": "Unitate de rezervă pentru temperaturile din prognoză, folosită doar când entitatea meteo nu raportează o unitate proprie. O unitate raportată de entitate are întotdeauna prioritate. Auto folosește unitatea de sistem din Home Assistant."
         }
       },
       "irrigation": {
@@ -180,7 +180,7 @@
         "data_description": {
           "rain_gauge_entity": "O entitate senzor care raportează precipitațiile măsurate în mm. Lăsați gol pentru a se baza doar pe prognoză.",
           "rain_gauge_threshold_mm": "Precipitațiile măsurate la sau peste această valoare suprimă irigarea automat.",
-          "irrigation_switch_entity": "Comutatorul sau automatizarea care pornește programul de irigare. WashWise îl oprește când este suprimate și îl repornește când condițiile se ameliorează."
+          "irrigation_switch_entity": "Comutatorul sau automatizarea care pornește programul de irigare. WashWise îl oprește când irigarea este suprimată și îl repornește când condițiile se ameliorează."
         }
       }
     }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configurație",
-          "description": "Intrarea de configurație WashWise vizată."
+          "description": "Intrarea de configurație WashWise vizată. Folosiți fie aceasta, fie Entitate, nu ambele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "O entitate WashWise a cărei intrare de configurație este vizată. Folosiți fie aceasta, fie Configurație, nu ambele."
         },
         "timestamp": {
           "name": "Marcaj temporal",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Amânare",
-      "description": "Suspendă verdictele WashWise pentru un număr de ore. Implicit 24 de ore dacă nu este specificat.",
+      "description": "Suspendă verdictele WashWise pentru un număr de ore. Implicit se folosește valoarea de amânare configurată (24 de ore dacă nu este setată).",
       "fields": {
         "entry_id": {
           "name": "Configurație",
-          "description": "Intrarea de configurație WashWise vizată."
+          "description": "Intrarea de configurație WashWise vizată. Folosiți fie aceasta, fie Entitate, nu ambele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "O entitate WashWise a cărei intrare de configurație este vizată. Folosiți fie aceasta, fie Configurație, nu ambele."
         },
         "hours": {
           "name": "Ore",
-          "description": "Câte ore să amânați (minim 1). Implicit 24."
+          "description": "Câte ore să amânați (1-720). Implicit se folosește valoarea de amânare configurată (24 de ore dacă nu este setată)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Configurație",
-          "description": "Intrarea de configurație WashWise vizată."
+          "description": "Intrarea de configurație WashWise vizată. Folosiți fie aceasta, fie Entitate, nu ambele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "O entitate WashWise a cărei intrare de configurație este vizată. Folosiți fie aceasta, fie Configurație, nu ambele."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Setare comutator irigare",
-      "description": "Suprascrie manual starea comutatorului programului de irigare.",
+      "description": "Activați sau dezactivați acum comutatorul de irigare configurat. Logica automată de irigare își reaplică propria stare la următoarea actualizare.",
       "fields": {
         "entry_id": {
           "name": "Configurație",
-          "description": "Intrarea de configurație WashWise garden_irrigation vizată."
+          "description": "Intrarea de configurație WashWise garden_irrigation vizată. Folosiți fie aceasta, fie Entitate, nu ambele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "O entitate WashWise a cărei intrare de configurație este vizată. Folosiți fie aceasta, fie Configurație, nu ambele."
         },
         "state": {
           "name": "Stare",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (din entitatea sursă)",
+        "auto": "Auto (unitatea de sistem din Home Assistant)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Vânt",
           "bad_condition": "Condiții meteo nefavorabile",
           "bad_current_condition": "Condiții meteo curente nefavorabile",
-          "dirty_now": "Suprafață murdară — spălați acum",
+          "raining_now": "Plouă acum — curățare naturală",
           "no_data": "Lipsă date din prognoză",
           "snoozed": "Amânat",
           "unavailable": "Indisponibil"
@@ -329,7 +345,7 @@
         "name": "Stare spălare",
         "state": {
           "ok_clear": "Da — Senin",
-          "ok_dirty_now": "Da — Suprafață murdară — spălați acum",
+          "ok_raining_now": "Da — Plouă acum, curățare naturală",
           "ok_rain": "Da — Ploaie prognozată",
           "ok_freeze": "Da — Îngheț prognozat",
           "ok_snow": "Da — Ninsoare prognozată",
@@ -350,7 +366,7 @@
         "name": "Stare ar trebui spălat",
         "state": {
           "ok_clear": "Spălați acum — Senin și întârziat",
-          "ok_dirty_now": "Spălați acum — Suprafață murdară",
+          "ok_raining_now": "Spălați acum — Ploaia de acum ajută",
           "ok_rain": "Spălați acum — Ploaia va ajuta",
           "ok_freeze": "Spălați acum — Înghețul va ajuta",
           "ok_snow": "Spălați acum — Ninsoarea va ajuta",
@@ -501,6 +517,11 @@
           "description": "Limitați acest declanșator la o singură intrare WashWise. Lăsați gol pentru a se declanșa pentru orice intrare."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Marcajul temporal al spălării nu poate fi în viitor."
     }
   }
 }

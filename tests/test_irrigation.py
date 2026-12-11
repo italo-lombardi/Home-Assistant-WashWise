@@ -40,7 +40,6 @@ from custom_components.washwise.models import Decision
 from custom_components.washwise.services import (
     SERVICE_SET_IRRIGATION_SWITCH,
     async_register_services,
-    async_unregister_services,
 )
 
 # ---------------------------------------------------------------------------
@@ -508,7 +507,6 @@ async def irr_service_stub(hass: HomeAssistant):
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coord
     await async_register_services(hass)
     yield hass, entry.entry_id
-    async_unregister_services(hass)
 
 
 async def test_set_irrigation_switch_off(irr_service_stub) -> None:
@@ -550,8 +548,6 @@ async def test_set_irrigation_switch_no_entity_raises(hass: HomeAssistant) -> No
             blocking=True,
         )
 
-    async_unregister_services(hass)
-
 
 @pytest.mark.asyncio
 async def test_set_irrigation_switch_invalid_entity_id_raises(hass: HomeAssistant) -> None:
@@ -584,8 +580,6 @@ async def test_set_irrigation_switch_invalid_entity_id_raises(hass: HomeAssistan
             {"entry_id": "irr_bad_entity", "state": "on"},
             blocking=True,
         )
-
-    async_unregister_services(hass)
 
 
 async def test_set_irrigation_switch_service_registered(irr_service_stub) -> None:
@@ -1192,12 +1186,15 @@ async def test_options_flow_irrigation_step_shows_existing_defaults(
 
     schema = result2["data_schema"].schema
     defaults: dict[str, object] = {}
+    suggested: dict[str, object] = {}
     for marker in schema:
         defaults[str(marker)] = marker.default() if callable(marker.default) else marker.default
+        suggested[str(marker)] = (marker.description or {}).get("suggested_value")
 
-    assert defaults[CONF_RAIN_GAUGE_ENTITY] == "sensor.my_rain"
+    # Entities are pre-filled via suggested_value (not default) so the user can clear them.
+    assert suggested[CONF_RAIN_GAUGE_ENTITY] == "sensor.my_rain"
+    assert suggested[CONF_IRRIGATION_SWITCH_ENTITY] == "switch.my_irrigation"
     assert defaults[CONF_RAIN_GAUGE_THRESHOLD_MM] == 3.0
-    assert defaults[CONF_IRRIGATION_SWITCH_ENTITY] == "switch.my_irrigation"
 
 
 @pytest.mark.asyncio
@@ -1418,3 +1415,30 @@ async def test_reconfigure_garden_irrigation_untick_customize_strips_threshold_k
     assert CONF_PRECIP_THRESHOLD not in entry.data
     assert entry.data[CONF_RAIN_GAUGE_ENTITY] == "sensor.new_gauge"
     assert entry.data[CONF_RAIN_GAUGE_THRESHOLD_MM] == 5.0
+
+
+@pytest.mark.asyncio
+async def test_irrigation_zero_threshold_dry_gauge_not_suppressed(hass: HomeAssistant) -> None:
+    """A 0 mm threshold with a dry (0 mm) gauge must not suppress forever."""
+    entry = _make_irrigation_entry(gauge_entity="sensor.rain", gauge_threshold=0.0)
+    entry.add_to_hass(hass)
+    hass.states.async_set("sensor.rain", "0")
+    coord = WashWiseCoordinator(hass, entry)
+
+    await coord._async_handle_irrigation(_NO_RAIN)
+    assert coord.irrigation_suppressed is False
+
+    hass.states.async_set("sensor.rain", "0.2")
+    await coord._async_handle_irrigation(_NO_RAIN)
+    assert coord.irrigation_suppressed is True
+    await coord.async_shutdown()
+
+
+def test_irrigation_switch_cleared_in_options_wins_over_data() -> None:
+    """An option explicitly cleared to None must not fall back to entry.data."""
+    from custom_components.washwise.coordinator import irrigation_switch_entity
+
+    entry = _make_irrigation_entry(
+        switch_entity="switch.irrigation", options={CONF_IRRIGATION_SWITCH_ENTITY: None}
+    )
+    assert irrigation_switch_entity(entry) is None

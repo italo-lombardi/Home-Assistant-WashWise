@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import logging
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -127,6 +128,9 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         # Last weather-derived (non-snoozed) verdict, used to restore the card
         # instantly on clear_snooze without waiting for a forecast fetch.
         self._last_real_decision: Decision | None = None
+        # Bus events queued by _set_decision, fired after listeners (entities)
+        # have written their new state, so automations see current state.
+        self._pending_events: list[tuple[str, dict[str, Any]]] = []
         self._unsub_registry: CALLBACK_TYPE | None = None
         self._unsub_state: CALLBACK_TYPE | None = None
         self._unsub_gauge: CALLBACK_TYPE | None = None
@@ -166,9 +170,12 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         # React immediately when the rain gauge sensor changes — no need to
         # wait for the periodic poll. Only wired when category is garden_irrigation.
         if category == "garden_irrigation":
-            gauge_entity: str | None = (entry.options or {}).get(
-                CONF_RAIN_GAUGE_ENTITY
-            ) or entry.data.get(CONF_RAIN_GAUGE_ENTITY)
+            options = entry.options or {}
+            gauge_entity: str | None = (
+                options[CONF_RAIN_GAUGE_ENTITY]
+                if CONF_RAIN_GAUGE_ENTITY in options
+                else entry.data.get(CONF_RAIN_GAUGE_ENTITY)
+            )
             if gauge_entity:
                 self._unsub_gauge = async_track_state_change_event(
                     hass,
@@ -230,11 +237,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
     @property
     def irrigation_switch_state(self) -> bool | None:
         """Return current ON/OFF state of the configured irrigation switch, or None if not set."""
-        options = self.entry.options or {}
-        data = self.entry.data or {}
-        switch_entity = options.get(CONF_IRRIGATION_SWITCH_ENTITY) or data.get(
-            CONF_IRRIGATION_SWITCH_ENTITY
-        )
+        switch_entity = irrigation_switch_entity(self.entry)
         if not switch_entity:
             return None
         state = self.hass.states.get(switch_entity)
@@ -278,7 +281,8 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         the should_wash sensor immediately and fires the ``should_wash_off`` edge
         event, instead of leaving the gate stale until the next poll.
         """
-        ts = timestamp if timestamp is not None else dt_util.utcnow()
+        # Store UTC: a naive timestamp is HA-local, not UTC.
+        ts = dt_util.as_utc(timestamp) if timestamp is not None else dt_util.utcnow()
         entry = WashEntry(timestamp=ts.isoformat(), source="manual")
         await self._store.append_wash(entry)
         if self.data is not None:
@@ -300,13 +304,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         decision has been computed yet (snoozed before first poll).
         """
         last = self._last_real_decision
-        if last is None:
-            summary: list[dict[str, Any]] = []
-        else:
-            today = dt_util.now().date().isoformat()
-            # Entries carry an ISO ``date`` string; keep today-or-future. A
-            # missing date is kept (can't judge staleness) to stay lenient.
-            summary = [d for d in last.forecast_summary if (d.get("date") or today) >= today]
+        summary = _drop_past_days(last.forecast_summary) if last is not None else []
         return Decision(
             can_wash=False,
             score=0,
@@ -333,15 +331,18 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         """Clear any active snooze.
 
         Restoring the real verdict needs the forecast. Push the last cached
-        non-snoozed decision immediately (so the card reacts instantly), then
-        kick a background refresh to recompute against current weather.
+        non-snoozed decision (past days dropped) to the entities immediately so
+        the card reacts instantly, but NOT through ``_set_decision``: the cache
+        may be days old, so edge events must come only from the fresh
+        recompute that the background refresh performs.
         """
         await self._store.set_snooze(None)
-        if self._last_real_decision is not None:
-            restored = self._last_real_decision
-            stored = await self._store.load()
-            self._set_decision(restored, self._compute_should_wash(restored, stored))
-            self.async_set_updated_data(self._last_real_decision)
+        last = self._last_real_decision
+        if last is not None:
+            summary = _drop_past_days(last.forecast_summary)
+            self.async_set_updated_data(
+                replace(last, forecast_summary=summary, days_analyzed=len(summary))
+            )
         await self.async_request_refresh()
 
     async def async_force_refresh(self) -> None:
@@ -533,6 +534,18 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
     # ------------------------------------------------------------------
 
     @callback
+    def _queue_event(self, event_type: str, event_data: dict[str, Any]) -> None:
+        self._pending_events.append((event_type, event_data))
+
+    @callback
+    def async_update_listeners(self) -> None:
+        """Update entities first, then fire the events queued by _set_decision."""
+        super().async_update_listeners()
+        pending, self._pending_events = self._pending_events, []
+        for event_type, event_data in pending:
+            self.hass.bus.async_fire(event_type, event_data)
+
+    @callback
     def _set_decision(self, decision: Decision, should_wash: bool | None) -> Decision:
         """Store the new decision and fire verdict/should_wash events on a flip.
 
@@ -571,7 +584,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         )
         category = self.entry.data.get(CONF_CATEGORY, DEFAULT_CATEGORY)
         if changed:
-            self.hass.bus.async_fire(
+            self._queue_event(
                 EVENT_VERDICT_CHANGED,
                 {
                     "entry_id": self.entry.entry_id,
@@ -588,7 +601,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
             )
         # Fire the dedicated should_wash edge event on a gate flip.
         if should_wash is not None and should_wash != prev_should_wash:
-            self.hass.bus.async_fire(
+            self._queue_event(
                 EVENT_SHOULD_WASH_ON if should_wash else EVENT_SHOULD_WASH_OFF,
                 {
                     "entry_id": self.entry.entry_id,
@@ -602,7 +615,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
             )
         # Fire the dedicated can_wash edge event on a can_wash flip.
         if decision.can_wash != prev.can_wash:
-            self.hass.bus.async_fire(
+            self._queue_event(
                 EVENT_CAN_WASH_ON if decision.can_wash else EVENT_CAN_WASH_OFF,
                 {
                     "entry_id": self.entry.entry_id,
@@ -667,13 +680,16 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
 
         # Suppress irrigation when: measured rain >= threshold OR forecast blocks irrigation.
         # garden_irrigation uses invert=True: can_wash=True means rain expected (skip irrigation).
-        gauge_suppressed = measured is not None and measured >= threshold_mm
+        # A dry (0 mm) gauge never suppresses, even with a 0 mm threshold.
+        gauge_suppressed = measured is not None and measured > 0 and measured >= threshold_mm
         forecast_suppressed = decision.can_wash
         self._forecast_blocks_irrigation = forecast_suppressed
         suppressed = gauge_suppressed or forecast_suppressed
         self._irrigation_suppressed = suppressed
 
-        # Toggle irrigation switch when suppression state changes.
+        # Make the switch match the computed suppression on every refresh (not
+        # only when suppression changes): a manual toggle that disagrees is
+        # reverted here.
         if switch_entity and "." in switch_entity:
             current_switch_state = self.hass.states.get(switch_entity)
             if current_switch_state is not None:
@@ -739,7 +755,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                 "condition_weight": float(_pick(CONF_CONDITION_WEIGHT, DEFAULT_CONDITION_WEIGHT)),
             }
             bad_override = _pick(CONF_BAD_CONDITIONS, None)
-            if bad_override:
+            if bad_override is not None:
                 thresholds["bad_conditions"] = list(bad_override)
             # Wind is seeded into entry.data at create time for new entries and
             # otherwise set explicitly by the user. Read only the stored value —
@@ -853,11 +869,12 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
     def _resolve_temperature_unit(self) -> str | None:
         """Return the explicit fallback unit for forecast normalization.
 
-        ``auto`` (the default) returns ``None`` so the weather adapter falls
-        back to the source entity's ``temperature_unit`` attribute, then to
-        HA's system temperature unit. The explicit ``celsius`` / ``fahrenheit``
-        / ``kelvin`` values force that unit when a provider's metadata is
-        wrong (or omitted, as some providers do for forecast frames).
+        This is only a fallback: the weather adapter uses it for forecast rows
+        when neither the row nor the source entity declares a
+        ``temperature_unit``; a declared unit always wins. ``auto`` (the
+        default) returns HA's system temperature unit (``None`` if unset); the
+        explicit ``celsius`` / ``fahrenheit`` / ``kelvin`` values return that
+        unit.
         """
         options = self.entry.options or {}
         choice = options.get(CONF_TEMPERATURE_UNIT)
@@ -916,15 +933,10 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         active = self._active_weather_entity
         primary = weather_ids[0] if weather_ids else None
 
-        # Active provider tick -> always recompute.
-        if active is not None and eid == active:
-            self.entry.async_create_background_task(
-                self.hass, self.async_request_refresh(), "washwise_refresh"
-            )
-            return
-
-        # Cold start -> primary triggers the first decision.
-        if active is None and eid == primary:
+        # Active provider tick -> always recompute. A primary tick also
+        # recomputes: on cold start it yields the first decision, and while a
+        # fallback is active it lets a recovered primary take over again.
+        if eid in (active, primary):
             self.entry.async_create_background_task(
                 self.hass, self.async_request_refresh(), "washwise_refresh"
             )
@@ -987,6 +999,16 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
 
         if new_ids is None:
             return
+        if not new_ids:
+            # Removing the only provider would leave the entry with no weather
+            # source at all (endless setup retry). Keep the config; the entry
+            # recovers if the entity comes back.
+            _LOGGER.warning(
+                "WashWise: weather entity %s was removed and is the only provider;"
+                " keeping configuration unchanged",
+                event_entity_id,
+            )
+            return
 
         new_data = {**self.entry.data, CONF_WEATHER_ENTITIES: new_ids}
         options = self.entry.options or {}
@@ -1006,4 +1028,21 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         )
 
 
-__all__ = ["WashWiseCoordinator"]
+def irrigation_switch_entity(entry: ConfigEntry) -> str | None:
+    """Configured irrigation switch; an option cleared to None wins over data."""
+    options = entry.options or {}
+    if CONF_IRRIGATION_SWITCH_ENTITY in options:
+        return options[CONF_IRRIGATION_SWITCH_ENTITY]
+    return (entry.data or {}).get(CONF_IRRIGATION_SWITCH_ENTITY)
+
+
+def _drop_past_days(summary: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep today-or-future forecast entries (ISO ``date`` strings).
+
+    A missing date is kept (staleness can't be judged).
+    """
+    today = dt_util.now().date().isoformat()
+    return [d for d in summary if (d.get("date") or today) >= today]
+
+
+__all__ = ["WashWiseCoordinator", "irrigation_switch_entity"]

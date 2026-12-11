@@ -4,9 +4,16 @@ Ready-to-use automations built on WashWise's [named triggers](../README.md#autom
 Copy one into **Settings → Automations → Create → Edit in YAML**, or adapt the trigger/action to your setup.
 
 All triggers accept an optional `config_entry_id` to scope them to a single WashWise
-entry; omit it to fire for any entry. The payload of every trigger carries `entry_id`,
-`title`, `category`, `can_wash`, and `reason` (plus `should_wash`, `score`,
-`days_until_wash`, and the `previous_*` fields on `verdict_changed`).
+entry; omit it to fire for any entry. Named triggers expose the event payload directly
+on `trigger` (e.g. `{{ trigger.title }}`); there is no `trigger.event` with these.
+Every trigger carries `entry_id`, `title`, `category`, `can_wash`, and `reason`, plus:
+
+- `verdict_changed`: `previous_can_wash`, `should_wash`, `previous_should_wash`, `score`, `days_until_wash`
+- `can_wash_on` / `can_wash_off`: `previous_can_wash`, `score`, `days_until_wash`
+- `should_wash_on` / `should_wash_off`: `should_wash`, `days_since_last_wash`
+
+Events fire after WashWise entities have updated, so a condition on a WashWise entity
+sees the new state.
 
 ---
 
@@ -25,15 +32,15 @@ actions:
     data:
       title: "🚗 Good day to wash the car"
       message: >
-        {{ trigger.event.data.title }} — {{ trigger.event.data.reason }},
-        score {{ trigger.event.data.score }}/100.
+        {{ trigger.title }} — {{ trigger.reason }}.
 mode: single
 ```
 
 ## 2. Remind me each morning only while a wash is still recommended
 
 Pairs the trigger with a time condition: `should_wash_on` arms it, and a 9 AM
-template keeps reminding until you mark the car washed (which flips `should_wash` off).
+template keeps reminding until you mark the car washed (which flips `should_wash` off
+when *Minimum days since last wash* is above 0).
 
 ```yaml
 alias: "Car: morning wash reminder"
@@ -84,13 +91,13 @@ actions:
     data:
       name: WashWise
       message: >
-        {{ trigger.event.data.title }}:
-        can_wash {{ trigger.event.data.previous_can_wash }} →
-        {{ trigger.event.data.can_wash }},
-        should_wash {{ trigger.event.data.previous_should_wash }} →
-        {{ trigger.event.data.should_wash }}
-        ({{ trigger.event.data.reason }}, score {{ trigger.event.data.score }})
-      entity_id: "{{ 'binary_sensor.washwise_' ~ trigger.event.data.title | slugify ~ '_can_wash' }}"
+        {{ trigger.title }}:
+        can_wash {{ trigger.previous_can_wash }} →
+        {{ trigger.can_wash }},
+        should_wash {{ trigger.previous_should_wash }} →
+        {{ trigger.should_wash }}
+        ({{ trigger.reason }}, score {{ trigger.score }})
+      entity_id: "{{ 'binary_sensor.washwise_' ~ trigger.title | slugify ~ '_can_wash' }}"
 mode: queued
 ```
 
@@ -129,7 +136,7 @@ actions:
     target:
       entity_id: media_player.kitchen
     data:
-      message: "It's a good day to wash the {{ trigger.event.data.title }}."
+      message: "It's a good day to wash the {{ trigger.title }}."
 mode: single
 ```
 

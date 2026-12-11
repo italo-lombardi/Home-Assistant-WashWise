@@ -23,7 +23,7 @@
         "title": "Soglie personalizzate",
         "description": "Sovrascrivi i valori predefiniti della categoria scelta. Questi valori controllano quali giorni di previsione bloccano un lavaggio e come viene calcolato il punteggio.",
         "data": {
-          "days": "Orizzonte di previsione (giorni)",
+          "days": "Orizzonte di previsione (intervalli)",
           "precip_threshold_mm": "Soglia di precipitazione (mm)",
           "freeze_check": "Blocca con temperature sotto zero",
           "forecast_type": "Tipo di previsione",
@@ -34,10 +34,10 @@
           "wind_threshold_kmh": "Velocità max del vento (km/h)"
         },
         "data_description": {
-          "days": "Quanti giorni di previsione considerare in avanti, incluso oggi. Orizzonti più ampi rilevano più condizioni meteo ma producono verdetti più conservativi.",
+          "days": "Numero di intervalli di previsione da analizzare. Con la previsione giornaliera ogni intervallo = 1 giorno; con quella oraria ogni intervallo = 1 ora. Valori più alti rilevano più condizioni meteo ma producono verdetti più conservativi.",
           "precip_threshold_mm": "Una precipitazione totale giornaliera superiore a questo valore blocca il lavaggio. Valori più bassi (0,1) sono più rigorosi, valori più alti (1,0) tollerano una pioggia leggera.",
           "freeze_check": "Quando attivo, un giorno di previsione la cui temperatura scende sotto 0 °C blocca il lavaggio per evitare il congelamento dell'acqua sulla superficie.",
-          "forecast_type": "Giornaliero usa una voce per giorno; Orario aggrega le successive N×24 voci orarie. Orario è più preciso ma richiede che la sorgente esponga dati orari.",
+          "forecast_type": "Giornaliero usa una voce per giorno; Orario usa una voce per ora. Orario è più preciso ma richiede che la sorgente esponga dati orari.",
           "bad_conditions": "Codici di condizioni meteo che bloccano il lavaggio quando appaiono nelle previsioni o come condizione attuale.",
           "precip_weight": "Quanto la pioggia nelle previsioni sottrae dal punteggio 0–100. Un valore più alto penalizza più severamente le giornate piovose.",
           "freeze_weight": "Quanto un giorno di gelo sottrae dal punteggio 0–100. Imposta a 0 per ignorare il gelo nel punteggio pur continuando a bloccare il verdetto.",
@@ -56,7 +56,7 @@
         "data_description": {
           "rain_gauge_entity": "Un'entità sensore che riporta le precipitazioni misurate in mm (ad esempio da un pluviometro di una stazione meteo). Lascia vuoto per usare solo la soppressione basata sulle previsioni.",
           "rain_gauge_threshold_mm": "Quando il pluviometro raggiunge o supera questo valore, il programma di irrigazione viene soppresso automaticamente.",
-          "irrigation_switch_entity": "Lo switch, input_boolean o automazione che avvia il programma di irrigazione. WashWise lo disattiverà quando la pioggia sopprime l'irrigazione e lo riattiversà quando le condizioni migliorano."
+          "irrigation_switch_entity": "Lo switch, input_boolean o automazione che avvia il programma di irrigazione. WashWise lo disattiverà quando la pioggia sopprime l'irrigazione e lo riattiverà quando le condizioni migliorano."
         }
       },
       "reconfigure": {
@@ -117,7 +117,7 @@
         "title": "Soglie",
         "description": "Sovrascrivi i valori predefiniti della categoria scelta.",
         "data": {
-          "days": "Orizzonte di previsione (giorni)",
+          "days": "Orizzonte di previsione (intervalli)",
           "precip_threshold_mm": "Soglia di precipitazione (mm)",
           "freeze_check": "Blocca con temperature sotto zero",
           "forecast_type": "Tipo di previsione",
@@ -125,10 +125,10 @@
           "should_wash_min_days": "Giorni minimi dall'ultimo lavaggio"
         },
         "data_description": {
-          "days": "Quanti giorni di previsione considerare in avanti, incluso oggi.",
+          "days": "Numero di intervalli di previsione da analizzare. Con la previsione giornaliera ogni intervallo = 1 giorno; con quella oraria ogni intervallo = 1 ora.",
           "precip_threshold_mm": "Una precipitazione totale giornaliera superiore a questo valore blocca il lavaggio.",
           "freeze_check": "Quando attivo, un giorno di previsione la cui temperatura scende sotto 0 °C blocca il lavaggio.",
-          "forecast_type": "Giornaliero usa una voce per giorno; Orario aggrega le voci orarie quando supportate.",
+          "forecast_type": "Giornaliero usa una voce per giorno; Orario usa una voce per ora. Orario è più preciso ma richiede che la sorgente esponga dati orari.",
           "wind_threshold_kmh": "Lascia vuoto per disabilitare. Un giorno di previsione più ventoso di questo valore blocca il lavaggio.",
           "should_wash_min_days": "Attiva 'Da lavare' solo quando sono trascorsi almeno questi giorni interi dall'ultimo lavaggio registrato. 0 disabilita il vincolo, così 'Da lavare' rispecchia 'Si può lavare'. Una voce mai lavata è considerata in ritardo."
         }
@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Durata predefinita applicata quando il servizio di pausa viene richiamato senza una durata esplicita.",
-          "temperature_unit": "Sovrascrive l'unità usata per interpretare le temperature delle previsioni. Auto la legge dall'entità meteo di origine (consigliato). Scegli Celsius / Fahrenheit / Kelvin solo quando i metadati di un fornitore sono errati o mancanti."
+          "temperature_unit": "Unità di riserva per le temperature delle previsioni, usata solo quando l'entità meteo non indica una propria unità. Un'unità indicata dall'entità ha sempre la precedenza. Auto usa l'unità di sistema di Home Assistant."
         }
       },
       "irrigation": {
@@ -180,7 +180,7 @@
         "data_description": {
           "rain_gauge_entity": "Un'entità sensore che riporta le precipitazioni misurate in mm. Lascia vuoto per affidarsi solo alle previsioni.",
           "rain_gauge_threshold_mm": "Le precipitazioni misurate pari o superiori a questo valore sopprimono automaticamente l'irrigazione.",
-          "irrigation_switch_entity": "Lo switch o l'automazione che avvia il programma di irrigazione. WashWise lo disattiverà quando l'irrigazione è soppressa e lo riattiversà quando le condizioni migliorano."
+          "irrigation_switch_entity": "Lo switch o l'automazione che avvia il programma di irrigazione. WashWise lo disattiverà quando l'irrigazione è soppressa e lo riattiverà quando le condizioni migliorano."
         }
       }
     }
@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configurazione",
-          "description": "Voce di configurazione WashWise da aggiornare."
+          "description": "Voce di configurazione WashWise da usare come destinazione. Usa questa oppure Entità, non entrambe."
+        },
+        "entity_id": {
+          "name": "Entità",
+          "description": "Un'entità WashWise la cui voce di configurazione va usata come destinazione. Usa questa oppure Configurazione, non entrambe."
         },
         "timestamp": {
           "name": "Data e ora",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Sospendi",
-      "description": "Sospende i verdetti WashWise per un numero di ore. Predefinito: 24 ore.",
+      "description": "Sospende i verdetti WashWise per un numero di ore. Predefinito: il valore di sospensione configurato (24 ore se non impostato).",
       "fields": {
         "entry_id": {
           "name": "Configurazione",
-          "description": "Voce di configurazione WashWise da aggiornare."
+          "description": "Voce di configurazione WashWise da usare come destinazione. Usa questa oppure Entità, non entrambe."
+        },
+        "entity_id": {
+          "name": "Entità",
+          "description": "Un'entità WashWise la cui voce di configurazione va usata come destinazione. Usa questa oppure Configurazione, non entrambe."
         },
         "hours": {
           "name": "Ore",
-          "description": "Numero di ore di sospensione (minimo 1). Predefinito: 24."
+          "description": "Per quante ore sospendere (1-720). Predefinito: il valore di sospensione configurato (24 ore se non impostato)."
         }
       }
     },
@@ -220,17 +228,25 @@
       "fields": {
         "entry_id": {
           "name": "Configurazione",
-          "description": "Voce di configurazione WashWise da aggiornare."
+          "description": "Voce di configurazione WashWise da usare come destinazione. Usa questa oppure Entità, non entrambe."
+        },
+        "entity_id": {
+          "name": "Entità",
+          "description": "Un'entità WashWise la cui voce di configurazione va usata come destinazione. Usa questa oppure Configurazione, non entrambe."
         }
       }
     },
     "set_irrigation_switch": {
       "name": "Imposta switch irrigazione",
-      "description": "Sovrascrive manualmente lo stato dello switch del programma di irrigazione.",
+      "description": "Attiva o disattiva subito lo switch di irrigazione configurato. La logica di irrigazione automatica riapplica il proprio stato al prossimo aggiornamento.",
       "fields": {
         "entry_id": {
           "name": "Configurazione",
-          "description": "Voce di configurazione WashWise garden_irrigation da impostare come destinazione."
+          "description": "Voce di configurazione WashWise garden_irrigation da usare come destinazione. Usa questa oppure Entità, non entrambe."
+        },
+        "entity_id": {
+          "name": "Entità",
+          "description": "Un'entità WashWise la cui voce di configurazione va usata come destinazione. Usa questa oppure Configurazione, non entrambe."
         },
         "state": {
           "name": "Stato",
@@ -274,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (usa entità di origine)",
+        "auto": "Auto (unità di sistema di Home Assistant)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"
@@ -319,7 +335,7 @@
           "wind": "Vento",
           "bad_condition": "Maltempo",
           "bad_current_condition": "Maltempo attuale",
-          "dirty_now": "Superficie sporca — lava ora",
+          "raining_now": "Piove ora — pulizia naturale",
           "no_data": "Nessun dato di previsione",
           "snoozed": "In pausa",
           "unavailable": "Non disponibile"
@@ -329,7 +345,7 @@
         "name": "Stato lavaggio",
         "state": {
           "ok_clear": "Sì — Sereno",
-          "ok_dirty_now": "Sì — Superficie sporca — lava ora",
+          "ok_raining_now": "Sì — Piove ora, pulizia naturale",
           "ok_rain": "Sì — Pioggia prevista",
           "ok_freeze": "Sì — Gelo previsto",
           "ok_snow": "Sì — Neve prevista",
@@ -350,7 +366,7 @@
         "name": "Stato necessità di lavaggio",
         "state": {
           "ok_clear": "Lava ora — pulito e in ritardo",
-          "ok_dirty_now": "Lava ora — superficie sporca",
+          "ok_raining_now": "Lava ora — la pioggia in corso aiuta",
           "ok_rain": "Lava ora — la pioggia aiuta",
           "ok_freeze": "Lava ora — il gelo aiuta",
           "ok_snow": "Lava ora — la neve aiuta",
@@ -414,7 +430,7 @@
         "name": "Disponibilità sorgente primaria"
       },
       "snooze_remaining": {
-        "name": "Posticipo rimanente"
+        "name": "Pausa rimanente"
       },
       "day_score": {
         "name": "Punteggio giorno {day}"
@@ -437,7 +453,7 @@
           "laundry": "Bucato",
           "solar_panels": "Pannelli solari",
           "patio_deck": "Terrazza",
-          "garden_irrigation": "Irrigazione del giardino",
+          "garden_irrigation": "Irrigazione giardino",
           "custom": "Personalizzata"
         }
       }
@@ -501,6 +517,11 @@
           "description": "Limita questo trigger a una singola voce WashWise. Lascia vuoto per attivarlo per qualsiasi voce."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "La data e l'ora del lavaggio non possono essere nel futuro."
     }
   }
 }
