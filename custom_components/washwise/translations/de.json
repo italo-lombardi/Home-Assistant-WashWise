@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "Zu aktualisierende WashWise-Konfiguration."
+          "description": "Zu verwendende WashWise-Konfiguration. Entweder diese oder Entität angeben, nicht beides."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Eine WashWise-Entität, deren Konfiguration verwendet werden soll. Entweder diese oder Konfiguration angeben, nicht beides."
         },
         "timestamp": {
           "name": "Zeitstempel",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Pausieren",
-      "description": "Hält WashWise-Urteile für eine Anzahl von Stunden an. Standard: 24 Stunden.",
+      "description": "Hält WashWise-Urteile für eine Anzahl von Stunden an. Standard ist die konfigurierte Standard-Pausendauer (24 Stunden, falls nicht festgelegt).",
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "Zu aktualisierende WashWise-Konfiguration."
+          "description": "Zu verwendende WashWise-Konfiguration. Entweder diese oder Entität angeben, nicht beides."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Eine WashWise-Entität, deren Konfiguration verwendet werden soll. Entweder diese oder Konfiguration angeben, nicht beides."
         },
         "hours": {
           "name": "Stunden",
-          "description": "Anzahl der Stunden zum Pausieren (mindestens 1). Standard: 24."
+          "description": "Anzahl der Stunden zum Pausieren (1-720). Standard ist die konfigurierte Standard-Pausendauer (24 Stunden, falls nicht festgelegt)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "Zu aktualisierende WashWise-Konfiguration."
+          "description": "Zu verwendende WashWise-Konfiguration. Entweder diese oder Entität angeben, nicht beides."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Eine WashWise-Entität, deren Konfiguration verwendet werden soll. Entweder diese oder Konfiguration angeben, nicht beides."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "WashWise-Konfigurationseintrag für Gartenbewässerung, der angesteuert werden soll."
+          "description": "Zu verwendende WashWise-garden_irrigation-Konfiguration. Entweder diese oder Entität angeben, nicht beides."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Eine WashWise-Entität, deren Konfiguration verwendet werden soll. Entweder diese oder Konfiguration angeben, nicht beides."
         },
         "state": {
           "name": "Zustand",
@@ -501,6 +517,11 @@
           "description": "Beschränkt diesen Auslöser auf einen einzelnen WashWise-Eintrag. Leer lassen, um bei jedem Eintrag auszulösen."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Der Zeitstempel des Waschgangs darf nicht in der Zukunft liegen."
     }
   }
 }

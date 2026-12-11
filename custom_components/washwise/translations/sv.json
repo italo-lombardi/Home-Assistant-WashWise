@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "WashWise-konfigurationspost att uppdatera."
+          "description": "WashWise-konfigurationspost att använda. Använd antingen denna eller Entitet, inte båda."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet vars konfigurationspost ska användas. Använd antingen denna eller Konfiguration, inte båda."
         },
         "timestamp": {
           "name": "Tidsstämpel",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Snooze",
-      "description": "Pausar WashWise-utlåtanden under ett antal timmar. Standard: 24 timmar.",
+      "description": "Pausar WashWise-utlåtanden under ett antal timmar. Som standard används det konfigurerade standardvärdet för snooze (24 timmar om inget är angivet).",
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "WashWise-konfigurationspost att uppdatera."
+          "description": "WashWise-konfigurationspost att använda. Använd antingen denna eller Entitet, inte båda."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet vars konfigurationspost ska användas. Använd antingen denna eller Konfiguration, inte båda."
         },
         "hours": {
           "name": "Timmar",
-          "description": "Antal timmar att pausa (minst 1). Standard: 24."
+          "description": "Antal timmar att pausa (1-720). Som standard används det konfigurerade standardvärdet för snooze (24 timmar om inget är angivet)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
-          "description": "WashWise-konfigurationspost att uppdatera."
+          "description": "WashWise-konfigurationspost att använda. Använd antingen denna eller Entitet, inte båda."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet vars konfigurationspost ska användas. Använd antingen denna eller Konfiguration, inte båda."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurationspost",
-          "description": "WashWise-konfigurationspost att uppdatera. Valfri om du anger en entitet."
+          "description": "WashWise garden_irrigation-konfigurationspost att använda. Använd antingen denna eller Entitet, inte båda."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "En WashWise-entitet vars konfigurationspost ska användas. Använd antingen denna eller Konfiguration, inte båda."
         },
         "state": {
           "name": "Tillstånd",
@@ -501,6 +517,11 @@
           "description": "Begränsa den här utlösaren till en enda WashWise-post. Lämna tomt för att utlösa för valfri post."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Tvättens tidsstämpel kan inte ligga i framtiden."
     }
   }
 }

@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Määritys",
-          "description": "Kohteena oleva WashWise-määritysmerkintä."
+          "description": "Kohteena oleva WashWise-määritysmerkintä. Käytä joko tätä tai Entiteettiä, ei molempia."
+        },
+        "entity_id": {
+          "name": "Entiteetti",
+          "description": "WashWise-entiteetti, jonka määritysmerkintä valitaan kohteeksi. Käytä joko tätä tai Määritystä, ei molempia."
         },
         "timestamp": {
           "name": "Aikaleima",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Torku",
-      "description": "Keskeytä WashWise-tulokset tietyksi tuntimääräksi. Oletuksena 24 tuntia ellei toisin määritetä.",
+      "description": "Keskeytä WashWise-tulokset tietyksi tuntimääräksi. Oletuksena käytetään määritettyä torkun oletusarvoa (24 tuntia, jos sitä ei ole asetettu).",
       "fields": {
         "entry_id": {
           "name": "Määritys",
-          "description": "Kohteena oleva WashWise-määritysmerkintä."
+          "description": "Kohteena oleva WashWise-määritysmerkintä. Käytä joko tätä tai Entiteettiä, ei molempia."
+        },
+        "entity_id": {
+          "name": "Entiteetti",
+          "description": "WashWise-entiteetti, jonka määritysmerkintä valitaan kohteeksi. Käytä joko tätä tai Määritystä, ei molempia."
         },
         "hours": {
           "name": "Tuntia",
-          "description": "Kuinka monta tuntia torkutaan (vähintään 1). Oletuksena 24."
+          "description": "Kuinka monta tuntia torkutaan (1-720). Oletuksena käytetään määritettyä torkun oletusarvoa (24 tuntia, jos sitä ei ole asetettu)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Määritys",
-          "description": "Kohteena oleva WashWise-määritysmerkintä."
+          "description": "Kohteena oleva WashWise-määritysmerkintä. Käytä joko tätä tai Entiteettiä, ei molempia."
+        },
+        "entity_id": {
+          "name": "Entiteetti",
+          "description": "WashWise-entiteetti, jonka määritysmerkintä valitaan kohteeksi. Käytä joko tätä tai Määritystä, ei molempia."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Määritys",
-          "description": "Kohteena oleva WashWise garden_irrigation -määritysmerkintä."
+          "description": "Kohteena oleva WashWise garden_irrigation -määritysmerkintä. Käytä joko tätä tai Entiteettiä, ei molempia."
+        },
+        "entity_id": {
+          "name": "Entiteetti",
+          "description": "WashWise-entiteetti, jonka määritysmerkintä valitaan kohteeksi. Käytä joko tätä tai Määritystä, ei molempia."
         },
         "state": {
           "name": "Tila",
@@ -501,6 +517,11 @@
           "description": "Rajaa tämä liipaisin yhteen WashWise-merkintään. Jätä tyhjäksi laukaistaksesi minkä tahansa merkinnän kohdalla."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Pesun aikaleima ei voi olla tulevaisuudessa."
     }
   }
 }

@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "対象のWashWise設定エントリ。"
+          "description": "対象のWashWise設定エントリ。これかエンティティのどちらか一方を指定してください（両方は不可）。"
+        },
+        "entity_id": {
+          "name": "エンティティ",
+          "description": "対象とする設定エントリを持つWashWiseエンティティ。これか設定のどちらか一方を指定してください（両方は不可）。"
         },
         "timestamp": {
           "name": "タイムスタンプ",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "スヌーズ",
-      "description": "WashWiseの判定を指定した時間数だけ一時停止します。指定しない場合はデフォルトで24時間です。",
+      "description": "WashWiseの判定を指定した時間数だけ一時停止します。指定しない場合は、設定されているスヌーズのデフォルト値（未設定の場合は24時間）になります。",
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "対象のWashWise設定エントリ。"
+          "description": "対象のWashWise設定エントリ。これかエンティティのどちらか一方を指定してください（両方は不可）。"
+        },
+        "entity_id": {
+          "name": "エンティティ",
+          "description": "対象とする設定エントリを持つWashWiseエンティティ。これか設定のどちらか一方を指定してください（両方は不可）。"
         },
         "hours": {
           "name": "時間数",
-          "description": "スヌーズする時間数（最小1）。デフォルトは24です。"
+          "description": "スヌーズする時間数（1～720）。指定しない場合は、設定されているスヌーズのデフォルト値（未設定の場合は24時間）になります。"
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "対象のWashWise設定エントリ。"
+          "description": "対象のWashWise設定エントリ。これかエンティティのどちらか一方を指定してください（両方は不可）。"
+        },
+        "entity_id": {
+          "name": "エンティティ",
+          "description": "対象とする設定エントリを持つWashWiseエンティティ。これか設定のどちらか一方を指定してください（両方は不可）。"
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "対象のWashWise garden_irrigation設定エントリ。"
+          "description": "対象のWashWise garden_irrigation設定エントリ。これかエンティティのどちらか一方を指定してください（両方は不可）。"
+        },
+        "entity_id": {
+          "name": "エンティティ",
+          "description": "対象とする設定エントリを持つWashWiseエンティティ。これか設定のどちらか一方を指定してください（両方は不可）。"
         },
         "state": {
           "name": "状態",
@@ -501,6 +517,11 @@
           "description": "このトリガーを単一の WashWise エントリに限定します。空欄のままにすると、すべてのエントリで発火します。"
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "洗浄のタイムスタンプを未来の日時にすることはできません。"
     }
   }
 }

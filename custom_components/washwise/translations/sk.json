@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurácia",
-          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť."
+          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť. Použite buď tento, alebo Entitu, nie oboje."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita WashWise, ktorej konfiguračný záznam sa má použiť. Použite buď túto, alebo Konfiguráciu, nie oboje."
         },
         "timestamp": {
           "name": "Časová pečiatka",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Odložiť",
-      "description": "Pozastaví verdikty WashWise na určitý počet hodín. Predvolene 24 hodín, ak nie je zadané.",
+      "description": "Pozastaví verdikty WashWise na určitý počet hodín. Ak sa nezadá, použije sa nastavená predvolená hodnota odloženia (24 hodín, ak nie je nastavená).",
       "fields": {
         "entry_id": {
           "name": "Konfigurácia",
-          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť."
+          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť. Použite buď tento, alebo Entitu, nie oboje."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita WashWise, ktorej konfiguračný záznam sa má použiť. Použite buď túto, alebo Konfiguráciu, nie oboje."
         },
         "hours": {
           "name": "Hodiny",
-          "description": "Počet hodín odloženia (minimálne 1). Predvolene 24."
+          "description": "Počet hodín odloženia (1-720). Ak sa nezadá, použije sa nastavená predvolená hodnota odloženia (24 hodín, ak nie je nastavená)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurácia",
-          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť."
+          "description": "Konfiguračný záznam WashWise, ktorý sa má použiť. Použite buď tento, alebo Entitu, nie oboje."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita WashWise, ktorej konfiguračný záznam sa má použiť. Použite buď túto, alebo Konfiguráciu, nie oboje."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurácia",
-          "description": "Konfiguračný záznam WashWise pre garden_irrigation, ktorý sa má použiť."
+          "description": "Konfiguračný záznam WashWise pre garden_irrigation, ktorý sa má použiť. Použite buď tento, alebo Entitu, nie oboje."
+        },
+        "entity_id": {
+          "name": "Entita",
+          "description": "Entita WashWise, ktorej konfiguračný záznam sa má použiť. Použite buď túto, alebo Konfiguráciu, nie oboje."
         },
         "state": {
           "name": "Stav",
@@ -501,6 +517,11 @@
           "description": "Obmedzte tento spúšťač na jeden záznam WashWise. Nechajte prázdne, aby sa spustil pre ľubovoľný záznam."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Časová pečiatka umytia nemôže byť v budúcnosti."
     }
   }
 }

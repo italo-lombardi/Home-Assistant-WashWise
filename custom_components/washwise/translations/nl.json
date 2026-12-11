@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuratie",
-          "description": "Te updaten WashWise-configuratie-invoer."
+          "description": "Te gebruiken WashWise-configuratie-invoer. Gebruik deze of Entiteit, niet beide."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "Een WashWise-entiteit waarvan de configuratie-invoer wordt gebruikt. Gebruik deze of Configuratie, niet beide."
         },
         "timestamp": {
           "name": "Tijdstempel",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Uitstellen",
-      "description": "Pauzeert WashWise-uitspraken gedurende een aantal uren. Standaard: 24 uur.",
+      "description": "Pauzeert WashWise-uitspraken gedurende een aantal uren. Valt terug op de geconfigureerde standaard uitsteltijd (24 uur indien niet ingesteld).",
       "fields": {
         "entry_id": {
           "name": "Configuratie",
-          "description": "Te updaten WashWise-configuratie-invoer."
+          "description": "Te gebruiken WashWise-configuratie-invoer. Gebruik deze of Entiteit, niet beide."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "Een WashWise-entiteit waarvan de configuratie-invoer wordt gebruikt. Gebruik deze of Configuratie, niet beide."
         },
         "hours": {
           "name": "Uren",
-          "description": "Aantal uren pauze (minimum 1). Standaard: 24."
+          "description": "Aantal uren uitstel (1-720). Valt terug op de geconfigureerde standaard uitsteltijd (24 uur indien niet ingesteld)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuratie",
-          "description": "Te updaten WashWise-configuratie-invoer."
+          "description": "Te gebruiken WashWise-configuratie-invoer. Gebruik deze of Entiteit, niet beide."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "Een WashWise-entiteit waarvan de configuratie-invoer wordt gebruikt. Gebruik deze of Configuratie, niet beide."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuratie-item",
-          "description": "WashWise-configuratie-item waarvan de irrigatieschakelaar moet worden bediend."
+          "description": "Te gebruiken WashWise garden_irrigation-configuratie-invoer. Gebruik deze of Entiteit, niet beide."
+        },
+        "entity_id": {
+          "name": "Entiteit",
+          "description": "Een WashWise-entiteit waarvan de configuratie-invoer wordt gebruikt. Gebruik deze of Configuratie, niet beide."
         },
         "state": {
           "name": "Status",
@@ -501,6 +517,11 @@
           "description": "Beperk deze trigger tot één WashWise-configuratie. Laat leeg om voor elke configuratie te activeren."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Het tijdstip van de wasbeurt mag niet in de toekomst liggen."
     }
   }
 }

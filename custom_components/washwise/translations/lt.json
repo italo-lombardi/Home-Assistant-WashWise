@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigūracija",
-          "description": "WashWise konfigūracijos įrašas, kurį norite pasirinkti."
+          "description": "WashWise konfigūracijos įrašas, kurį norite pasirinkti. Naudokite arba šį lauką, arba Objektą, ne abu kartu."
+        },
+        "entity_id": {
+          "name": "Objektas",
+          "description": "WashWise objektas, kurio konfigūracijos įrašą norite pasirinkti. Naudokite arba šį lauką, arba Konfigūraciją, ne abu kartu."
         },
         "timestamp": {
           "name": "Laiko žyma",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Atidėti",
-      "description": "Pristabdyti WashWise verdiktus tam tikram valandų skaičiui. Numatytasis — 24 valandos, jei nenurodyta.",
+      "description": "Pristabdyti WashWise verdiktus tam tikram valandų skaičiui. Jei nenurodyta, naudojama sukonfigūruota numatytoji atidėjimo trukmė (24 valandos, jei nenustatyta).",
       "fields": {
         "entry_id": {
           "name": "Konfigūracija",
-          "description": "WashWise konfigūracijos įrašas, kurį norite pasirinkti."
+          "description": "WashWise konfigūracijos įrašas, kurį norite pasirinkti. Naudokite arba šį lauką, arba Objektą, ne abu kartu."
+        },
+        "entity_id": {
+          "name": "Objektas",
+          "description": "WashWise objektas, kurio konfigūracijos įrašą norite pasirinkti. Naudokite arba šį lauką, arba Konfigūraciją, ne abu kartu."
         },
         "hours": {
           "name": "Valandos",
-          "description": "Kiek valandų atidėti (mažiausiai 1). Numatytasis — 24."
+          "description": "Kiek valandų atidėti (1–720). Jei nenurodyta, naudojama sukonfigūruota numatytoji atidėjimo trukmė (24 valandos, jei nenustatyta)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigūracija",
-          "description": "WashWise konfigūracijos įrašas, kurį norite pasirinkti."
+          "description": "WashWise konfigūracijos įrašas, kurį norite pasirinkti. Naudokite arba šį lauką, arba Objektą, ne abu kartu."
+        },
+        "entity_id": {
+          "name": "Objektas",
+          "description": "WashWise objektas, kurio konfigūracijos įrašą norite pasirinkti. Naudokite arba šį lauką, arba Konfigūraciją, ne abu kartu."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigūracija",
-          "description": "WashWise garden_irrigation konfigūracijos įrašas, kurį norite pasirinkti."
+          "description": "WashWise garden_irrigation konfigūracijos įrašas, kurį norite pasirinkti. Naudokite arba šį lauką, arba Objektą, ne abu kartu."
+        },
+        "entity_id": {
+          "name": "Objektas",
+          "description": "WashWise objektas, kurio konfigūracijos įrašą norite pasirinkti. Naudokite arba šį lauką, arba Konfigūraciją, ne abu kartu."
         },
         "state": {
           "name": "Būsena",
@@ -501,6 +517,11 @@
           "description": "Taikyti šį trigerį tik vienam WashWise įrašui. Palikite tuščią, kad suveiktų bet kuriam įrašui."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Skalbimo laiko žymė negali būti ateityje."
     }
   }
 }

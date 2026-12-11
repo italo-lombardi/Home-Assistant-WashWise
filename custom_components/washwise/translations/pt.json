@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuração",
-          "description": "Entrada de configuração WashWise a atualizar."
+          "description": "Entrada de configuração WashWise a usar. Use esta ou Entidade, não ambas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "Uma entidade WashWise cuja entrada de configuração será usada. Use esta ou Configuração, não ambas."
         },
         "timestamp": {
           "name": "Carimbo de data/hora",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Adiar",
-      "description": "Pausa os veredictos WashWise por um número de horas. Padrão: 24 horas.",
+      "description": "Pausa os veredictos WashWise por um número de horas. Por padrão, usa o adiamento configurado (24 horas se não definido).",
       "fields": {
         "entry_id": {
           "name": "Configuração",
-          "description": "Entrada de configuração WashWise a atualizar."
+          "description": "Entrada de configuração WashWise a usar. Use esta ou Entidade, não ambas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "Uma entidade WashWise cuja entrada de configuração será usada. Use esta ou Configuração, não ambas."
         },
         "hours": {
           "name": "Horas",
-          "description": "Número de horas de pausa (mínimo 1). Padrão: 24."
+          "description": "Número de horas de pausa (1-720). Por padrão, usa o adiamento configurado (24 horas se não definido)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuração",
-          "description": "Entrada de configuração WashWise a atualizar."
+          "description": "Entrada de configuração WashWise a usar. Use esta ou Entidade, não ambas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "Uma entidade WashWise cuja entrada de configuração será usada. Use esta ou Configuração, não ambas."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Entrada de configuração",
-          "description": "Entrada de configuração WashWise cujo interruptor de irrigação deve ser acionado."
+          "description": "Entrada de configuração WashWise garden_irrigation a usar. Use esta ou Entidade, não ambas."
+        },
+        "entity_id": {
+          "name": "Entidade",
+          "description": "Uma entidade WashWise cuja entrada de configuração será usada. Use esta ou Configuração, não ambas."
         },
         "state": {
           "name": "Estado",
@@ -501,6 +517,11 @@
           "description": "Limita este acionador a uma única entrada do WashWise. Deixe em branco para disparar com qualquer entrada."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "O carimbo de data/hora da lavagem não pode estar no futuro."
     }
   }
 }

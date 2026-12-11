@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuración",
-          "description": "Entrada de configuración WashWise a actualizar."
+          "description": "Entrada de configuración de WashWise a la que apuntar. Usa esta o Entidad, no ambas."
+        },
+        "entity_id": {
+          "name": "Entidad",
+          "description": "Una entidad de WashWise cuya entrada de configuración se usará como destino. Usa esta o Configuración, no ambas."
         },
         "timestamp": {
           "name": "Marca de tiempo",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Posponer",
-      "description": "Pausa los veredictos de WashWise durante un número de horas. Por defecto: 24 horas.",
+      "description": "Pausa los veredictos de WashWise durante un número de horas. Por defecto se usa el valor de posposición configurado (24 horas si no se ha establecido).",
       "fields": {
         "entry_id": {
           "name": "Configuración",
-          "description": "Entrada de configuración WashWise a actualizar."
+          "description": "Entrada de configuración de WashWise a la que apuntar. Usa esta o Entidad, no ambas."
+        },
+        "entity_id": {
+          "name": "Entidad",
+          "description": "Una entidad de WashWise cuya entrada de configuración se usará como destino. Usa esta o Configuración, no ambas."
         },
         "hours": {
           "name": "Horas",
-          "description": "Número de horas de pausa (mínimo 1). Por defecto: 24."
+          "description": "Cuántas horas posponer (1-720). Por defecto se usa el valor de posposición configurado (24 horas si no se ha establecido)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuración",
-          "description": "Entrada de configuración WashWise a actualizar."
+          "description": "Entrada de configuración de WashWise a la que apuntar. Usa esta o Entidad, no ambas."
+        },
+        "entity_id": {
+          "name": "Entidad",
+          "description": "Una entidad de WashWise cuya entrada de configuración se usará como destino. Usa esta o Configuración, no ambas."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuración",
-          "description": "Entrada de configuración de WashWise para riego_jardín a la que apuntar."
+          "description": "Entrada de configuración garden_irrigation de WashWise a la que apuntar. Usa esta o Entidad, no ambas."
+        },
+        "entity_id": {
+          "name": "Entidad",
+          "description": "Una entidad de WashWise cuya entrada de configuración se usará como destino. Usa esta o Configuración, no ambas."
         },
         "state": {
           "name": "Estado",
@@ -501,6 +517,11 @@
           "description": "Limita este activador a una sola entrada de WashWise. Déjalo en blanco para que se dispare con cualquier entrada."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "La marca de tiempo del lavado no puede estar en el futuro."
     }
   }
 }

@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Yapılandırma",
-          "description": "Hedef WashWise yapılandırma girişi."
+          "description": "Hedeflenecek WashWise yapılandırma girişi. Bunu veya Varlık alanını kullanın; ikisini birden kullanmayın."
+        },
+        "entity_id": {
+          "name": "Varlık",
+          "description": "Yapılandırma girişi hedeflenecek WashWise varlığı. Bunu veya Yapılandırma alanını kullanın; ikisini birden kullanmayın."
         },
         "timestamp": {
           "name": "Zaman damgası",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Ertele",
-      "description": "WashWise sonuçlarını belirli bir süre için duraklatın. Belirtilmezse varsayılan olarak 24 saate ayarlanır.",
+      "description": "WashWise sonuçlarını belirli sayıda saat boyunca duraklatın. Belirtilmezse yapılandırılmış varsayılan erteleme süresi kullanılır (ayarlanmamışsa 24 saat).",
       "fields": {
         "entry_id": {
           "name": "Yapılandırma",
-          "description": "Hedef WashWise yapılandırma girişi."
+          "description": "Hedeflenecek WashWise yapılandırma girişi. Bunu veya Varlık alanını kullanın; ikisini birden kullanmayın."
+        },
+        "entity_id": {
+          "name": "Varlık",
+          "description": "Yapılandırma girişi hedeflenecek WashWise varlığı. Bunu veya Yapılandırma alanını kullanın; ikisini birden kullanmayın."
         },
         "hours": {
           "name": "Saat",
-          "description": "Ertelenecek saat sayısı (en az 1). Varsayılan olarak 24."
+          "description": "Kaç saat ertelenecek (1-720). Belirtilmezse yapılandırılmış varsayılan erteleme süresi kullanılır (ayarlanmamışsa 24 saat)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Yapılandırma",
-          "description": "Hedef WashWise yapılandırma girişi."
+          "description": "Hedeflenecek WashWise yapılandırma girişi. Bunu veya Varlık alanını kullanın; ikisini birden kullanmayın."
+        },
+        "entity_id": {
+          "name": "Varlık",
+          "description": "Yapılandırma girişi hedeflenecek WashWise varlığı. Bunu veya Yapılandırma alanını kullanın; ikisini birden kullanmayın."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Yapılandırma",
-          "description": "Hedef WashWise garden_irrigation yapılandırma girişi."
+          "description": "Hedeflenecek WashWise garden_irrigation yapılandırma girişi. Bunu veya Varlık alanını kullanın; ikisini birden kullanmayın."
+        },
+        "entity_id": {
+          "name": "Varlık",
+          "description": "Yapılandırma girişi hedeflenecek WashWise varlığı. Bunu veya Yapılandırma alanını kullanın; ikisini birden kullanmayın."
         },
         "state": {
           "name": "Durum",
@@ -501,6 +517,11 @@
           "description": "Bu tetikleyiciyi tek bir WashWise girişiyle sınırlayın. Herhangi bir giriş için tetiklenmesi amacıyla boş bırakın."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Yıkama zaman damgası gelecekte olamaz."
     }
   }
 }

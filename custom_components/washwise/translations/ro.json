@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configurație",
-          "description": "Intrarea de configurație WashWise vizată."
+          "description": "Intrarea de configurație WashWise vizată. Folosiți fie aceasta, fie Entitate, nu ambele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "O entitate WashWise a cărei intrare de configurație este vizată. Folosiți fie aceasta, fie Configurație, nu ambele."
         },
         "timestamp": {
           "name": "Marcaj temporal",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Amânare",
-      "description": "Suspendă verdictele WashWise pentru un număr de ore. Implicit 24 de ore dacă nu este specificat.",
+      "description": "Suspendă verdictele WashWise pentru un număr de ore. Implicit se folosește valoarea de amânare configurată (24 de ore dacă nu este setată).",
       "fields": {
         "entry_id": {
           "name": "Configurație",
-          "description": "Intrarea de configurație WashWise vizată."
+          "description": "Intrarea de configurație WashWise vizată. Folosiți fie aceasta, fie Entitate, nu ambele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "O entitate WashWise a cărei intrare de configurație este vizată. Folosiți fie aceasta, fie Configurație, nu ambele."
         },
         "hours": {
           "name": "Ore",
-          "description": "Câte ore să amânați (minim 1). Implicit 24."
+          "description": "Câte ore să amânați (1-720). Implicit se folosește valoarea de amânare configurată (24 de ore dacă nu este setată)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Configurație",
-          "description": "Intrarea de configurație WashWise vizată."
+          "description": "Intrarea de configurație WashWise vizată. Folosiți fie aceasta, fie Entitate, nu ambele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "O entitate WashWise a cărei intrare de configurație este vizată. Folosiți fie aceasta, fie Configurație, nu ambele."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Configurație",
-          "description": "Intrarea de configurație WashWise garden_irrigation vizată."
+          "description": "Intrarea de configurație WashWise garden_irrigation vizată. Folosiți fie aceasta, fie Entitate, nu ambele."
+        },
+        "entity_id": {
+          "name": "Entitate",
+          "description": "O entitate WashWise a cărei intrare de configurație este vizată. Folosiți fie aceasta, fie Configurație, nu ambele."
         },
         "state": {
           "name": "Stare",
@@ -501,6 +517,11 @@
           "description": "Limitați acest declanșator la o singură intrare WashWise. Lăsați gol pentru a se declanșa pentru orice intrare."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Marcajul temporal al spălării nu poate fi în viitor."
     }
   }
 }

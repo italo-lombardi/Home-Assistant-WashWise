@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "WashWise configuration entry to target."
+          "description": "WashWise configuration entry to target. Use either this or Entity, not both."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A WashWise entity whose configuration entry to target. Use either this or Configuration, not both."
         },
         "timestamp": {
           "name": "Timestamp",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Snooze",
-      "description": "Pause WashWise verdicts for a number of hours. Defaults to 24 hours if not specified.",
+      "description": "Pause WashWise verdicts for a number of hours. Defaults to the configured snooze default (24 hours if unset).",
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "WashWise configuration entry to target."
+          "description": "WashWise configuration entry to target. Use either this or Entity, not both."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A WashWise entity whose configuration entry to target. Use either this or Configuration, not both."
         },
         "hours": {
           "name": "Hours",
-          "description": "How many hours to snooze (minimum 1). Defaults to 24."
+          "description": "How many hours to snooze (1-720). Defaults to the configured snooze default (24 hours if unset)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "WashWise configuration entry to target."
+          "description": "WashWise configuration entry to target. Use either this or Entity, not both."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A WashWise entity whose configuration entry to target. Use either this or Configuration, not both."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "WashWise garden_irrigation configuration entry to target."
+          "description": "WashWise garden_irrigation configuration entry to target. Use either this or Entity, not both."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "A WashWise entity whose configuration entry to target. Use either this or Configuration, not both."
         },
         "state": {
           "name": "State",
@@ -501,6 +517,11 @@
           "description": "Limit this trigger to a single WashWise entry. Leave blank to fire for any entry."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "The wash timestamp cannot be in the future."
     }
   }
 }

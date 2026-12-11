@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "Entrée de configuration WashWise à mettre à jour."
+          "description": "Entrée de configuration WashWise à cibler. Utilisez soit celle-ci, soit Entité, pas les deux."
+        },
+        "entity_id": {
+          "name": "Entité",
+          "description": "Une entité WashWise dont l'entrée de configuration est à cibler. Utilisez soit celle-ci, soit Configuration, pas les deux."
         },
         "timestamp": {
           "name": "Horodatage",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Mettre en pause",
-      "description": "Suspend les verdicts WashWise pendant un nombre d'heures. Par défaut : 24 heures.",
+      "description": "Suspend les verdicts WashWise pendant un nombre d'heures. Par défaut : la durée de pause configurée (24 heures si non définie).",
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "Entrée de configuration WashWise à mettre à jour."
+          "description": "Entrée de configuration WashWise à cibler. Utilisez soit celle-ci, soit Entité, pas les deux."
+        },
+        "entity_id": {
+          "name": "Entité",
+          "description": "Une entité WashWise dont l'entrée de configuration est à cibler. Utilisez soit celle-ci, soit Configuration, pas les deux."
         },
         "hours": {
           "name": "Heures",
-          "description": "Nombre d'heures de pause (minimum 1). Par défaut : 24."
+          "description": "Nombre d'heures de pause (1-720). Par défaut : la durée de pause configurée (24 heures si non définie)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "Entrée de configuration WashWise à mettre à jour."
+          "description": "Entrée de configuration WashWise à cibler. Utilisez soit celle-ci, soit Entité, pas les deux."
+        },
+        "entity_id": {
+          "name": "Entité",
+          "description": "Une entité WashWise dont l'entrée de configuration est à cibler. Utilisez soit celle-ci, soit Configuration, pas les deux."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuration",
-          "description": "Entrée de configuration WashWise garden_irrigation à cibler."
+          "description": "Entrée de configuration WashWise garden_irrigation à cibler. Utilisez soit celle-ci, soit Entité, pas les deux."
+        },
+        "entity_id": {
+          "name": "Entité",
+          "description": "Une entité WashWise dont l'entrée de configuration est à cibler. Utilisez soit celle-ci, soit Configuration, pas les deux."
         },
         "state": {
           "name": "État",
@@ -501,6 +517,11 @@
           "description": "Limite ce déclencheur à une seule entrée WashWise. Laissez vide pour se déclencher pour n'importe quelle entrée."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "L'horodatage du lavage ne peut pas être dans le futur."
     }
   }
 }
