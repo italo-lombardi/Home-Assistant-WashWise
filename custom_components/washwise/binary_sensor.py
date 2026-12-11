@@ -138,7 +138,7 @@ def _resolve_thresholds(entry: ConfigEntry) -> dict[str, Any]:
             "condition_weight": float(_pick(CONF_CONDITION_WEIGHT, DEFAULT_CONDITION_WEIGHT)),
         }
         bad_override = _pick(CONF_BAD_CONDITIONS, None)
-        if bad_override:
+        if bad_override is not None:
             thresholds["bad_conditions"] = list(bad_override)
         return thresholds
 

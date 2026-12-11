@@ -317,7 +317,9 @@ def test_invert_mode_bad_current_condition_short_circuits_with_non_zero_horizon(
     assert result.can_wash is True
     assert result.reason == REASON_DIRTY_NOW
     assert result.days_until_wash == 0
-    assert result.forecast_summary == []
+    # The walk still runs so per-day diagnostics stay populated.
+    assert len(result.forecast_summary) == 1
+    assert result.days_analyzed == 1
 
 
 def test_invert_mode_clear_current_condition_and_forecast_returns_no_wash() -> None:
@@ -732,3 +734,28 @@ def test_freeze_tmin_only_carry_forward() -> None:
     assert result.reason == REASON_FREEZE
     assert forecast[0].date in result.blocking_days
     assert forecast[1].date not in result.blocking_days
+
+
+def test_empty_bad_conditions_disables_condition_blockers() -> None:
+    """An explicit empty list means "no bad conditions", not "use defaults"."""
+    cur = CurrentWeather(condition="cloudy", temperature_c=15.0)
+    forecast = [_day(0, condition="lightning", precip=0.0)]
+
+    result = compute(cur, forecast, _thresholds(days=1, bad_conditions=[]), invert=False, now=NOW)
+
+    assert result.can_wash is True
+    assert result.reason == REASON_CLEAR
+
+
+def test_hourly_slots_one_blocked_hour_does_not_block_whole_date() -> None:
+    """Hourly slots share a date: the first clear slot today gives 0, not None."""
+    cur = CurrentWeather(condition="cloudy", temperature_c=15.0)
+    forecast = [_day(0, condition="cloudy", precip=0.0) for _ in range(4)]
+    forecast[1] = _day(0, condition="rainy", precip=1.0)
+    forecast[0] = _day(0, condition="rainy", precip=1.0)
+
+    result = compute(cur, forecast, _thresholds(days=4), invert=False, now=NOW)
+
+    assert result.can_wash is False
+    assert result.days_until_wash == 0
+    assert result.blocking_days == [TODAY]

@@ -159,7 +159,8 @@ def compute(
         * ``freeze_check`` (bool): enable the freeze blocker. Default
           ``True``.
         * ``bad_conditions`` (Iterable[str] | None): override list of bad
-          conditions. ``None``/missing falls back to ``BAD_CONDITIONS``.
+          conditions. ``None``/missing falls back to ``BAD_CONDITIONS``; an
+          empty list disables condition blockers.
         * ``precip_weight`` (float): scoring weight. Default ``40``.
         * ``freeze_weight`` (float): scoring weight. Default ``30``.
         * ``condition_weight`` (float): scoring weight. Default ``30``.
@@ -183,7 +184,7 @@ def compute(
     freeze_check_enabled: bool = bool(thresholds.get("freeze_check", True))
     bad_conditions_override = thresholds.get("bad_conditions")
     bad_conditions: tuple[str, ...] = (
-        tuple(bad_conditions_override) if bad_conditions_override else BAD_CONDITIONS
+        tuple(bad_conditions_override) if bad_conditions_override is not None else BAD_CONDITIONS
     )
 
     precip_weight = float(thresholds.get("precip_weight", _DEFAULT_PRECIP_WEIGHT))
@@ -203,22 +204,6 @@ def compute(
 
     walked: list[ForecastDay] = list(forecast[:horizon]) if horizon > 0 else []
     days_analyzed = len(walked)
-
-    # ------------------------------------------------------------------
-    # Step 1: invert short-circuit on current condition.
-    # Fires before the walk — no CPU wasted on a result that gets discarded.
-    # ------------------------------------------------------------------
-    if invert and current.condition is not None and current.condition in bad_conditions:
-        # Inverted: current bad condition means panels are dirty / ground is dry → wash.
-        return Decision(
-            can_wash=True,
-            score=100,
-            reason=REASON_DIRTY_NOW,
-            days_until_wash=0,
-            blocking_days=[],
-            forecast_summary=[],
-            days_analyzed=0,
-        )
 
     # ------------------------------------------------------------------
     # Walk the forecast horizon. Always runs so per-day diagnostic sensors
@@ -247,6 +232,22 @@ def compute(
     score_int = round(walked_score)  # already clamped by _walk_forecast
 
     # ------------------------------------------------------------------
+    # Invert short-circuit on current condition: it is raining (or another
+    # bad condition) right now, so the surface is being cleaned / watered
+    # now. Runs after the walk so the per-day diagnostics stay populated.
+    # ------------------------------------------------------------------
+    if invert and current.condition is not None and current.condition in bad_conditions:
+        return Decision(
+            can_wash=True,
+            score=100,
+            reason=REASON_DIRTY_NOW,
+            days_until_wash=0,
+            blocking_days=[],
+            forecast_summary=forecast_summary,
+            days_analyzed=days_analyzed,
+        )
+
+    # ------------------------------------------------------------------
     # Non-inverted bad-current short-circuit. Verdict is locked to False
     # because it's raining/snowing now — washing is pointless regardless
     # of the forecast. blocking_days is left empty: the per-day blockers
@@ -256,18 +257,11 @@ def compute(
     # "Days until possible wash" sensor can show a useful value.
     # ------------------------------------------------------------------
     if current.condition is not None and current.condition in bad_conditions:
-        # Find the first forecast day that is not blocked.
-        blocking_set = set(forecast_blocking_days)
-        days_until_wash_bc: int | None = None
-        for day in walked:
-            if day.date not in blocking_set:
-                days_until_wash_bc = (day.date - today).days
-                break
         return Decision(
             can_wash=False,
             score=0,
             reason=REASON_BAD_CURRENT_CONDITION,
-            days_until_wash=days_until_wash_bc,
+            days_until_wash=_first_clear_offset(walked, forecast_summary, today),
             blocking_days=[],
             forecast_summary=forecast_summary,
             days_analyzed=days_analyzed,
@@ -310,12 +304,7 @@ def compute(
         )
 
     # Non-inverted mode: find the first non-blocking day.
-    blocking_set = set(forecast_blocking_days)
-    days_until_wash: int | None = None
-    for day in walked:
-        if day.date not in blocking_set:
-            days_until_wash = (day.date - today).days
-            break
+    days_until_wash = _first_clear_offset(walked, forecast_summary, today)
 
     can_wash = not forecast_blocking_days and days_analyzed > 0
     if can_wash:
@@ -332,7 +321,8 @@ def compute(
         score=score_int,
         reason=reason,
         days_until_wash=days_until_wash,
-        blocking_days=forecast_blocking_days,
+        # Hourly slots share a date; dedupe while keeping order.
+        blocking_days=list(dict.fromkeys(forecast_blocking_days)),
         forecast_summary=forecast_summary,
         days_analyzed=days_analyzed,
     )
@@ -341,6 +331,20 @@ def compute(
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+
+def _first_clear_offset(
+    walked: list[ForecastDay], forecast_summary: list[dict[str, Any]], today: date
+) -> int | None:
+    """Days from ``today`` to the first unblocked forecast slot, or ``None``.
+
+    Keyed on each slot's own ``blocked`` flag, not on date membership: hourly
+    slots share a date, so one blocked hour must not block the whole date.
+    """
+    for day, summary in zip(walked, forecast_summary, strict=True):
+        if not summary["blocked"]:
+            return (day.date - today).days
+    return None
 
 
 def _walk_forecast(

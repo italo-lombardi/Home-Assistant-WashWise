@@ -739,7 +739,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                 "condition_weight": float(_pick(CONF_CONDITION_WEIGHT, DEFAULT_CONDITION_WEIGHT)),
             }
             bad_override = _pick(CONF_BAD_CONDITIONS, None)
-            if bad_override:
+            if bad_override is not None:
                 thresholds["bad_conditions"] = list(bad_override)
             # Wind is seeded into entry.data at create time for new entries and
             # otherwise set explicitly by the user. Read only the stored value —
