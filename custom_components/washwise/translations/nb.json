@@ -418,7 +418,16 @@
         "name": "Total nedbør i værvarselet"
       },
       "worst_condition": {
-        "name": "Verste værforhold i værvarselet"
+        "name": "Verste værforhold i værvarselet",
+        "state": {
+          "rainy": "Regn",
+          "pouring": "Styrtregn",
+          "snowy": "Snø",
+          "snowy-rainy": "Snø, regn",
+          "hail": "Hagl",
+          "lightning-rainy": "Lyn, regn",
+          "exceptional": "Eksepsjonelt"
+        }
       },
       "min_temp": {
         "name": "Minimumstemperatur i værvarselet"

@@ -418,7 +418,16 @@
         "name": "Celkové zrážky v predpovedi"
       },
       "worst_condition": {
-        "name": "Najhoršia predpovedaná podmienka"
+        "name": "Najhoršia predpovedaná podmienka",
+        "state": {
+          "rainy": "Daždivo",
+          "pouring": "Nalievanie",
+          "snowy": "Zasnežené",
+          "snowy-rainy": "Zasnežené, daždivo",
+          "hail": "Krupobitie",
+          "lightning-rainy": "Blesky, daždivo",
+          "exceptional": "Výnimočné"
+        }
       },
       "min_temp": {
         "name": "Minimálna predpovedaná teplota"

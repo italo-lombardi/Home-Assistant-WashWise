@@ -418,7 +418,16 @@
         "name": "Gesamtniederschlag in der Vorhersage"
       },
       "worst_condition": {
-        "name": "Stärkste Wetterlage in der Vorhersage"
+        "name": "Stärkste Wetterlage in der Vorhersage",
+        "state": {
+          "rainy": "Regnerisch",
+          "pouring": "Strömender Regen",
+          "snowy": "Schneefall",
+          "snowy-rainy": "Schneeregen",
+          "hail": "Hagel",
+          "lightning-rainy": "Gewitter, regnerisch",
+          "exceptional": "Außergewöhnlich"
+        }
       },
       "min_temp": {
         "name": "Mindesttemperatur in der Vorhersage"

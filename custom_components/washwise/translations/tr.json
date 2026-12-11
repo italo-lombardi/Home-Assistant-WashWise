@@ -418,7 +418,16 @@
         "name": "Toplam tahmin yağışı"
       },
       "worst_condition": {
-        "name": "En kötü tahmin koşulu"
+        "name": "En kötü tahmin koşulu",
+        "state": {
+          "rainy": "Yağmurlu",
+          "pouring": "Sağanak yağış",
+          "snowy": "Karlı",
+          "snowy-rainy": "Karlı, yağmurlu",
+          "hail": "Dolu",
+          "lightning-rainy": "Şimşekli, yağmurlu",
+          "exceptional": "Olağanüstü"
+        }
       },
       "min_temp": {
         "name": "Minimum tahmin sıcaklığı"

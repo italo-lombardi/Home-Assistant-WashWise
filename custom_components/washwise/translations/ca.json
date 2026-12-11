@@ -418,7 +418,16 @@
         "name": "Total de precipitació prevista"
       },
       "worst_condition": {
-        "name": "Condició prevista més severa"
+        "name": "Condició prevista més severa",
+        "state": {
+          "rainy": "Plujós",
+          "pouring": "Pluja intensa",
+          "snowy": "Nevat",
+          "snowy-rainy": "Aiguaneu",
+          "hail": "Calamarsa",
+          "lightning-rainy": "Llamps, plujós",
+          "exceptional": "Excepcional"
+        }
       },
       "min_temp": {
         "name": "Temperatura mínima prevista"

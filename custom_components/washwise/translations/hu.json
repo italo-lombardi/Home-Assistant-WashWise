@@ -418,7 +418,16 @@
         "name": "Előrejelzett csapadék összege"
       },
       "worst_condition": {
-        "name": "Legsúlyosabb előrejelzett állapot"
+        "name": "Legsúlyosabb előrejelzett állapot",
+        "state": {
+          "rainy": "Esős",
+          "pouring": "Szakadó esős",
+          "snowy": "Havas",
+          "snowy-rainy": "Havas, esős",
+          "hail": "Jégesős",
+          "lightning-rainy": "Viharos, esős",
+          "exceptional": "Rendkívüli"
+        }
       },
       "min_temp": {
         "name": "Minimális előrejelzett hőmérséklet"

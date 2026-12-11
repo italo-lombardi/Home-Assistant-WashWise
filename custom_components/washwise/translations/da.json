@@ -418,7 +418,16 @@
         "name": "Samlet nedbør i prognosen"
       },
       "worst_condition": {
-        "name": "Værste vejrforhold i prognosen"
+        "name": "Værste vejrforhold i prognosen",
+        "state": {
+          "rainy": "Regnvejr",
+          "pouring": "Styrtregn",
+          "snowy": "Snevejr",
+          "snowy-rainy": "Snevejr, regn",
+          "hail": "Hagl",
+          "lightning-rainy": "Lyn, regn",
+          "exceptional": "Usædvanligt"
+        }
       },
       "min_temp": {
         "name": "Minimumtemperatur i prognosen"

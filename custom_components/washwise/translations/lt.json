@@ -418,7 +418,16 @@
         "name": "Bendra prognozuojamų kritulių suma"
       },
       "worst_condition": {
-        "name": "Sunkiausia prognozuojama sąlyga"
+        "name": "Sunkiausia prognozuojama sąlyga",
+        "state": {
+          "rainy": "Lietinga",
+          "pouring": "Lyja lietus",
+          "snowy": "Snieguota",
+          "snowy-rainy": "Snieguota, lietinga",
+          "hail": "Kruša",
+          "lightning-rainy": "Žaibuoja, lietinga",
+          "exceptional": "Išskirtinis"
+        }
       },
       "min_temp": {
         "name": "Minimali prognozuojama temperatūra"

@@ -418,7 +418,16 @@
         "name": "予報降水量合計"
       },
       "worst_condition": {
-        "name": "最も深刻な予報状況"
+        "name": "最も深刻な予報状況",
+        "state": {
+          "rainy": "雨",
+          "pouring": "土砂降り",
+          "snowy": "雪",
+          "snowy-rainy": "雪、雨",
+          "hail": "雹",
+          "lightning-rainy": "雷、雨",
+          "exceptional": "例外的"
+        }
       },
       "min_temp": {
         "name": "予報最低気温"

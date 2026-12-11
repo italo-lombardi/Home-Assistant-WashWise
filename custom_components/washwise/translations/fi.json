@@ -418,7 +418,16 @@
         "name": "Ennusteen kokonaissademäärä"
       },
       "worst_condition": {
-        "name": "Vakavin ennustettu sääolosuhde"
+        "name": "Vakavin ennustettu sääolosuhde",
+        "state": {
+          "rainy": "Sateista",
+          "pouring": "Kaatosadetta",
+          "snowy": "Lumisadetta",
+          "snowy-rainy": "Räntäsadetta",
+          "hail": "Raekuuroja",
+          "lightning-rainy": "Ukkosvaara, sateista",
+          "exceptional": "Poikkeuksellinen"
+        }
       },
       "min_temp": {
         "name": "Ennusteen alin lämpötila"
