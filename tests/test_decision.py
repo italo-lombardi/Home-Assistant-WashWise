@@ -738,13 +738,17 @@ def test_freeze_tmin_only_carry_forward() -> None:
 
 def test_empty_bad_conditions_disables_condition_blockers() -> None:
     """An explicit empty list means "no bad conditions", not "use defaults"."""
-    cur = CurrentWeather(condition="cloudy", temperature_c=15.0)
-    forecast = [_day(0, condition="lightning", precip=0.0)]
+    # "rainy" is a default bad condition, for the current weather and the day.
+    cur = CurrentWeather(condition="rainy", temperature_c=15.0)
+    forecast = [_day(0, condition="rainy", precip=0.0)]
 
     result = compute(cur, forecast, _thresholds(days=1, bad_conditions=[]), invert=False, now=NOW)
 
     assert result.can_wash is True
     assert result.reason == REASON_CLEAR
+    # Control: absent/None still falls back to the defaults.
+    default = compute(cur, forecast, _thresholds(days=1), invert=False, now=NOW)
+    assert default.can_wash is False
 
 
 def test_hourly_slots_one_blocked_hour_does_not_block_whole_date() -> None:

@@ -2421,3 +2421,14 @@ async def test_mark_washed_stores_naive_timestamp_as_local(hass: HomeAssistant) 
     finally:
         dt_util.set_default_time_zone(original)
     assert stub.data.wash_log[-1].timestamp == "2026-06-11T08:00:00+00:00"
+
+
+def test_resolve_thresholds_keeps_explicit_empty_bad_conditions(hass: HomeAssistant) -> None:
+    """A customized entry storing bad_conditions=[] passes [] through, not defaults."""
+    entry = _make_entry(["weather.primary"], customize=True, options={CONF_BAD_CONDITIONS: []})
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+
+    thresholds, _invert = coord._resolve_thresholds()
+
+    assert thresholds["bad_conditions"] == []
