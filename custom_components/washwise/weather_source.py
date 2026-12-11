@@ -16,7 +16,7 @@ Robustness rules:
 from __future__ import annotations
 
 import logging
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 from homeassistant.const import (
@@ -27,7 +27,11 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
-from homeassistant.util.unit_conversion import SpeedConverter, TemperatureConverter
+from homeassistant.util.unit_conversion import (
+    DistanceConverter,
+    SpeedConverter,
+    TemperatureConverter,
+)
 
 from .const import PRECIP_KEYS, TIME_KEYS, TMAX_KEYS, TMIN_KEYS, WIND_KEYS
 from .models import CurrentWeather, ForecastDay
@@ -131,6 +135,7 @@ async def get_forecast(
     state = hass.states.get(entity_id)
     entity_unit: str | None = None
     entity_wind_unit: str | None = None
+    entity_precip_unit: str | None = None
     if state is not None:
         attr_unit = state.attributes.get("temperature_unit")
         if isinstance(attr_unit, str) and attr_unit.strip():
@@ -138,6 +143,9 @@ async def get_forecast(
         attr_wind_unit = state.attributes.get("wind_speed_unit")
         if isinstance(attr_wind_unit, str) and attr_wind_unit.strip():
             entity_wind_unit = attr_wind_unit
+        attr_precip_unit = state.attributes.get("precipitation_unit")
+        if isinstance(attr_precip_unit, str) and attr_precip_unit.strip():
+            entity_precip_unit = attr_precip_unit
 
     # Entity's own temperature_unit attribute wins — it knows what unit its
     # forecast frames use. The fallback_unit (from coordinator config) is only
@@ -150,7 +158,11 @@ async def get_forecast(
         if not isinstance(raw, dict):
             continue
         normalized = _normalize(
-            raw, fallback_unit=effective_unit, fallback_wind_unit=entity_wind_unit
+            raw,
+            fallback_unit=effective_unit,
+            fallback_wind_unit=entity_wind_unit,
+            fallback_precip_unit=entity_precip_unit,
+            daily=mode == "daily",
         )
         if normalized is not None:
             out.append(normalized)
@@ -161,17 +173,21 @@ def _normalize(
     raw: dict[str, Any],
     fallback_unit: str | None = None,
     fallback_wind_unit: str | None = None,
+    fallback_precip_unit: str | None = None,
+    daily: bool = False,
 ) -> ForecastDay | None:
     """Convert a provider-specific forecast entry to a ``ForecastDay``.
 
     Any exception or unparseable date returns ``None`` so the caller can
     skip the entry without aborting the whole forecast. ``fallback_unit`` and
-    ``fallback_wind_unit`` supply the temperature / wind-speed unit when the
-    entry itself does not carry its own.
+    ``fallback_wind_unit`` / ``fallback_precip_unit`` supply the temperature /
+    wind-speed / precipitation unit when the entry itself does not carry its
+    own. ``daily`` enables the midnight-UTC calendar-date rule in
+    :func:`_parse_time`.
     """
     try:
         time_value = _resolve_key(raw, TIME_KEYS)
-        fc_date = _parse_time(time_value)
+        fc_date = _parse_time(time_value, daily=daily)
         if fc_date is None:
             return None
 
@@ -179,15 +195,10 @@ def _normalize(
         if condition is not None and not isinstance(condition, str):
             condition = str(condition)
 
-        precip_raw = _resolve_key(raw, PRECIP_KEYS)
-        precip_mm: float | None
-        if precip_raw is None:
-            precip_mm = None
-        else:
-            try:
-                precip_mm = float(precip_raw)
-            except (TypeError, ValueError):
-                precip_mm = None
+        precip_mm = _to_mm(
+            _resolve_key(raw, PRECIP_KEYS),
+            raw.get("precipitation_unit") or fallback_precip_unit,
+        )
 
         unit = raw.get("temperature_unit") or fallback_unit
         tmin_raw = _resolve_key(raw, TMIN_KEYS)
@@ -254,6 +265,23 @@ def _to_celsius(value: Any, unit: Any) -> float | None:
         return None
 
 
+def _to_mm(value: Any, unit: Any) -> float | None:
+    """Convert a precipitation ``value`` from ``unit`` (mm / cm / in) to mm.
+
+    Missing or unrecognised units fall back to the raw numeric value
+    (assume mm), mirroring :func:`_to_kmh`.
+    """
+    if value is None:
+        return None
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(unit, str) or unit.strip() not in DistanceConverter.VALID_UNITS:
+        return numeric
+    return DistanceConverter.convert(numeric, unit.strip(), "mm")
+
+
 # Map common HA / provider wind-speed unit strings to ``UnitOfSpeed``.
 _SPEED_UNIT_MAP: dict[str, str] = {
     "km/h": UnitOfSpeed.KILOMETERS_PER_HOUR,
@@ -295,6 +323,8 @@ def _to_kmh(value: Any, unit: Any) -> float | None:
         _SPEED_UNIT_MAP.get(unit)
         or _SPEED_UNIT_MAP.get(unit.strip())
         or _SPEED_UNIT_MAP.get(unit.strip().lower())
+        # Any other HA-native speed unit (Beaufort, ft/s, m/min, ...).
+        or (unit.strip() if unit.strip() in SpeedConverter.VALID_UNITS else None)
     )
     if mapped is None or mapped == target:
         return numeric
@@ -317,7 +347,19 @@ def _resolve_key(d: dict[str, Any], keys: tuple[str, ...]) -> Any:
     return None
 
 
-def _parse_time(value: Any) -> date | None:
+def _to_local_date(value: datetime, daily: bool) -> date:
+    """Return the HA-local calendar date of ``value``.
+
+    Daily rows stamped exactly ``00:00`` UTC (e.g. Open-Meteo) denote a
+    calendar date, not an instant: converting them to local time would move
+    them one day back in negative-offset zones, so their date is kept as-is.
+    """
+    if daily and value.utcoffset() == timedelta(0) and value.time() == time(0):
+        return value.date()
+    return dt_util.as_local(value).date()
+
+
+def _parse_time(value: Any, daily: bool = False) -> date | None:
     """Parse a forecast timestamp into a ``date``.
 
     Accepts:
@@ -334,7 +376,7 @@ def _parse_time(value: Any) -> date | None:
         # stale-day filter compares against the local date, so an aware
         # timestamp in another tz (or UTC) must be converted, not read as-is.
         # A naive datetime is assumed already local (HA convention).
-        return dt_util.as_local(value).date()
+        return _to_local_date(value, daily)
     if isinstance(value, date):
         return value
     if isinstance(value, bool):  # bool is an int subclass; reject early
@@ -350,7 +392,7 @@ def _parse_time(value: Any) -> date | None:
                 secs /= 1000
             # Epoch is a UTC instant; convert to local before taking the date
             # so it matches the coordinator's local-date filter.
-            return dt_util.as_local(datetime.fromtimestamp(secs, tz=UTC)).date()
+            return _to_local_date(datetime.fromtimestamp(secs, tz=UTC), daily)
         except (OverflowError, OSError, ValueError):
             return None
     if isinstance(value, str):
@@ -372,5 +414,5 @@ def _parse_time(value: Any) -> date | None:
         # parses here as naive midnight, so as_local leaves its date unchanged;
         # the date.fromisoformat fallback above only catches strings datetime
         # cannot parse at all.
-        return dt_util.as_local(parsed).date()
+        return _to_local_date(parsed, daily)
     return None
