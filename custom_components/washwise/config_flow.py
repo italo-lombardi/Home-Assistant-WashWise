@@ -387,19 +387,17 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                 ): selector.BooleanSelector(),
                 # suggested_value preserves a previously-set wind threshold on
                 # reconfigure while still letting the user clear it to disable.
-                # On a fresh customize-create _data has no wind key (the seed
-                # runs only the non-customize path), so fall back to the
-                # category preset default — else the field renders empty and a
-                # user who customizes gets no wind default unless they type one.
+                # Otherwise suggest the category preset default (never the
+                # create-time seed in self._data: after a category change it
+                # still holds the OLD category's wind).
                 vol.Optional(
                     CONF_WIND_THRESHOLD,
                     # A saved None (cleared via Options) must stay cleared: it is
-                    # present in ``saved`` so it wins over the stale create-time
-                    # seed in self._data and over the preset default.
+                    # present in ``saved`` so it wins over the preset default.
                     description={
                         "suggested_value": saved[CONF_WIND_THRESHOLD]
                         if CONF_WIND_THRESHOLD in saved
-                        else self._data.get(CONF_WIND_THRESHOLD, preset.get("wind_threshold_kmh"))
+                        else preset.get("wind_threshold_kmh")
                     },
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
@@ -536,8 +534,11 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
             if not weather_entities:
                 errors[CONF_WEATHER_ENTITIES] = "no_weather_entity"
             else:
-                # Duplicate-name check ignores the entry being reconfigured.
-                if _device_name_key(name or _category_label(category)) in _taken_device_names(
+                # Duplicate-name check ignores the entry being reconfigured, and
+                # is skipped when the name is unchanged so an entry that already
+                # collides (allowed before the check existed) stays editable.
+                new_key = _device_name_key(name or _category_label(category))
+                if new_key != _device_name_key(entry.title) and new_key in _taken_device_names(
                     self.hass, entry.entry_id
                 ):
                     errors[CONF_NAME] = "duplicate_name"

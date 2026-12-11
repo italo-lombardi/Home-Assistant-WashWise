@@ -296,7 +296,7 @@ irrigation_suppressed_sensor: binary_sensor.washwise_garden_irrigation_suppresse
 compact_mode: false
 ```
 
-All options are configurable via the visual card editor. The diagnostics panel
+All options except `rain_gauge_sensor` and `irrigation_suppressed_sensor` are configurable via the visual card editor; those two are YAML-only. The diagnostics panel
 surfaces the verdict reason, score, days-until-wash, days-analysed, blocking-day
 count, total precipitation, peak wind, freeze risk, worst condition, min/max
 temperature, and the active weather source (whichever values are available). When

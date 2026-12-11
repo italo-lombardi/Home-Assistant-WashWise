@@ -140,7 +140,12 @@ async def test_reconfigure_customized_entry_prefills_saved_values(hass: HomeAssi
 async def test_reconfigure_changed_category_uses_new_preset_defaults(hass: HomeAssistant) -> None:
     """F-003: overrides saved for the old category do not carry into the new one."""
     entry = _entry(
-        data={CONF_CUSTOMIZE_THRESHOLDS: True, CONF_DAYS: 6, CONF_PRECIP_THRESHOLD: 3.0},
+        data={
+            CONF_CUSTOMIZE_THRESHOLDS: True,
+            CONF_DAYS: 6,
+            CONF_PRECIP_THRESHOLD: 3.0,
+            CONF_WIND_THRESHOLD: 35.0,
+        },
     )
     entry.add_to_hass(hass)
     with _PATCH_SETUP, _PATCH_UNLOAD:
@@ -150,15 +155,18 @@ async def test_reconfigure_changed_category_uses_new_preset_defaults(hass: HomeA
             {
                 CONF_WEATHER_ENTITIES: ["weather.home"],
                 CONF_NAME: "Test Wash",
-                CONF_CATEGORY: "boat",
+                CONF_CATEGORY: "windows_house",
                 CONF_CUSTOMIZE_THRESHOLDS: True,
             },
         )
     defaults = _defaults(result["data_schema"])
-    assert defaults[CONF_DAYS] == CATEGORY_PRESETS["boat"]["days"]
-    assert defaults[CONF_PRECIP_THRESHOLD] == CATEGORY_PRESETS["boat"]["precip_threshold_mm"]
-    assert defaults[CONF_FREEZE_CHECK] == CATEGORY_PRESETS["boat"]["freeze_check"]
+    assert defaults[CONF_DAYS] == CATEGORY_PRESETS["windows_house"]["days"]
+    assert (
+        defaults[CONF_PRECIP_THRESHOLD] == CATEGORY_PRESETS["windows_house"]["precip_threshold_mm"]
+    )
+    assert defaults[CONF_FREEZE_CHECK] == CATEGORY_PRESETS["windows_house"]["freeze_check"]
     assert defaults[CONF_CONDITION_WEIGHT] == 30
+    assert _suggested(result["data_schema"])[CONF_WIND_THRESHOLD] == 25
 
 
 # ---------------------------------------------------------------------------
@@ -352,6 +360,26 @@ async def test_user_step_rejects_second_unnamed_entry_of_same_category(
         },
     )
     assert result["errors"] == {CONF_NAME: "duplicate_name"}
+
+
+async def test_reconfigure_keeps_already_colliding_entry_editable(hass: HomeAssistant) -> None:
+    """Two unnamed car entries (allowed before v0.3.4) can still be reconfigured unrenamed."""
+    _entry(data={CONF_NAME: ""}, title="Car", entry_id="first").add_to_hass(hass)
+    second = _entry(data={CONF_NAME: ""}, title="Car", entry_id="second")
+    second.add_to_hass(hass)
+    with _PATCH_SETUP, _PATCH_UNLOAD:
+        _, result = await _reconfigure(
+            hass,
+            second,
+            {
+                CONF_WEATHER_ENTITIES: ["weather.other"],
+                CONF_NAME: "",
+                CONF_CATEGORY: "car",
+                CONF_CUSTOMIZE_THRESHOLDS: False,
+            },
+        )
+    assert result["type"] == "abort"
+    assert result["reason"] == "reconfigure_successful"
 
 
 async def test_user_step_rejects_washwise_prefixed_duplicate(hass: HomeAssistant) -> None:
