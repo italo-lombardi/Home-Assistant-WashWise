@@ -18,13 +18,16 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPrecipitationDepth
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import (
     async_track_entity_registry_updated_event,
     async_track_state_change_event,
 )
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import DistanceConverter
 
 from . import decision as decision_module
 from . import weather_source
@@ -674,13 +677,28 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                 "",
                 None,
             ):
+                # Gauge without a unit is assumed to report millimetres.
+                unit = gauge_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) or (
+                    UnitOfPrecipitationDepth.MILLIMETERS
+                )
                 try:
-                    measured = float(gauge_state.state)
+                    measured = DistanceConverter.convert(
+                        float(gauge_state.state),
+                        unit,
+                        UnitOfPrecipitationDepth.MILLIMETERS,
+                    )
                 except (TypeError, ValueError):
                     _LOGGER.warning(
                         "WashWise: rain gauge entity %s has non-numeric state %r",
                         gauge_entity,
                         gauge_state.state,
+                    )
+                except HomeAssistantError:
+                    _LOGGER.warning(
+                        "WashWise: rain gauge entity %s has unsupported unit %r; "
+                        "expected a precipitation depth (mm, cm, in)",
+                        gauge_entity,
+                        unit,
                     )
 
         self._measured_rain_mm = measured
