@@ -804,6 +804,8 @@ def test_zero_day_horizon_dry_now_is_clear_not_no_data(invert: bool) -> None:
 
     assert result.reason == REASON_CLEAR
     assert result.can_wash is (not invert)
+    # Washable now reads 0 (not unknown); inverted no-rain has no wash window.
+    assert result.days_until_wash == (None if invert else 0)
 
 
 def test_requested_days_but_no_rows_is_still_no_data() -> None:

@@ -171,6 +171,7 @@ compute(current, forecast, thresholds, invert=False):
 
   4. score = 100 − clamp(weighted penalties), in [0,100]
   5. days_until_wash = (first non-blocked slot's date − today).days, else None
+       (days == 0 and can_wash → 0: washable now)
 ```
 
 **Slots, not dates.** `days_until_wash` is keyed on each slot's own `blocked`

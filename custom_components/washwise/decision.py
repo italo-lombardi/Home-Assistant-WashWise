@@ -318,6 +318,9 @@ def compute(
     can_wash = not forecast_blocking_days and (days_analyzed > 0 or horizon == 0)
     if can_wash:
         reason = REASON_CLEAR
+        if horizon == 0:
+            # Current conditions only and they are fine: washable today.
+            days_until_wash = 0
     elif days_analyzed == 0:
         reason = REASON_NO_DATA
         # No forecast data — do not grant permission; treat as unavailable.
