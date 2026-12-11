@@ -19,6 +19,7 @@ windows are deterministic.
 from __future__ import annotations
 
 import contextlib
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -27,7 +28,11 @@ import pytest
 from freezegun import freeze_time
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+    async_mock_service,
+)
 
 from custom_components.washwise.const import (
     CONF_BAD_CONDITIONS,
@@ -35,6 +40,7 @@ from custom_components.washwise.const import (
     CONF_CUSTOMIZE_THRESHOLDS,
     CONF_DAYS,
     CONF_FORECAST_TYPE,
+    CONF_IRRIGATION_SWITCH_ENTITY,
     CONF_NAME,
     CONF_SCAN_INTERVAL_MINUTES,
     CONF_SHOULD_WASH_MIN_DAYS,
@@ -232,11 +238,23 @@ class _StubStore:
         )
 
 
+_BUILT: list[WashWiseCoordinator] = []
+
+
+@pytest.fixture(autouse=True)
+def _cancel_snooze_timers():
+    """Cancel snooze-expiry timers armed by coordinators built in a test."""
+    yield
+    while _BUILT:
+        _BUILT.pop()._cancel_snooze_timer()
+
+
 def _build_coordinator(
     hass: HomeAssistant, entry: MockConfigEntry
 ) -> tuple[WashWiseCoordinator, _StubStore]:
     """Construct a coordinator with the in-memory ``_StubStore`` swapped in."""
     coord = WashWiseCoordinator(hass, entry)
+    _BUILT.append(coord)
     stub = _StubStore()
     coord._store = stub  # type: ignore[assignment]
     # async_request_refresh is a no-op in tests; we drive _async_update_data
@@ -404,7 +422,7 @@ async def test_all_providers_dead_raises_update_failed(
 async def test_snooze_active_returns_snoozed_decision(
     hass: HomeAssistant,
 ) -> None:
-    """An active snooze short-circuits to ``can_wash=False, reason='snoozed'``."""
+    """An active snooze publishes ``can_wash=False, reason='snoozed'``."""
     entry = _make_entry(["weather.primary"])
     entry.add_to_hass(hass)
     coord, stub = _build_coordinator(hass, entry)
@@ -427,8 +445,9 @@ async def test_snooze_active_returns_snoozed_decision(
 
     assert decision.can_wash is False
     assert decision.reason == "snoozed"
-    # Provider chain must not be walked while snoozed.
-    mock_avail.assert_not_called()
+    # The provider walk keeps running while snoozed (diagnostics stay live);
+    # here it fails, and the deterministic snoozed verdict is still published.
+    mock_avail.assert_called()
 
 
 # ---------------------------------------------------------------------------
@@ -1476,7 +1495,8 @@ async def test_snooze_naive_iso_string_treated_as_utc(hass: HomeAssistant) -> No
 
     assert decision.can_wash is False
     assert decision.reason == "snoozed"
-    mock_avail.assert_not_called()
+    mock_avail.assert_called()
+    assert coord._snooze_timer_at == FROZEN_NOW + timedelta(hours=1)
 
 
 # ---------------------------------------------------------------------------
@@ -2454,3 +2474,167 @@ async def test_forecast_type_exposed_after_walk(hass: HomeAssistant) -> None:
             stack.enter_context(p)
         await coord._async_update_data()
     assert coord.forecast_type == "hourly"
+
+
+# ---------------------------------------------------------------------------
+# Snooze: live walk + exact expiry timer; garden polling
+# ---------------------------------------------------------------------------
+
+
+def _snoozed_store(stub: _StubStore, until: datetime) -> None:
+    stub.data = StoredData(
+        wash_log=[],
+        snooze_until=until.isoformat(),
+        last_failover_ts=None,
+        last_failover_from=None,
+        last_failover_to=None,
+        provider_health={},
+    )
+
+
+@freeze_time(FROZEN_NOW)
+async def test_snooze_keeps_provider_walk_live(hass: HomeAssistant) -> None:
+    """While snoozed the forecast strip, provider and health stay fresh."""
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, stub = _build_coordinator(hass, entry)
+    _snoozed_store(stub, FROZEN_NOW + timedelta(hours=1))
+
+    with contextlib.ExitStack() as stack:
+        for p in _sunny_patch():
+            stack.enter_context(p)
+        decision = await coord._async_update_data()
+
+    assert decision.reason == "snoozed"
+    assert decision.can_wash is False
+    assert coord.should_wash is False
+    # Fresh strip even though no real verdict existed before (e.g. after restart).
+    assert decision.days_analyzed == 3
+    assert len(decision.forecast_summary) == 3
+    assert coord.active_weather_entity == "weather.primary"
+    assert stub.health_calls[-1] == ("weather.primary", True, None)
+    # Real verdict cached so clear_snooze restores it instantly.
+    assert coord._last_real_decision is not None
+    assert coord._last_real_decision.can_wash is True
+
+
+@freeze_time(FROZEN_NOW)
+async def test_snooze_expiry_timer_refreshes_exactly_on_time(hass: HomeAssistant) -> None:
+    """async_snooze arms a timer that refreshes at snooze_until, not at the next poll."""
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+
+    await coord.async_snooze(timedelta(minutes=7))
+    coord.async_request_refresh.reset_mock()
+
+    async_fire_time_changed(hass, FROZEN_NOW + timedelta(minutes=6))
+    await hass.async_block_till_done()
+    coord.async_request_refresh.assert_not_called()
+
+    async_fire_time_changed(hass, FROZEN_NOW + timedelta(minutes=7))
+    await hass.async_block_till_done()
+    coord.async_request_refresh.assert_awaited_once()
+    assert coord._unsub_snooze is None
+
+
+@freeze_time(FROZEN_NOW)
+async def test_snooze_timer_rearmed_from_store_after_restart(hass: HomeAssistant) -> None:
+    """A persisted snooze re-arms the expiry timer on the first refresh."""
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, stub = _build_coordinator(hass, entry)
+    until = FROZEN_NOW + timedelta(minutes=30)
+    _snoozed_store(stub, until)
+
+    with contextlib.ExitStack() as stack:
+        for p in _sunny_patch():
+            stack.enter_context(p)
+        await coord._async_update_data()
+        timer = coord._unsub_snooze
+        # Same instant on the next tick: idempotent, no re-arm.
+        await coord._async_update_data()
+    assert coord._unsub_snooze is timer
+
+    async_fire_time_changed(hass, until)
+    await hass.async_block_till_done()
+    coord.async_request_refresh.assert_awaited_once()
+
+
+@freeze_time(FROZEN_NOW)
+async def test_resnooze_replaces_timer(hass: HomeAssistant) -> None:
+    """A second snooze replaces the first timer; the old instant no longer fires."""
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+
+    await coord.async_snooze(timedelta(minutes=10))
+    await coord.async_snooze(timedelta(minutes=20))
+    coord.async_request_refresh.reset_mock()
+
+    async_fire_time_changed(hass, FROZEN_NOW + timedelta(minutes=10))
+    await hass.async_block_till_done()
+    coord.async_request_refresh.assert_not_called()
+    assert coord._snooze_timer_at == FROZEN_NOW + timedelta(minutes=20)
+
+
+@freeze_time(FROZEN_NOW)
+@pytest.mark.parametrize("action", ["clear", "shutdown"])
+async def test_snooze_timer_cancelled(hass: HomeAssistant, action: str) -> None:
+    """clear_snooze and shutdown cancel the pending expiry timer."""
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+
+    await coord.async_snooze(timedelta(minutes=10))
+    if action == "clear":
+        await coord.async_clear_snooze()
+    else:
+        await coord.async_shutdown()
+    assert coord._unsub_snooze is None
+    coord.async_request_refresh.reset_mock()
+
+    async_fire_time_changed(hass, FROZEN_NOW + timedelta(minutes=10))
+    await hass.async_block_till_done()
+    coord.async_request_refresh.assert_not_called()
+
+
+async def test_garden_irrigation_polls_like_other_categories(hass: HomeAssistant) -> None:
+    """garden_irrigation polls on SCAN_INTERVAL (state triggers alone miss forecast updates)."""
+    entry = _make_entry(["weather.primary"], category="garden_irrigation")
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+    assert coord.update_interval == SCAN_INTERVAL
+    await coord.async_shutdown()
+
+
+@freeze_time(FROZEN_NOW)
+async def test_snooze_does_not_actuate_irrigation_switch(hass: HomeAssistant) -> None:
+    """Snooze pauses switch actuation but the gauge/suppression diagnostics stay live."""
+    entry = _make_entry(
+        ["weather.primary"],
+        category="garden_irrigation",
+        options={CONF_IRRIGATION_SWITCH_ENTITY: "switch.valve"},
+    )
+    entry.add_to_hass(hass)
+    hass.states.async_set("switch.valve", "off")
+    turn_on = async_mock_service(hass, "switch", "turn_on")
+    turn_off = async_mock_service(hass, "switch", "turn_off")
+    coord, stub = _build_coordinator(hass, entry)
+    _snoozed_store(stub, FROZEN_NOW + timedelta(hours=1))
+
+    with contextlib.ExitStack() as stack:
+        for p in _sunny_patch():
+            stack.enter_context(p)
+        decision = await coord._async_update_data()
+        await hass.async_block_till_done()
+        assert decision.reason == "snoozed"
+        # Dry forecast: unsnoozed, the valve would be turned on.
+        assert coord.irrigation_suppressed is False
+        assert turn_on == [] and turn_off == []
+
+        stub.data = replace(stub.data, snooze_until=None)
+        await coord._async_update_data()
+        await hass.async_block_till_done()
+    assert len(turn_on) == 1
+    await coord.async_shutdown()
