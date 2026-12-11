@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.4] - 2026-12-11
+
+### Fixed
+- **US / imperial installs: rain amounts are converted to mm.** Forecast precipitation reported in inches (or cm) was read as mm, so rain counted about 25× too low against the thresholds. Wind speeds in Beaufort, ft/s and other Home Assistant units are now converted too, instead of being read as km/h.
+- **Daily forecasts no longer shift one day early west of UTC.** Providers such as Open-Meteo stamp each daily row at midnight UTC; in the Americas that was converted to the previous local evening, so today's verdict used tomorrow's weather. Daily midnight-UTC rows now keep their calendar date; hourly rows still convert to local time.
+- **Laundry (hourly): one rainy hour no longer blocks the whole day.** "Days until wash" now finds the first clear slot, and blocking days are listed once.
+- **Reconfigure keeps your saved settings.** With *Customize thresholds* on, the form now starts from your saved values instead of the preset, so a rename no longer wipes custom thresholds or brings back a cleared wind limit. Garden irrigation keeps its gauge, switch and threshold on reconfigure, and a changed *Minimum days since last wash* takes effect. Changing category starts from the new category's preset (including wind).
+- **Options → Thresholds no longer switches laundry to daily forecasts** on save.
+- **Options → Irrigation can clear the rain gauge and the irrigation switch.**
+- **Mark as washed:** a time picked in the UI is read as your local time (it was read as UTC), a backdated wash no longer replaces the latest one, and timestamps in the future are rejected.
+- **Automations see the updated state.** WashWise events and triggers now fire after the entities update, so conditions on WashWise entities no longer read the previous value.
+- **Clearing a snooze no longer fires automation events from an old cached verdict;** events come from the fresh refresh.
+- **Services accept the standard `target: entity_id:` syntax,** are available while an entry is still setting up, and limit snooze to 1–720 hours.
+- **Deselecting every bad condition now disables condition blocking** instead of silently reverting to the defaults.
+- **Solar panels / garden:** the per-day forecast details stay filled in while it is raining now, and the "raining now" reason reads *Raining now — natural cleaning* instead of *Surface dirty — wash now*.
+- **Garden irrigation:** a dry (0 mm) gauge never suppresses irrigation, even with a 0 mm threshold.
+- **Weather providers:** a recovered primary provider takes over again from a fallback, and removing the only weather entity no longer empties the configuration.
+- **Reconfigure reloads once** (it reloaded twice and logged a Home Assistant warning), and provider-health counters are saved when Home Assistant stops.
+- **Entities left over after a horizon or category change are removed,** entity icons follow the category, and duplicate device names are detected more reliably (existing entries stay editable).
+- **Card:** follows the Home Assistant theme in auto mode, shows the rain-gauge row by default in irrigation mode, and keeps "Last washed … ago" up to date.
+
+### Changed
+- **Translations:** service fields (including the Entity target), snooze defaults, the temperature-unit help text and a new error message are translated in every language.
+- **Card bumped to v0.3.4.**
+- **Docs:** README, automation examples and BEHAVIOR_REFERENCE.md synced with the current behavior.
+
 ## [0.3.3] - 2026-11-30
 
 ### Fixed
