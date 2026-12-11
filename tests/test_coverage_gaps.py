@@ -1203,24 +1203,32 @@ async def test_irrigation_switch_remove_without_subscription(
     assert sensor._unsub_switch is None
 
 
-def test_existing_names_skips_blank_entries() -> None:
-    """``_existing_names`` skips entries whose name folds to empty.
+def test_taken_device_names_normalizes_and_excludes() -> None:
+    """Device-name keys fold case, add the ``WashWise `` prefix once, skip the excluded entry.
 
-    Covers branch ``config_flow.py:116->114`` where the ``if name`` check
-    is False and the loop continues without appending.
+    Title falls back to the stored name, then to ``WashWise`` itself, mirroring
+    ``device.device_info``.
     """
-    from custom_components.washwise.config_flow import _existing_names
+    from custom_components.washwise.config_flow import _taken_device_names
     from custom_components.washwise.const import CONF_NAME, DOMAIN
 
-    e1 = MagicMock()
-    e1.data = {CONF_NAME: "  "}  # whitespace folds to empty
-    e2 = MagicMock()
-    e2.data = {CONF_NAME: "Real"}
+    plain = MagicMock(entry_id="a", title="Car", data={})
+    prefixed = MagicMock(entry_id="b", title="WashWise Garden", data={})
+    no_title = MagicMock(entry_id="c", title="", data={CONF_NAME: "Boat"})
+    nothing = MagicMock(entry_id="d", title="", data={})
+    skipped = MagicMock(entry_id="e", title="Skipped", data={})
 
     hass = MagicMock()
-    hass.config_entries.async_entries = MagicMock(return_value=[e1, e2])
+    hass.config_entries.async_entries = MagicMock(
+        return_value=[plain, prefixed, no_title, nothing, skipped]
+    )
 
-    assert _existing_names(hass) == ["real"]
+    assert _taken_device_names(hass, "e") == {
+        "washwise car",
+        "washwise garden",
+        "washwise boat",
+        "washwise",
+    }
     hass.config_entries.async_entries.assert_called_once_with(DOMAIN)
 
 

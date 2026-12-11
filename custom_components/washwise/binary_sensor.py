@@ -52,7 +52,7 @@ from .const import (
     DOMAIN,
 )
 from .coordinator import WashWiseCoordinator
-from .device import device_info
+from .device import async_prune_entities, device_info, preset_icon
 
 
 def _forecast_aggregates(summary: list[dict[str, Any]]) -> dict[str, Any]:
@@ -175,6 +175,7 @@ async def async_setup_entry(
         entities.append(ForecastBlocksIrrigationBinarySensor(coordinator, entry))
         entities.append(IrrigationSwitchStateBinarySensor(coordinator, entry))
 
+    async_prune_entities(hass, entry, "binary_sensor", entities)
     async_add_entities(entities)
 
 
@@ -201,11 +202,11 @@ class WashWiseCanWashBinarySensor(_WashWiseBinarySensorBase):
     """Primary verdict: ON when the surface can be washed."""
 
     _attr_translation_key = "can_wash"
-    _attr_icon = "mdi:car-wash"
 
     def __init__(self, coordinator: WashWiseCoordinator, entry: ConfigEntry) -> None:
         """Initialise with key ``can_wash``."""
         super().__init__(coordinator, entry, "can_wash")
+        self._attr_icon = preset_icon(entry)
 
     @property
     def is_on(self) -> bool | None:

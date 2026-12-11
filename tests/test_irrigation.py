@@ -1192,12 +1192,15 @@ async def test_options_flow_irrigation_step_shows_existing_defaults(
 
     schema = result2["data_schema"].schema
     defaults: dict[str, object] = {}
+    suggested: dict[str, object] = {}
     for marker in schema:
         defaults[str(marker)] = marker.default() if callable(marker.default) else marker.default
+        suggested[str(marker)] = (marker.description or {}).get("suggested_value")
 
-    assert defaults[CONF_RAIN_GAUGE_ENTITY] == "sensor.my_rain"
+    # Entities are pre-filled via suggested_value (not default) so the user can clear them.
+    assert suggested[CONF_RAIN_GAUGE_ENTITY] == "sensor.my_rain"
+    assert suggested[CONF_IRRIGATION_SWITCH_ENTITY] == "switch.my_irrigation"
     assert defaults[CONF_RAIN_GAUGE_THRESHOLD_MM] == 3.0
-    assert defaults[CONF_IRRIGATION_SWITCH_ENTITY] == "switch.my_irrigation"
 
 
 @pytest.mark.asyncio
