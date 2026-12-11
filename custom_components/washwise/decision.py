@@ -296,12 +296,13 @@ def compute(
                 days_analyzed=days_analyzed,
             )
         # No rain in horizon -> panels stay dirty; invert score for consistency.
-        # Mirror the non-inverted honesty fix: zero analyzed days is "no data",
-        # not a confident "clear".
+        # Zero analyzed days is "no data" only when days were requested: a
+        # horizon of 0 means "current conditions only", and the current
+        # condition was already checked above.
         return Decision(
             can_wash=False,
             score=100 - score_int,
-            reason=REASON_NO_DATA if days_analyzed == 0 else REASON_CLEAR,
+            reason=REASON_NO_DATA if days_analyzed == 0 and horizon > 0 else REASON_CLEAR,
             days_until_wash=None,
             blocking_days=[],
             forecast_summary=forecast_summary,
@@ -311,7 +312,8 @@ def compute(
     # Non-inverted mode: find the first non-blocking day.
     days_until_wash = _first_clear_offset(walked, forecast_summary, today)
 
-    can_wash = not forecast_blocking_days and days_analyzed > 0
+    # horizon == 0 means "current conditions only" (already checked above).
+    can_wash = not forecast_blocking_days and (days_analyzed > 0 or horizon == 0)
     if can_wash:
         reason = REASON_CLEAR
     elif days_analyzed == 0:
@@ -407,19 +409,20 @@ def _walk_forecast(
         if wind_blocker:
             day_blockers.append("wind")
 
-        # Freeze blocker (carry-forward across days). The wording in the
-        # plan -- "temp_check < 0 <= temp_min OR < 0 <= temp_max" -- means:
-        # the previous day's checkpoint temp is below freezing AND today's
-        # min (or max) is at/above freezing -> we crossed 0 °C, water on
-        # the surface freezes / re-thaws -> bad.
-        freeze_blocker = (
-            freeze_check_enabled
-            and temp_check is not None
-            and (
-                (tmin is not None and temp_check < 0 <= tmin)
-                or (tmax is not None and temp_check < 0 <= tmax)
-            )
+        # Freeze blocker, two cases:
+        # * frozen slot: the high stays at or below 0 °C, so water left on
+        #   the surface freezes (for hourly rows "high" is the hour's temp);
+        # * thaw: the previous checkpoint (current temp, then the previous
+        #   slot's high) was below 0 °C and this slot reaches 0 °C or more,
+        #   so ice/slush melts back onto the surface.
+        # A frosty night with a mild day (low < 0 < high) is not blocked on
+        # its own: washing in the afternoon is fine.
+        frozen_slot = tmax is not None and tmax <= 0
+        thaw = temp_check is not None and (
+            (tmin is not None and temp_check < 0 <= tmin)
+            or (tmax is not None and temp_check < 0 <= tmax)
         )
+        freeze_blocker = freeze_check_enabled and (frozen_slot or thaw)
         if freeze_blocker:
             day_blockers.append("freeze")
 

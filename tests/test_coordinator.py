@@ -31,6 +31,7 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.washwise.const import (
     CONF_BAD_CONDITIONS,
+    CONF_DAYS,
     CONF_CATEGORY,
     CONF_CUSTOMIZE_THRESHOLDS,
     CONF_FORECAST_TYPE,
@@ -1996,8 +1997,10 @@ async def test_handle_registry_updated_rename_to_same_id_noop(
 
 @freeze_time(FROZEN_NOW)
 async def test_stale_filter_skipped_for_horizon_zero(hass: HomeAssistant) -> None:
-    """horizon=0 (solar_panels) bypasses stale filter — forecast passed as-is to compute."""
-    entry = _make_entry(["weather.primary"], category="solar_panels")
+    """horizon=0 (current-only) bypasses stale filter — forecast passed as-is to compute."""
+    entry = _make_entry(
+        ["weather.primary"], category="solar_panels", customize=True, options={CONF_DAYS: 0}
+    )
     entry.add_to_hass(hass)
     coord, stub = _build_coordinator(hass, entry)
 
