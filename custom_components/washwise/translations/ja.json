@@ -290,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "自動（ソースエンティティを使用）",
+        "auto": "自動（Home Assistantのシステム単位）",
         "celsius": "摂氏（°C）",
         "fahrenheit": "華氏（°F）",
         "kelvin": "ケルビン（K）"

@@ -290,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Auto (utiliser l'entité source)",
+        "auto": "Auto (unité du système de Home Assistant)",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)",
         "kelvin": "Kelvin (K)"

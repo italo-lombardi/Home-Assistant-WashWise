@@ -290,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Automātiski (izmantot avota objektu)",
+        "auto": "Automātiski (Home Assistant sistēmas vienība)",
         "celsius": "Celsijs (°C)",
         "fahrenheit": "Fārenheits (°F)",
         "kelvin": "Kelvins (K)"

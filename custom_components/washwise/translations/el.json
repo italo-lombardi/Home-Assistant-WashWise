@@ -290,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Αυτόματα (από οντότητα πηγής)",
+        "auto": "Αυτόματα (μονάδα συστήματος του Home Assistant)",
         "celsius": "Κελσίου (°C)",
         "fahrenheit": "Φαρενάιτ (°F)",
         "kelvin": "Κέλβιν (K)"

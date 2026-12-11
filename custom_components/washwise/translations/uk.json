@@ -290,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Авто (з вихідної сутності)",
+        "auto": "Авто (системна одиниця Home Assistant)",
         "celsius": "Цельсій (°C)",
         "fahrenheit": "Фаренгейт (°F)",
         "kelvin": "Кельвін (K)"

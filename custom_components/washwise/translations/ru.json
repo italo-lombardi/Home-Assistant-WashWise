@@ -290,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Авто (из исходного объекта)",
+        "auto": "Авто (системная единица Home Assistant)",
         "celsius": "Цельсий (°C)",
         "fahrenheit": "Фаренгейт (°F)",
         "kelvin": "Кельвин (K)"

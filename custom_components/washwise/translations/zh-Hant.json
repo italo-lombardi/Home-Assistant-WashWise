@@ -290,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "自動（使用來源實體）",
+        "auto": "自動（Home Assistant 系統單位）",
         "celsius": "攝氏（°C）",
         "fahrenheit": "華氏（°F）",
         "kelvin": "克氏（K）"

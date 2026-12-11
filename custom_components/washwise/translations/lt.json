@@ -290,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "Automatinis (naudoti šaltinio objektą)",
+        "auto": "Automatinis (Home Assistant sistemos vienetas)",
         "celsius": "Celsijus (°C)",
         "fahrenheit": "Farenheitas (°F)",
         "kelvin": "Kelvinas (K)"

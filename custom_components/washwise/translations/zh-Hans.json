@@ -290,7 +290,7 @@
     },
     "temperature_unit": {
       "options": {
-        "auto": "自动（使用来源实体）",
+        "auto": "自动（Home Assistant 系统单位）",
         "celsius": "摄氏度（°C）",
         "fahrenheit": "华氏度（°F）",
         "kelvin": "开尔文（K）"
