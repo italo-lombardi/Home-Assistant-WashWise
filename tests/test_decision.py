@@ -484,17 +484,6 @@ def test_empty_forecast_returns_no_data() -> None:
     assert result.blocking_days == []
 
 
-def test_zero_horizon_returns_no_data() -> None:
-    cur = CurrentWeather(condition="sunny", temperature_c=18.0)
-    forecast = [_day(i) for i in range(3)]
-
-    result = compute(cur, forecast, _thresholds(days=0), invert=False, now=NOW)
-
-    assert result.can_wash is False
-    assert result.reason == REASON_NO_DATA
-    assert result.days_analyzed == 0
-
-
 # ---------------------------------------------------------------------------
 # Wind blocker (opt-in)
 # ---------------------------------------------------------------------------
@@ -763,3 +752,85 @@ def test_hourly_slots_one_blocked_hour_does_not_block_whole_date() -> None:
     assert result.can_wash is False
     assert result.days_until_wash == 0
     assert result.blocking_days == [TODAY]
+
+
+def test_freeze_blocks_day_that_stays_frozen() -> None:
+    """A day whose high stays at or below 0 °C is blocked (water would freeze)."""
+    cur = CurrentWeather(condition="sunny", temperature_c=5.0)
+    forecast = [_day(0, tmin=-10.0, tmax=-2.0)]
+
+    result = compute(cur, forecast, _thresholds(days=1), invert=False, now=NOW)
+
+    assert result.can_wash is False
+    assert result.reason == REASON_FREEZE
+
+
+def test_freeze_frosty_night_mild_day_not_blocked() -> None:
+    """Low below 0 with a mild high (after a mild day) is washable."""
+    cur = CurrentWeather(condition="sunny", temperature_c=5.0)
+    forecast = [_day(0, tmin=-3.0, tmax=8.0)]
+
+    result = compute(cur, forecast, _thresholds(days=1), invert=False, now=NOW)
+
+    assert result.can_wash is True
+
+
+def test_solar_preset_looks_two_days_ahead() -> None:
+    """Solar panels analyse today + tomorrow, so forecast rain is visible."""
+    from custom_components.washwise.const import CATEGORY_PRESETS
+
+    assert CATEGORY_PRESETS["solar_panels"]["days"] == 2
+
+
+def test_inverted_rain_tomorrow_is_positive_with_solar_horizon() -> None:
+    """Sunny now + rain tomorrow -> rain will clean the panels (can_wash True)."""
+    cur = CurrentWeather(condition="sunny", temperature_c=20.0)
+    forecast = [_day(0), _day(1, condition="rainy", precip=3.0)]
+
+    result = compute(
+        cur, forecast, _thresholds(days=2, precip_threshold_mm=0.0), invert=True, now=NOW
+    )
+
+    assert result.can_wash is True
+    assert result.days_until_wash == 1
+
+
+@pytest.mark.parametrize("invert", [True, False])
+def test_zero_day_horizon_dry_now_is_clear_not_no_data(invert: bool) -> None:
+    """days=0 means current conditions only: a dry now is 'clear', never 'no_data'."""
+    cur = CurrentWeather(condition="sunny", temperature_c=20.0)
+
+    result = compute(cur, [_day(0)], _thresholds(days=0), invert=invert, now=NOW)
+
+    assert result.reason == REASON_CLEAR
+    assert result.can_wash is (not invert)
+    # Washable now reads 0 (not unknown); inverted no-rain has no wash window.
+    assert result.days_until_wash == (None if invert else 0)
+
+
+def test_requested_days_but_no_rows_is_still_no_data() -> None:
+    """A real outage (days requested, nothing returned) stays 'no_data'."""
+    cur = CurrentWeather(condition="sunny", temperature_c=20.0)
+
+    result = compute(cur, [], _thresholds(days=2), invert=True, now=NOW)
+
+    assert result.reason == REASON_NO_DATA
+
+
+def test_summary_carries_slot_datetime_when_present() -> None:
+    """forecast_summary exposes each slot's start (hourly) or None (daily)."""
+    cur = CurrentWeather(condition="sunny", temperature_c=20.0)
+    start = datetime(2026, 6, 11, 14, 0, tzinfo=UTC)
+    hourly = ForecastDay(
+        date=TODAY,
+        condition="sunny",
+        precipitation_mm=0.0,
+        temp_min_c=None,
+        temp_max_c=20.0,
+        start=start,
+    )
+
+    result = compute(cur, [hourly, _day(1)], _thresholds(days=2), invert=False, now=NOW)
+
+    assert result.forecast_summary[0]["datetime"] == start.isoformat()
+    assert result.forecast_summary[1]["datetime"] is None

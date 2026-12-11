@@ -239,6 +239,7 @@ class WashWiseCanWashBinarySensor(_WashWiseBinarySensorBase):
             "score": int(decision.score),
             "reason": decision.reason,
             "active_weather_entity": self.coordinator.active_weather_entity,
+            "forecast_type": self.coordinator.forecast_type,
             # should_wash gate inputs, surfaced here too so the card's
             # diagnostics can show the "washing days" setting while sourcing the
             # can_wash verdict. ``min_days`` of 0 means the gate is disabled.

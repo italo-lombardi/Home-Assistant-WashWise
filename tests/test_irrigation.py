@@ -183,6 +183,47 @@ async def test_irrigation_gauge_non_numeric(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("state", "unit", "expected_mm"),
+    [
+        ("0.25", "in", 6.35),
+        ("0.4", "cm", 4.0),
+        ("3.0", "mm", 3.0),
+        ("3.0", None, 3.0),
+    ],
+)
+async def test_irrigation_gauge_converted_to_mm(
+    hass: HomeAssistant, state: str, unit: str | None, expected_mm: float
+) -> None:
+    """Gauge reading is converted from its unit_of_measurement to mm (no unit = mm)."""
+    entry = _make_irrigation_entry(gauge_entity="sensor.rain", gauge_threshold=5.0)
+    entry.add_to_hass(hass)
+    attrs = {"unit_of_measurement": unit} if unit else {}
+    hass.states.async_set("sensor.rain", state, attrs)
+    coord = WashWiseCoordinator(hass, entry)
+
+    await coord._async_handle_irrigation(_NO_RAIN)
+    assert coord.measured_rain_mm == pytest.approx(expected_mm)
+    assert coord.irrigation_suppressed is (expected_mm >= 5.0)
+
+
+@pytest.mark.asyncio
+async def test_irrigation_gauge_unsupported_unit_ignored(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A rate (mm/h) is not a depth: reading is ignored with a warning, never suppresses."""
+    entry = _make_irrigation_entry(gauge_entity="sensor.rain", gauge_threshold=5.0)
+    entry.add_to_hass(hass)
+    hass.states.async_set("sensor.rain", "50", {"unit_of_measurement": "mm/h"})
+    coord = WashWiseCoordinator(hass, entry)
+
+    await coord._async_handle_irrigation(_NO_RAIN)
+    assert coord.measured_rain_mm is None
+    assert coord.irrigation_suppressed is False
+    assert "unsupported unit 'mm/h'" in caplog.text
+
+
+@pytest.mark.asyncio
 async def test_irrigation_switch_turned_off_when_suppressed(hass: HomeAssistant) -> None:
     """Switch is ON and irrigation should be suppressed — coordinator calls switch.turn_off."""
     entry = _make_irrigation_entry(

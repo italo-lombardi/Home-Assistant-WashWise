@@ -418,7 +418,16 @@
         "name": "Celkové předpovězené srážky"
       },
       "worst_condition": {
-        "name": "Nejhorší předpovězená podmínka"
+        "name": "Nejhorší předpovězená podmínka",
+        "state": {
+          "rainy": "Deštivo",
+          "pouring": "Liják",
+          "snowy": "Sněžení",
+          "snowy-rainy": "Sníh a déšť",
+          "hail": "Krupobití",
+          "lightning-rainy": "Bouřka s deštěm",
+          "exceptional": "Výjimečné"
+        }
       },
       "min_temp": {
         "name": "Minimální předpovězená teplota"

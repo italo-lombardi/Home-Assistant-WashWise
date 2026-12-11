@@ -18,13 +18,17 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPrecipitationDepth
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import (
     async_track_entity_registry_updated_event,
+    async_track_point_in_utc_time,
     async_track_state_change_event,
 )
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import DistanceConverter
 
 from . import decision as decision_module
 from . import weather_source
@@ -107,15 +111,15 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialise the coordinator and persistent store."""
         category = entry.data.get(CONF_CATEGORY, DEFAULT_CATEGORY)
-        # garden_irrigation is fully event-driven (weather + gauge state changes).
-        # No periodic polling needed — set interval to None.
-        interval = None if category == "garden_irrigation" else self._resolve_scan_interval(entry)
+        # Every category polls: weather/gauge state-change triggers react
+        # instantly, but a provider whose forecast changes without a state
+        # change (and day rollover) is only picked up by the periodic tick.
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=interval,
+            update_interval=self._resolve_scan_interval(entry),
         )
         self.entry = entry
         self._store = WashWiseStore(hass, entry.entry_id)
@@ -131,9 +135,14 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         # Bus events queued by _set_decision, fired after listeners (entities)
         # have written their new state, so automations see current state.
         self._pending_events: list[tuple[str, dict[str, Any]]] = []
+        self._forecast_type: str | None = None
         self._unsub_registry: CALLBACK_TYPE | None = None
         self._unsub_state: CALLBACK_TYPE | None = None
         self._unsub_gauge: CALLBACK_TYPE | None = None
+        # Fires a refresh exactly when a snooze expires, so the real verdict
+        # returns on time rather than at the next poll.
+        self._unsub_snooze: CALLBACK_TYPE | None = None
+        self._snooze_timer_at: datetime | None = None
         self._measured_rain_mm: float | None = None
         self._irrigation_suppressed: bool = False
         self._rain_gauge_threshold_mm: float | None = None
@@ -191,6 +200,11 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
     def enabled(self) -> bool:
         """Return whether the coordinator is currently running updates."""
         return self._enabled
+
+    @property
+    def forecast_type(self) -> str | None:
+        """Forecast type ("daily" / "hourly") used by the last provider walk."""
+        return self._forecast_type
 
     @property
     def active_weather_entity(self) -> str | None:
@@ -323,6 +337,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         """
         until = dt_util.utcnow() + duration
         await self._store.set_snooze(until)
+        self._arm_snooze_timer(until)
         snooze_decision = self._snoozed_decision()
         self._set_decision(snooze_decision, False)
         self.async_set_updated_data(snooze_decision)
@@ -337,6 +352,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         recompute that the background refresh performs.
         """
         await self._store.set_snooze(None)
+        self._cancel_snooze_timer()
         last = self._last_real_decision
         if last is not None:
             summary = _drop_past_days(last.forecast_summary)
@@ -360,6 +376,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         if self._unsub_gauge is not None:
             self._unsub_gauge()
             self._unsub_gauge = None
+        self._cancel_snooze_timer()
         # Persist any provider-health counters accrued in memory since the last
         # transition/gc flush, so they survive a restart (WW-F1). Shutdown must
         # stay non-fatal, but leave a breadcrumb if the final flush fails rather
@@ -392,7 +409,10 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         # (against a tz-aware ``snooze_until``) stay correct.
         now = dt_util.now()
 
-        # Step 3: snooze short-circuit.
+        # Step 3: live snooze? The provider walk still runs (fresh forecast,
+        # provider health, diagnostics) but the published verdict is the
+        # snoozed one and the irrigation switch is left alone.
+        snoozed = False
         if data.snooze_until:
             try:
                 snooze_dt = datetime.fromisoformat(data.snooze_until)
@@ -401,9 +421,9 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
             except (ValueError, TypeError):
                 snooze_dt = None
             if snooze_dt is not None and snooze_dt > now:
-                snooze_decision = self._snoozed_decision()
-                self._set_decision(snooze_decision, False)
-                return snooze_decision
+                snoozed = True
+                # Re-arm after a restart (timer lives in memory only).
+                self._arm_snooze_timer(snooze_dt)
 
         # Step 4: walk the provider chain.
         weather_ids: list[str] = self._weather_ids()
@@ -416,6 +436,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
             )
             preset = CATEGORY_PRESETS.get(category, CATEGORY_PRESETS[DEFAULT_CATEGORY])
             forecast_type = preset.get("forecast_type", DEFAULT_FORECAST_TYPE)
+        self._forecast_type = forecast_type
         thresholds, invert = self._resolve_thresholds()
         horizon = int(thresholds.get("days", 3))
 
@@ -486,6 +507,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                         temp_max_c=fd.temp_max_c,
                         wind_speed_kmh=fd.wind_speed_kmh,
                         raw=dict(fd.raw or {}),
+                        start=fd.start,
                     )
                     for fd in forecast
                 ],
@@ -511,8 +533,12 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
             # Settle the irrigation switch BEFORE firing the verdict-changed
             # event, so an automation reacting to the event sees the updated
             # switch state rather than the previous tick's.
-            await self._async_handle_irrigation(decision)
-            self._set_decision(decision, self._compute_should_wash(decision, data))
+            await self._async_handle_irrigation(decision, actuate=not snoozed)
+            if snoozed:
+                decision = self._snoozed_decision()
+                self._set_decision(decision, False)
+            else:
+                self._set_decision(decision, self._compute_should_wash(decision, data))
             self._update_count += 1
             if self._update_count % 50 == 0:
                 await self._store.gc_stale_health()
@@ -526,12 +552,41 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
             )
             return decision
 
-        # Step 5: every provider failed.
+        # Step 5: every provider failed. A snoozed verdict needs no forecast,
+        # so keep publishing it (with the last known strip) instead of failing.
+        if snoozed:
+            decision = self._snoozed_decision()
+            self._set_decision(decision, False)
+            return decision
         raise UpdateFailed(last_error or "no available weather provider")
 
     # ------------------------------------------------------------------
     # Internals
     # ------------------------------------------------------------------
+
+    @callback
+    def _arm_snooze_timer(self, until: datetime) -> None:
+        """Schedule a refresh at ``until`` (idempotent for the same instant)."""
+        if self._unsub_snooze is not None and self._snooze_timer_at == until:
+            return
+        self._cancel_snooze_timer()
+        self._snooze_timer_at = until
+        self._unsub_snooze = async_track_point_in_utc_time(
+            self.hass, self._handle_snooze_expired, until
+        )
+
+    @callback
+    def _cancel_snooze_timer(self) -> None:
+        if self._unsub_snooze is not None:
+            self._unsub_snooze()
+        self._unsub_snooze = None
+        self._snooze_timer_at = None
+
+    @callback
+    def _handle_snooze_expired(self, _now: datetime) -> None:
+        self._unsub_snooze = None
+        self._snooze_timer_at = None
+        self.hass.async_create_task(self.async_request_refresh())
 
     @callback
     def _queue_event(self, event_type: str, event_data: dict[str, Any]) -> None:
@@ -630,8 +685,12 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
             )
         return decision
 
-    async def _async_handle_irrigation(self, decision: Decision) -> None:
-        """Read rain gauge and toggle irrigation switch for garden_irrigation category."""
+    async def _async_handle_irrigation(self, decision: Decision, *, actuate: bool = True) -> None:
+        """Read rain gauge and toggle irrigation switch for garden_irrigation category.
+
+        ``actuate=False`` (snooze) refreshes the gauge reading and suppression
+        flag but never touches the switch.
+        """
         category = self.entry.data.get(CONF_CATEGORY, DEFAULT_CATEGORY)
         if category != "garden_irrigation":
             self._measured_rain_mm = None
@@ -666,13 +725,28 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                 "",
                 None,
             ):
+                # Gauge without a unit is assumed to report millimetres.
+                unit = gauge_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) or (
+                    UnitOfPrecipitationDepth.MILLIMETERS
+                )
                 try:
-                    measured = float(gauge_state.state)
+                    measured = DistanceConverter.convert(
+                        float(gauge_state.state),
+                        unit,
+                        UnitOfPrecipitationDepth.MILLIMETERS,
+                    )
                 except (TypeError, ValueError):
                     _LOGGER.warning(
                         "WashWise: rain gauge entity %s has non-numeric state %r",
                         gauge_entity,
                         gauge_state.state,
+                    )
+                except HomeAssistantError:
+                    _LOGGER.warning(
+                        "WashWise: rain gauge entity %s has unsupported unit %r; "
+                        "expected a precipitation depth (mm, cm, in)",
+                        gauge_entity,
+                        unit,
                     )
 
         self._measured_rain_mm = measured
@@ -690,7 +764,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         # Make the switch match the computed suppression on every refresh (not
         # only when suppression changes): a manual toggle that disagrees is
         # reverted here.
-        if switch_entity and "." in switch_entity:
+        if actuate and switch_entity and "." in switch_entity:
             current_switch_state = self.hass.states.get(switch_entity)
             if current_switch_state is not None:
                 state_val = current_switch_state.state

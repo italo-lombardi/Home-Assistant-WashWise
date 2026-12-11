@@ -123,7 +123,8 @@ CATEGORY_PRESETS = {
         "icon": "mdi:deck",
     },
     "solar_panels": {
-        "days": 0,
+        # Today + tomorrow: rain coming soon means manual cleaning is pointless.
+        "days": 2,
         "precip_threshold_mm": 0.0,
         "freeze_check": False,
         "invert": True,

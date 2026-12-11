@@ -49,11 +49,11 @@ Decide whether to wash your car (or motorcycle, boat, solar panels, patio…) �
 - **0–100 score** -- weighted sum of precipitation, freeze, bad-condition, and wind penalties
 - **Eleven categories** -- Car, Motorcycle, Bicycle, Boat, RV, Windows, Laundry, Solar Panels, Patio, Garden Irrigation, Custom — each with sensible preset thresholds
 - **Solar panel inversion** -- rain *helps* clean panels; verdict flips automatically
-- **Garden irrigation** -- inverted-logic category; `can_wash = true` means rain is forecast so irrigation should be skipped; event-driven updates with no polling
-- **Rain gauge / pluviometer** -- optional sensor entity; measured rain suppresses irrigation when it meets a configurable mm threshold
+- **Garden irrigation** -- inverted-logic category; `can_wash = true` means rain is forecast so irrigation should be skipped; reacts instantly to weather and gauge changes, plus the regular 15-minute poll
+- **Rain gauge / pluviometer** -- optional sensor entity; measured rain (mm, cm or in — converted automatically) suppresses irrigation when it meets a configurable mm threshold
 - **Irrigation switch control** -- optional `switch` / `input_boolean` / `automation`; coordinator turns it off when irrigation is suppressed, on when conditions are dry, re-applied on every refresh so a manual toggle that disagrees is reverted (for an `automation`, "off" disables it and "on" enables it)
 - **Smart auto-recalc** -- coordinator recomputes the moment the active (or primary) weather entity changes state
-- **Snooze** -- pause the verdict for N hours via service call; countdown sensor included
+- **Snooze** -- pause the verdict for N hours via service call; the forecast keeps updating, the verdict returns exactly when the snooze ends; countdown sensor included
 - **Wash log** -- mark washes manually; days-since and 30-day count tracked in persistent storage
 - **Provider health** -- success/failure counters and uptime percentage per weather source
 - **Custom Lovelace card** -- verdict, score, forecast strip, diagnostics panel, visual editor
@@ -102,9 +102,9 @@ Visible only when **Customize thresholds** is on. Pre-filled from the selected c
 | Field | Description |
 |-------|-------------|
 | Forecast type | `daily` or `hourly` (Laundry defaults to hourly). |
-| Horizon (slots) | How many forecast entries (days, or hours for an hourly forecast) to analyse (0–7). |
+| Horizon (slots) | How many forecast entries (days, or hours for an hourly forecast) to analyse (0–7). 0 = current conditions only. |
 | Precipitation cutoff (mm) | Any day above this value blocks the verdict. |
-| Freeze check | Block when the temperature crosses 0 °C between consecutive forecast days. |
+| Freeze check | Block a day that stays at or below 0 °C, or that thaws after a sub-zero day. |
 | Wind cutoff (km/h) | Optional. Any day whose forecast wind speed exceeds this blocks the verdict (`wind` reason). New configs are pre-filled with the [category default](#categories); leave blank to disable. |
 | Blocking weather conditions | Condition codes that block a day (and the current weather). Clearing every condition disables condition blockers. |
 | Score weights | Independent weights for precipitation, freeze, and bad-condition penalties. The wind penalty is a fixed 30 per wind-blocked day. |
@@ -115,7 +115,7 @@ Visible only when **Garden Irrigation** category is selected.
 
 | Field | Description |
 |-------|-------------|
-| Rain gauge entity | Optional `sensor` or `input_number` entity reporting precipitation in mm. Use a resetting, period-based sensor (e.g. daily or last-24 h rain), not a cumulative lifetime total — a running total above the threshold would suppress irrigation permanently. |
+| Rain gauge entity | Optional `sensor` or `input_number` entity reporting precipitation depth (mm, cm or in; no unit is treated as mm). Use a resetting, period-based sensor (e.g. daily or last-24 h rain), not a cumulative lifetime total — a running total above the threshold would suppress irrigation permanently. |
 | Threshold (mm) | Measured rain at or above this value suppresses irrigation (default 5 mm). A reading of 0 mm never suppresses. |
 | Irrigation switch entity | Optional `switch`, `input_boolean` or `automation` to control automatically. For an `automation`, "off" disables it and "on" enables it. |
 
@@ -140,7 +140,7 @@ Saving an options step reloads the entry.
 | RV / Camper | 5 d | 0.1 mm | yes | 35 km/h | no |
 | House windows | 1 d | 1.0 mm | no | 25 km/h | no |
 | Laundry | 7 h | 0.1 mm | yes | 50 km/h | no |
-| Solar panels | 0 d | 0.0 mm | no | — | **yes** |
+| Solar panels | 2 d | 0.0 mm | no | — | **yes** |
 | Patio / deck | 2 d | 0.5 mm | no | 35 km/h | no |
 | Garden irrigation | 1 d | 2.0 mm | no | — | **yes** |
 | Custom | 3 d | 0.2 mm | yes | 30 km/h | no |
@@ -203,7 +203,7 @@ All entities live under a single **WashWise \<name\>** device per config entry.
 | `sensor.washwise_<name>_minimum_forecast_temperature` | Minimum forecast temperature (°C). |
 | `sensor.washwise_<name>_maximum_forecast_temperature` | Maximum forecast temperature (°C). |
 | `sensor.washwise_<name>_primary_provider_uptime` | Success ratio of the primary weather source (%). |
-| `sensor.washwise_<name>_snooze_remaining` | Minutes left on an active snooze, or Unknown when not snoozed. Updated on each coordinator refresh, so it is coarse; the `snooze_until` attribute has the exact end time. |
+| `sensor.washwise_<name>_snooze_remaining` | Minutes left on an active snooze, or Unknown when not snoozed. Updated on each coordinator refresh, so it is coarse between polls; WashWise refreshes at the exact end time, and the `snooze_until` attribute has it too. |
 | `sensor.washwise_<name>_day_N_score` | Per-day score (0–100) for each horizon day. |
 
 ### Buttons
@@ -221,7 +221,7 @@ The score starts at 100 and subtracts points for each forecast day in the horizo
 ```
 for day in horizon:
     score -= precip_weight   × normalised_precip(day)
-    score -= freeze_weight   × (1 if day crosses 0 °C else 0)
+    score -= freeze_weight   × (1 if day is frozen or thaws else 0)
     score -= condition_weight × BAD_CONDITION_SEVERITY[condition]
     score -= wind_weight     × (1 if wind > wind cutoff else 0)   # wind_weight = 30
 score = clamp(0, 100, score)
@@ -307,6 +307,10 @@ Set `verdict_source: should_wash` to make the badge follow the stricter
 *should wash* gate instead of *can wash*. In that mode the badge is three-way:
 **Wash now** (weather allows it and it's been long enough), **Not yet** (weather
 is fine but the surface was washed recently), or **No** (weather blocks it).
+
+The card is translated into all the integration's languages and follows your Home
+Assistant language and unit system (°C/°F, km/h/mph, mm/in). Hourly entries
+(for example Laundry) label the forecast tiles by hour and say *Hours analyzed*.
 
 ---
 

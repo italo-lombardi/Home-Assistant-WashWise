@@ -190,6 +190,7 @@ def _normalize(
         fc_date = _parse_time(time_value, daily=daily)
         if fc_date is None:
             return None
+        start = None if daily else _parse_start(time_value)
 
         condition = raw.get("condition")
         if condition is not None and not isinstance(condition, str):
@@ -217,6 +218,7 @@ def _normalize(
             temp_max_c=tmax_c,
             wind_speed_kmh=wind_kmh,
             raw=dict(raw),
+            start=start,
         )
     except Exception:
         _LOGGER.debug("Failed to normalize forecast entry: %r", raw, exc_info=True)
@@ -357,6 +359,33 @@ def _to_local_date(value: datetime, daily: bool) -> date:
     if daily and value.utcoffset() == timedelta(0) and value.time() == time(0):
         return value.date()
     return dt_util.as_local(value).date()
+
+
+def _parse_start(value: Any) -> datetime | None:
+    """Parse an hourly slot timestamp into an aware HA-local ``datetime``.
+
+    Same inputs as :func:`_parse_time`; date-only values and failures give
+    ``None``. A naive value is assumed already local (HA convention).
+    """
+    if isinstance(value, datetime):
+        return dt_util.as_local(value)
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        secs = float(value) / 1000 if abs(float(value)) >= 1e11 else float(value)
+        try:
+            return dt_util.as_local(datetime.fromtimestamp(secs, tz=UTC))
+        except (OverflowError, OSError, ValueError):
+            return None
+    if isinstance(value, str) and "T" in value:
+        text = value.strip()
+        if text.endswith("Z"):
+            text = text[:-1] + "+00:00"
+        try:
+            return dt_util.as_local(datetime.fromisoformat(text))
+        except ValueError:
+            return None
+    return None
 
 
 def _parse_time(value: Any, daily: bool = False) -> date | None:

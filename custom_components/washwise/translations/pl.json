@@ -418,7 +418,16 @@
         "name": "Łączne opady w prognozie"
       },
       "worst_condition": {
-        "name": "Najcięższe warunki w prognozie"
+        "name": "Najcięższe warunki w prognozie",
+        "state": {
+          "rainy": "Deszcz",
+          "pouring": "Ulewny deszcz",
+          "snowy": "Śnieg",
+          "snowy-rainy": "Śnieg z deszczem",
+          "hail": "Grad",
+          "lightning-rainy": "Burza z deszczem",
+          "exceptional": "Warunki wyjątkowe"
+        }
       },
       "min_temp": {
         "name": "Minimalna temperatura w prognozie"

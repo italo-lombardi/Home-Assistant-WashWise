@@ -48,6 +48,8 @@ class ForecastDay:
     temp_max_c: float | None
     wind_speed_kmh: float | None = None
     raw: dict[str, Any] = field(default_factory=dict)
+    # Slot start (HA-local, aware) for hourly rows; None for daily rows.
+    start: datetime | None = None
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> ForecastDay:

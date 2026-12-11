@@ -33,13 +33,14 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime
+from homeassistant.const import PERCENTAGE, UnitOfPrecipitationDepth, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    BAD_CONDITION_SEVERITY,
     CATEGORY_PRESETS,
     CONF_CATEGORY,
     CONF_CUSTOMIZE_THRESHOLDS,
@@ -631,7 +632,10 @@ class PrecipTotalMmSensor(_DiagnosticBase):
     """Sum of forecast precipitation across the analysed horizon."""
 
     _attr_icon = "mdi:weather-pouring"
-    _attr_native_unit_of_measurement = "mm"
+    # PRECIPITATION lets HA display the value in the user's unit system; the
+    # native value is always millimetres.
+    _attr_device_class = SensorDeviceClass.PRECIPITATION
+    _attr_native_unit_of_measurement = UnitOfPrecipitationDepth.MILLIMETERS
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, coordinator: WashWiseCoordinator, entry: ConfigEntry) -> None:
@@ -664,6 +668,11 @@ class WorstConditionSensor(_DiagnosticBase):
     """Worst (most-severe) condition seen across the analysed horizon."""
 
     _attr_icon = "mdi:weather-lightning-rainy"
+    # ENUM so the state is translated (entity.sensor.worst_condition.state.*).
+    # native_value only ever returns a BAD_CONDITION_SEVERITY key, so every
+    # value is a valid option.
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options: ClassVar[list[str]] = list(BAD_CONDITION_SEVERITY)
 
     def __init__(self, coordinator: WashWiseCoordinator, entry: ConfigEntry) -> None:
         """Register the diagnostic worst-condition sensor."""
@@ -681,8 +690,6 @@ class WorstConditionSensor(_DiagnosticBase):
         surfaced as the "most severe condition" (e.g. ``partlycloudy``). This now
         mirrors ``binary_sensor._forecast_aggregates``'s ``worst_condition``.
         """
-        from .const import BAD_CONDITION_SEVERITY
-
         decision = self._decision
         if decision is None:
             return None
@@ -962,7 +969,8 @@ class MeasuredRainMmSensor(WashWiseSensorBase):
     """
 
     _attr_icon = "mdi:water-plus"
-    _attr_native_unit_of_measurement = "mm"
+    _attr_device_class = SensorDeviceClass.PRECIPITATION
+    _attr_native_unit_of_measurement = UnitOfPrecipitationDepth.MILLIMETERS
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, coordinator: WashWiseCoordinator, entry: ConfigEntry) -> None:
@@ -990,7 +998,8 @@ class RainGaugeThresholdSensor(WashWiseSensorBase):
     """Diagnostic sensor: configured rain gauge suppression threshold in mm."""
 
     _attr_icon = "mdi:water-alert"
-    _attr_native_unit_of_measurement = "mm"
+    _attr_device_class = SensorDeviceClass.PRECIPITATION
+    _attr_native_unit_of_measurement = UnitOfPrecipitationDepth.MILLIMETERS
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 

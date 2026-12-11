@@ -418,7 +418,16 @@
         "name": "Total precipitații prognozate"
       },
       "worst_condition": {
-        "name": "Condiția meteo cea mai severă prognozată"
+        "name": "Condiția meteo cea mai severă prognozată",
+        "state": {
+          "rainy": "Ploios",
+          "pouring": "Ploaie torențială",
+          "snowy": "Ninsoare",
+          "snowy-rainy": "Ninsoare cu ploaie",
+          "hail": "Grindină",
+          "lightning-rainy": "Furtună cu ploaie",
+          "exceptional": "Excepțional"
+        }
       },
       "min_temp": {
         "name": "Temperatura minimă prognozată"

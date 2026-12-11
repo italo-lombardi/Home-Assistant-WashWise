@@ -418,7 +418,16 @@
         "name": "Precipitazione totale prevista"
       },
       "worst_condition": {
-        "name": "Condizione meteo più severa prevista"
+        "name": "Condizione meteo più severa prevista",
+        "state": {
+          "rainy": "Pioggia",
+          "pouring": "Pioggia battente",
+          "snowy": "Neve",
+          "snowy-rainy": "Neve e pioggia",
+          "hail": "Grandine",
+          "lightning-rainy": "Temporale con pioggia",
+          "exceptional": "Eccezionale"
+        }
       },
       "min_temp": {
         "name": "Temperatura minima prevista"

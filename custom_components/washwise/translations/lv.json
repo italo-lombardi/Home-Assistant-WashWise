@@ -418,7 +418,16 @@
         "name": "Kopējie prognozētie nokrišņi"
       },
       "worst_condition": {
-        "name": "Vissmagākie prognozētie laika apstākļi"
+        "name": "Vissmagākie prognozētie laika apstākļi",
+        "state": {
+          "rainy": "Lietus",
+          "pouring": "Stiprs lietus",
+          "snowy": "Sniegs",
+          "snowy-rainy": "Sniegs un lietus",
+          "hail": "Krusa",
+          "lightning-rainy": "Pērkona negaiss ar lietu",
+          "exceptional": "Ārkārtējs"
+        }
       },
       "min_temp": {
         "name": "Minimālā prognozētā temperatūra"

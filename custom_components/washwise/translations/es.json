@@ -418,7 +418,16 @@
         "name": "Precipitación total prevista"
       },
       "worst_condition": {
-        "name": "Condición más severa de la previsión"
+        "name": "Condición más severa de la previsión",
+        "state": {
+          "rainy": "Lluvioso",
+          "pouring": "Lluvia torrencial",
+          "snowy": "Nevado",
+          "snowy-rainy": "Aguanieve",
+          "hail": "Granizo",
+          "lightning-rainy": "Tormenta con lluvia",
+          "exceptional": "Excepcional"
+        }
       },
       "min_temp": {
         "name": "Temperatura mínima de la previsión"

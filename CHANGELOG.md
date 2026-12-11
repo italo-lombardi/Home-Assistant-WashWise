@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### Breaking
 - **Reason key `dirty_now` is renamed to `raining_now`** (and the `wash_status` / `should_wash_status` state `ok_dirty_now` to `ok_raining_now`). It is reported by solar panels and garden irrigation when it is raining (or another bad condition) right now. If an automation or template checks `dirty_now` / `ok_dirty_now`, change it to `raining_now` / `ok_raining_now`.
+- **Freeze check also blocks days that stay frozen all day** (high at or below 0 °C), not only days that thaw after a sub-zero day. Entries with *Freeze check* on (car, motorcycle, boat, RV, laundry, custom by default) now say "no" through a cold spell.
+- **Solar panels look two days ahead (today + tomorrow)** instead of only the current weather: rain coming tomorrow means the panels will be rinsed anyway, so the verdict says so. A horizon of 0 still means "current conditions only", and now reads *clear* instead of *no data* for non-inverted categories.
+- **Rainfall sensors report as precipitation** (`measured_rainfall`, `forecast_rainfall_total`, `rain_gauge_threshold`), so Home Assistant shows them in your unit system. Home Assistant may ask you to fix the long-term statistics of these sensors once (Developer tools → Statistics), because their unit/device class changed.
 
 ### Fixed
 - **US / imperial installs: rain amounts are converted to mm.** Forecast precipitation reported in inches (or cm) was read as mm, so rain counted about 25× too low against the thresholds. Wind speeds in Beaufort, ft/s and other Home Assistant units are now converted too, instead of being read as km/h.
@@ -20,15 +23,22 @@ All notable changes to this project will be documented in this file.
 - **Services accept the standard `target: entity_id:` syntax,** are available while an entry is still setting up, and limit snooze to 1–720 hours.
 - **Deselecting every bad condition now disables condition blocking** instead of silently reverting to the defaults.
 - **Solar panels / garden:** the per-day forecast details stay filled in while it is raining now, and the "raining now" reason (now `raining_now`, see Breaking) reads *Raining now — natural cleaning* instead of *Surface dirty — wash now*.
-- **Garden irrigation:** a dry (0 mm) gauge never suppresses irrigation, even with a 0 mm threshold.
+- **Garden irrigation:** a dry (0 mm) gauge never suppresses irrigation, even with a 0 mm threshold. A gauge reporting inches or centimetres is converted to mm before it is compared with the threshold; a rate sensor (mm/h) is ignored with a warning.
+- **Garden irrigation polls every 15 minutes like the other categories,** so a forecast that changes without the weather entity's state changing (and the new day at midnight) is picked up.
+- **Snooze:** the verdict comes back exactly when the snooze ends instead of at the next poll, the forecast strip and provider diagnostics keep updating during a snooze (they stayed empty after a restart), a snooze no longer turns the entities unavailable when every weather provider is down, and the irrigation switch is left alone while snoozed.
 - **Weather providers:** a recovered primary provider takes over again from a fallback, and removing the only weather entity no longer empties the configuration.
 - **Reconfigure reloads once** (it reloaded twice and logged a Home Assistant warning), and provider-health counters are saved when Home Assistant stops.
 - **Entities left over after a horizon or category change are removed,** entity icons follow the category, and duplicate device names are detected more reliably (existing entries stay editable).
 - **Card:** follows the Home Assistant theme in auto mode, shows the rain-gauge row by default in irrigation mode, and keeps "Last washed … ago" up to date.
+- **Card is translated and unit-aware.** All card text and the visual editor follow your Home Assistant language (all 28 translated languages), reason and weather-condition names come from Home Assistant's own translations, temperatures, wind and rain follow your unit system (°C/°F, km/h/mph, mm/in), and the title no longer keeps a localized "can wash" suffix. "Last washed … ago" uses your language's date formatting.
+- **Card (irrigation mode):** the reason reads *Raining now — skip* instead of wash wording, and the diagnostics score is coloured by the badge verdict instead of the inverted raw score.
+- **Card (irrigation mode):** the badge and its colour follow *Irrigation suppressed* (forecast **or** rain gauge) instead of the forecast alone, and a gauge-driven skip reads *Measured rain above threshold — skip* instead of *No rain forecast — irrigate*. Hourly forecast tile labels no longer wrap.
+- **Hourly entries (Laundry):** the card's forecast tiles are labelled by hour instead of repeating one weekday, and the diagnostics say *Hours analyzed*.
+- **Most severe forecast condition** is a translated enum sensor instead of showing the raw weather condition key.
 
 ### Changed
 - **Translations:** service fields (including the Entity target), snooze defaults, the temperature-unit help text and a new error message are translated in every language.
-- **Card bumped to v0.3.4.**
+- **Card bumped to v0.3.4.** Its reason row now shows the same short label as the Reason sensor (for example *Rain*) instead of a longer card-only phrase.
 - **Docs:** README, automation examples and BEHAVIOR_REFERENCE.md synced with the current behavior.
 
 ## [0.3.3] - 2026-11-30

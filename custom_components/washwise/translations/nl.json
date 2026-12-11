@@ -418,7 +418,16 @@
         "name": "Totale neerslag in voorspelling"
       },
       "worst_condition": {
-        "name": "Ernstigste weerconditie in voorspelling"
+        "name": "Ernstigste weerconditie in voorspelling",
+        "state": {
+          "rainy": "Regenachtig",
+          "pouring": "Stortregen",
+          "snowy": "Sneeuw",
+          "snowy-rainy": "Sneeuw en regen",
+          "hail": "Hagel",
+          "lightning-rainy": "Onweer met regen",
+          "exceptional": "Uitzonderlijk"
+        }
       },
       "min_temp": {
         "name": "Minimumtemperatuur in voorspelling"

@@ -418,7 +418,16 @@
         "name": "Forecast rainfall total"
       },
       "worst_condition": {
-        "name": "Most severe forecast condition"
+        "name": "Most severe forecast condition",
+        "state": {
+          "rainy": "Rainy",
+          "pouring": "Pouring",
+          "snowy": "Snowy",
+          "snowy-rainy": "Snowy, rainy",
+          "hail": "Hail",
+          "lightning-rainy": "Lightning, rainy",
+          "exceptional": "Exceptional"
+        }
       },
       "min_temp": {
         "name": "Minimum forecast temperature"

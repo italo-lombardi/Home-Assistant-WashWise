@@ -418,7 +418,16 @@
         "name": "Ukupne prognozirane oborine"
       },
       "worst_condition": {
-        "name": "Najteži prognozirani uvjet"
+        "name": "Najteži prognozirani uvjet",
+        "state": {
+          "rainy": "Kišovito",
+          "pouring": "Pljusak",
+          "snowy": "Snježno",
+          "snowy-rainy": "Snijeg i kiša",
+          "hail": "Tuča",
+          "lightning-rainy": "Grmljavinska oluja s kišom",
+          "exceptional": "Iznimno"
+        }
       },
       "min_temp": {
         "name": "Minimalna prognozirana temperatura"
