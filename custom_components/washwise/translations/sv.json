@@ -23,7 +23,7 @@
         "title": "Anpassade tröskelvärden",
         "description": "Åsidosätt standardvärdena för vald kategori. Värdena styr vilka prognosdagar som blockerar en tvätt och hur poängen beräknas.",
         "data": {
-          "days": "Prognoshorisont (dagar)",
+          "days": "Prognoshorisont (intervall)",
           "precip_threshold_mm": "Nederbördströskel (mm)",
           "freeze_check": "Blockera vid minusgrader",
           "forecast_type": "Prognostyp",
@@ -34,10 +34,10 @@
           "wind_threshold_kmh": "Max vindhastighet (km/h)"
         },
         "data_description": {
-          "days": "Hur många prognosdagar som ska beaktas, inklusive idag. En längre horisont fångar upp mer väder men ger en mer försiktig bedömning.",
+          "days": "Antal prognosintervall att analysera. Vid daglig prognos motsvarar varje intervall 1 dag; vid timvis prognos 1 timme. Större värden fångar upp mer väder men ger mer försiktiga bedömningar.",
           "precip_threshold_mm": "Total nederbörd per dag över det här värdet blockerar tvätten. Lägre värden (0,1) är striktare, högre värden (1,0) tolererar lätt duggregn.",
           "freeze_check": "När detta är på blockerar en prognosdag vars temperatur passerar 0 °C tvätten, för att undvika att tvättvattnet fryser på ytan.",
-          "forecast_type": "Daglig använder en post per dag; Timvis aggregerar de N×24 närmaste timposterna. Timvis är mer exakt men kräver att källan tillhandahåller timdata.",
+          "forecast_type": "Daglig använder en post per dag; Timvis använder en post per timme. Timvis är mer exakt men kräver att källan tillhandahåller timdata.",
           "bad_conditions": "Väderkoder som blockerar tvätt när de förekommer i prognosen eller som aktuellt väder.",
           "precip_weight": "Hur mycket regn i prognosen drar av från poängen 0–100. Ett högre värde bestraffar regniga dagar hårdare.",
           "freeze_weight": "Hur mycket en frostdag drar av från poängen 0–100. Sätt till 0 för att ignorera frost i poängsättningen men ändå låta bedömningen blockera.",
@@ -47,16 +47,16 @@
       },
       "irrigation": {
         "title": "Bevattningsinställningar",
-        "description": "Konfigurera regnmätaren och brytaren för trädgårdsbevattningsprogrammet till rådgivaren Trädgårdsbevattning.",
+        "description": "Konfigurera regnmätaren och brytaren för bevattningsprogrammet för rådgivaren Trädgårdsbevattning.",
         "data": {
           "rain_gauge_entity": "Regnmätarsensor",
           "rain_gauge_threshold_mm": "Regntröskel (mm)",
           "irrigation_switch_entity": "Brytare för bevattningsprogram"
         },
         "data_description": {
-          "rain_gauge_entity": "Välj sensorn som mäter faktisk nederbörd. Används för att avgöra om det redan har fallit tillräckligt med regn för att hoppa över bevattningen.",
-          "rain_gauge_threshold_mm": "Nederbördsmängd (i mm) uppmätt av regnmätaren som krävs för att undertrycka bevattning. Bevattningen hoppas över när uppmätt nederbörd överstiger det här tröskelvärdet.",
-          "irrigation_switch_entity": "Brytaren som aktiverar eller inaktiverar bevattningsprogrammet. WashWise stänger av den när regntröskeln är nådd."
+          "rain_gauge_entity": "En sensorentitet som rapporterar uppmätt nederbörd i mm (t.ex. från en regnmätare på en väderstation). Lämna tomt för att endast använda prognosbaserad undertryckning.",
+          "rain_gauge_threshold_mm": "När regnmätaren visar detta värde eller mer undertrycks bevattningsprogrammet automatiskt.",
+          "irrigation_switch_entity": "Brytaren, input_boolean eller automationen som startar ditt bevattningsprogram. WashWise stänger av den när regn undertrycker bevattningen och slår på den igen när förhållandena har förbättrats."
         }
       },
       "reconfigure": {
@@ -117,7 +117,7 @@
         "title": "Tröskelvärden",
         "description": "Åsidosätt standardvärdena för vald kategori.",
         "data": {
-          "days": "Prognoshorisont (dagar)",
+          "days": "Prognoshorisont (intervall)",
           "precip_threshold_mm": "Nederbördströskel (mm)",
           "freeze_check": "Blockera vid minusgrader",
           "forecast_type": "Prognostyp",
@@ -125,10 +125,10 @@
           "should_wash_min_days": "Minsta antal dagar sedan senaste tvätt"
         },
         "data_description": {
-          "days": "Hur många prognosdagar som ska beaktas, inklusive idag.",
+          "days": "Antal prognosintervall att analysera. Vid daglig prognos motsvarar varje intervall 1 dag; vid timvis prognos 1 timme.",
           "precip_threshold_mm": "Total nederbörd per dag över det här värdet blockerar tvätten.",
           "freeze_check": "När detta är på blockerar en prognosdag vars temperatur passerar 0 °C tvätten.",
-          "forecast_type": "Daglig använder en post per dag; Timvis aggregerar timposter när det stöds.",
+          "forecast_type": "Daglig använder en post per dag; Timvis använder en post per timme. Timvis är mer exakt men kräver att källan tillhandahåller timdata.",
           "wind_threshold_kmh": "Lämna tomt för att inaktivera. En prognosdag som är blåsigare än så blockerar tvätt.",
           "should_wash_min_days": "Slå bara på 'Bör tvätta' när minst så här många hela dagar har gått sedan den senast registrerade tvätten. 0 inaktiverar spärren så att 'Bör tvätta' speglar 'Kan tvätta'. En post som aldrig tvättats räknas som försenad."
         }
@@ -159,16 +159,16 @@
       },
       "irrigation": {
         "title": "Bevattningsinställningar",
-        "description": "Konfigurera regnmätaren och brytaren för trädgårdsbevattningsprogrammet till rådgivaren Trädgårdsbevattning.",
+        "description": "Konfigurera regnmätarsensorn och brytaren för bevattningsprogrammet.",
         "data": {
           "rain_gauge_entity": "Regnmätarsensor",
           "rain_gauge_threshold_mm": "Regntröskel (mm)",
           "irrigation_switch_entity": "Brytare för bevattningsprogram"
         },
         "data_description": {
-          "rain_gauge_entity": "Välj sensorn som mäter faktisk nederbörd. Används för att avgöra om det redan har fallit tillräckligt med regn för att hoppa över bevattningen.",
-          "rain_gauge_threshold_mm": "Nederbördsmängd (i mm) uppmätt av regnmätaren som krävs för att undertrycka bevattning. Bevattningen hoppas över när uppmätt nederbörd överstiger det här tröskelvärdet.",
-          "irrigation_switch_entity": "Brytaren som aktiverar eller inaktiverar bevattningsprogrammet. WashWise stänger av den när regntröskeln är nådd."
+          "rain_gauge_entity": "En sensorentitet som rapporterar uppmätt nederbörd i mm. Lämna tomt för att endast förlita dig på prognosen.",
+          "rain_gauge_threshold_mm": "Uppmätt nederbörd som är lika med eller över detta värde undertrycker bevattningen automatiskt.",
+          "irrigation_switch_entity": "Brytaren eller automationen som startar ditt bevattningsprogram. WashWise stänger av den när bevattningen undertrycks och slår på den igen när förhållandena har förbättrats."
         }
       },
       "advanced": {
@@ -205,8 +205,8 @@
       }
     },
     "snooze": {
-      "name": "Snooze",
-      "description": "Pausar WashWise-utlåtanden under ett antal timmar. Som standard används det konfigurerade standardvärdet för snooze (24 timmar om inget är angivet).",
+      "name": "Pausa",
+      "description": "Pausar WashWise-bedömningar under ett antal timmar. Som standard används det konfigurerade standardvärdet för paus (24 timmar om inget är angivet).",
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
@@ -218,12 +218,12 @@
         },
         "hours": {
           "name": "Timmar",
-          "description": "Antal timmar att pausa (1-720). Som standard används det konfigurerade standardvärdet för snooze (24 timmar om inget är angivet)."
+          "description": "Antal timmar att pausa (1-720). Som standard används det konfigurerade standardvärdet för paus (24 timmar om inget är angivet)."
         }
       }
     },
     "clear_snooze": {
-      "name": "Rensa snooze",
+      "name": "Avbryt paus",
       "description": "Avbryter den aktiva pausen.",
       "fields": {
         "entry_id": {
@@ -241,7 +241,7 @@
       "description": "Slå på eller av den konfigurerade bevattningsbrytaren nu. Den automatiska bevattningslogiken tillämpar sitt eget tillstånd på nytt vid nästa uppdatering.",
       "fields": {
         "entry_id": {
-          "name": "Konfigurationspost",
+          "name": "Konfiguration",
           "description": "WashWise garden_irrigation-konfigurationspost att använda. Använd antingen denna eller Entitet, inte båda."
         },
         "entity_id": {
@@ -250,7 +250,7 @@
         },
         "state": {
           "name": "Tillstånd",
-          "description": "Önskat tillstånd för bevattningsbrytaren: true för på, false för av."
+          "description": "Slå på eller av bevattningsbrytaren."
         }
       }
     }

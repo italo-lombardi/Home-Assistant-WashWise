@@ -54,8 +54,8 @@
           "irrigation_switch_entity": "Prepínač programu zavlažovania"
         },
         "data_description": {
-          "rain_gauge_entity": "Entita snímača, ktorá hlási namerané zrážky v mm (napr. z pluviometra meteostanice). Nechajte prázdne, ak chcete používať iba potlačenie na základe predpovede.",
-          "rain_gauge_threshold_mm": "Keď dažďomer nameraná hodnota dosiahne alebo prekročí túto hodnotu, program zavlažovania sa automaticky potlačí.",
+          "rain_gauge_entity": "Entita snímača, ktorá hlási namerané zrážky v mm (napr. z dažďomeru meteostanice). Nechajte prázdne, ak chcete používať iba potlačenie na základe predpovede.",
+          "rain_gauge_threshold_mm": "Keď dažďomer nameria túto hodnotu alebo vyššiu, program zavlažovania sa automaticky potlačí.",
           "irrigation_switch_entity": "Prepínač, input_boolean alebo automatizácia, ktorá spúšťa váš program zavlažovania. WashWise ho vypne, keď dážď potlačí zavlažovanie, a znova zapne, keď sa podmienky zlepšia."
         }
       },
@@ -178,7 +178,7 @@
           "irrigation_switch_entity": "Prepínač programu zavlažovania"
         },
         "data_description": {
-          "rain_gauge_entity": "Entita snímača hlásiaца namerané zrážky v mm. Nechajte prázdne, ak chcete spoliehať sa iba na predpoveď.",
+          "rain_gauge_entity": "Entita snímača, ktorá hlási namerané zrážky v mm. Nechajte prázdne, ak sa chcete spoliehať iba na predpoveď.",
           "rain_gauge_threshold_mm": "Namerané zrážky rovné alebo vyššie ako táto hodnota automaticky potlačia zavlažovanie.",
           "irrigation_switch_entity": "Prepínač alebo automatizácia, ktorá spúšťa váš program zavlažovania. WashWise ho vypne pri potlačení a znova zapne, keď sa podmienky zlepšia."
         }
@@ -280,7 +280,7 @@
     "bad_condition": {
       "options": {
         "lightning-rainy": "Búrka s dažďom",
-        "rainy": "Dažďovo",
+        "rainy": "Daždivo",
         "pouring": "Silný dážď",
         "snowy": "Sneženie",
         "snowy-rainy": "Sneh s dažďom",
@@ -363,9 +363,9 @@
         }
       },
       "should_wash_status": {
-        "name": "Stav či umývať",
+        "name": "Stav „Treba umyť“",
         "state": {
-          "ok_clear": "Umyte teraz — Jasno a po termíne",
+          "ok_clear": "Umyte teraz — Bez prekážok a po termíne",
           "ok_dirty_now": "Umyte teraz — Dážď práve pomáha",
           "ok_rain": "Umyte teraz — Dážď pomôže",
           "ok_freeze": "Umyte teraz — Mráz pomôže",

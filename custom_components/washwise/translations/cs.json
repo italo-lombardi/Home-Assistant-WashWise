@@ -351,7 +351,7 @@
           "ok_snow": "Ano — Očekává se sníh",
           "ok_wind": "Ano — Očekává se vítr",
           "ok_bad_condition": "Ano — Očekává se špatné počasí",
-          "unknown_clear": "Ne — Žádný déšť v prognóze",
+          "unknown_clear": "Ne — Žádný déšť v předpovědi",
           "no_rain": "Ne — Déšť",
           "no_freeze": "Ne — Mráz",
           "no_snow": "Ne — Sníh",
@@ -373,7 +373,7 @@
           "ok_wind": "Myjte nyní — vítr pomůže",
           "ok_bad_condition": "Myjte nyní — špatné počasí pomáhá",
           "not_due_yet": "Zatím ne — nedávno myto",
-          "unknown_clear": "Není třeba — žádný déšť v prognóze",
+          "unknown_clear": "Není třeba — žádný déšť v předpovědi",
           "no_rain": "Počkejte — přichází déšť",
           "no_freeze": "Počkejte — přichází mráz",
           "no_snow": "Počkejte — přichází sníh",
@@ -455,7 +455,7 @@
         "name": "Naměřené srážky"
       },
       "rain_gauge_threshold_mm": {
-        "name": "Práh srážkoměru"
+        "name": "Prahová hodnota srážkoměru"
       }
     },
     "button": {

@@ -265,7 +265,7 @@
         "rv_camper": "Lakóautó / Lakókocsi",
         "windows_house": "Ház ablakai",
         "laundry": "Ruhamosás",
-        "patio_deck": "Terasz / Fedélzet",
+        "patio_deck": "Terasz / Faterasz",
         "solar_panels": "Napelemek",
         "garden_irrigation": "Kerti öntözés",
         "custom": "Egyéni"
@@ -445,7 +445,7 @@
           "rv_camper": "Lakóautó / Lakókocsi",
           "windows_house": "Ház ablakai",
           "solar_panels": "Napelemek",
-          "patio_deck": "Terasz / Fedélzet",
+          "patio_deck": "Terasz / Faterasz",
           "garden_irrigation": "Kerti öntözés",
           "laundry": "Ruhamosás",
           "custom": "Egyéni"

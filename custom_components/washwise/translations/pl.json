@@ -56,7 +56,7 @@
         "data_description": {
           "rain_gauge_entity": "Wybierz czujnik raportujący zmierzone opady w milimetrach. Gdy zmierzona wartość przekroczy próg opadów, nawadnianie zostanie wstrzymane.",
           "rain_gauge_threshold_mm": "Łączne zmierzone opady (mm), po przekroczeniu których nawadnianie jest uznawane za zbędne i zostaje wstrzymane.",
-          "irrigation_switch_entity": "Encja przełącznika HA włączająca lub wyłączająca program nawadniania. WashWise może wyłączyć ten przełącznik, gdy deszcz jest wystarczający."
+          "irrigation_switch_entity": "Przełącznik, input_boolean lub automatyzacja uruchamiająca program nawadniania. WashWise wyłączy go, gdy deszcz spowoduje wstrzymanie nawadniania, i włączy ponownie, gdy warunki się poprawią."
         }
       },
       "reconfigure": {
@@ -168,7 +168,7 @@
         "data_description": {
           "rain_gauge_entity": "Wybierz czujnik raportujący zmierzone opady w milimetrach. Gdy zmierzona wartość przekroczy próg opadów, nawadnianie zostanie wstrzymane.",
           "rain_gauge_threshold_mm": "Łączne zmierzone opady (mm), po przekroczeniu których nawadnianie jest uznawane za zbędne i zostaje wstrzymane.",
-          "irrigation_switch_entity": "Encja przełącznika HA włączająca lub wyłączająca program nawadniania. WashWise może wyłączyć ten przełącznik, gdy deszcz jest wystarczający."
+          "irrigation_switch_entity": "Przełącznik lub automatyzacja uruchamiająca program nawadniania. WashWise wyłącza go, gdy nawadnianie jest wstrzymane, i włącza ponownie, gdy warunki się poprawią."
         }
       },
       "advanced": {
@@ -205,8 +205,8 @@
       }
     },
     "snooze": {
-      "name": "Odłóż",
-      "description": "Wstrzymuje werdykty WashWise na określoną liczbę godzin. Domyślnie używany jest skonfigurowany domyślny czas wstrzymania (24 godziny, jeśli nie ustawiono).",
+      "name": "Włącz drzemkę",
+      "description": "Włącza drzemkę werdyktów WashWise na określoną liczbę godzin. Domyślnie używany jest skonfigurowany domyślny czas drzemki (24 godziny, jeśli nie ustawiono).",
       "fields": {
         "entry_id": {
           "name": "Konfiguracja",
@@ -218,13 +218,13 @@
         },
         "hours": {
           "name": "Godziny",
-          "description": "Na ile godzin wstrzymać (1-720). Domyślnie używany jest skonfigurowany domyślny czas wstrzymania (24 godziny, jeśli nie ustawiono)."
+          "description": "Na ile godzin włączyć drzemkę (1-720). Domyślnie używany jest skonfigurowany domyślny czas drzemki (24 godziny, jeśli nie ustawiono)."
         }
       }
     },
     "clear_snooze": {
-      "name": "Anuluj wstrzymanie",
-      "description": "Anuluje aktywne wstrzymanie.",
+      "name": "Anuluj drzemkę",
+      "description": "Anuluje aktywną drzemkę.",
       "fields": {
         "entry_id": {
           "name": "Konfiguracja",
@@ -241,7 +241,7 @@
       "description": "Natychmiast włącza lub wyłącza skonfigurowany przełącznik nawadniania. Automatyczna logika nawadniania przy następnym odświeżeniu ponownie zastosuje własny stan.",
       "fields": {
         "entry_id": {
-          "name": "Wpis konfiguracji",
+          "name": "Konfiguracja",
           "description": "Wpis konfiguracji WashWise garden_irrigation, który ma być użyty. Użyj tego pola albo Encji, nie obu naraz."
         },
         "entity_id": {

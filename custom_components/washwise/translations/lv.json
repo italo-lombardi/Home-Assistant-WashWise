@@ -56,7 +56,7 @@
         "data_description": {
           "rain_gauge_entity": "Sensora objekts, kas ziņo par izmērīto nokrišņu daudzumu mm (piemēram, no meteoroloģiskās stacijas pluviometra). Atstājiet tukšu, lai izmantotu tikai prognozes bāzētu apturēšanu.",
           "rain_gauge_threshold_mm": "Kad lietus mērītājs uzrāda šo vai augstāku vērtību, apūdeņošanas programma tiek automātiski apturēta.",
-          "irrigation_switch_entity": "Slēdzis, ievades būla vērtība vai automatizācija, kas startē jūsu apūdeņošanas programmu. WashWise to izslēgs, kad lietus aptur apūdeņošanu, un atkal ieslēgs, kad apstākļi uzlabosies."
+          "irrigation_switch_entity": "Slēdzis, input_boolean vai automatizācija, kas startē jūsu apūdeņošanas programmu. WashWise to izslēgs, kad lietus aptur apūdeņošanu, un atkal ieslēgs, kad apstākļi uzlabosies."
         }
       },
       "reconfigure": {
@@ -261,7 +261,7 @@
         "car": "Automašīna",
         "motorcycle": "Motocikls",
         "bicycle": "Velosipēds",
-        "boat": "Laivu",
+        "boat": "Laiva",
         "rv_camper": "Kemperis / Kempinga auto",
         "windows_house": "Mājas logi",
         "laundry": "Veļas mazgāšana",
@@ -368,7 +368,7 @@
           "ok_clear": "Mazgājiet tagad — tīrs un nokavēts",
           "ok_dirty_now": "Mazgājiet tagad — lietus palīdz",
           "ok_rain": "Mazgājiet tagad — lietus palīdzēs",
-          "ok_freeze": "Mazgājiet tagad — sals palīdzēs",
+          "ok_freeze": "Mazgājiet tagad — sasalšana palīdzēs",
           "ok_snow": "Mazgājiet tagad — sniegs palīdzēs",
           "ok_wind": "Mazgājiet tagad — vējš palīdzēs",
           "ok_bad_condition": "Mazgājiet tagad — slikti laika apstākļi palīdzēs",
@@ -441,7 +441,7 @@
           "car": "Automašīna",
           "motorcycle": "Motocikls",
           "bicycle": "Velosipēds",
-          "boat": "Laivu",
+          "boat": "Laiva",
           "rv_camper": "Kemperis / Kempinga auto",
           "windows_house": "Mājas logi",
           "solar_panels": "Saules paneļi",

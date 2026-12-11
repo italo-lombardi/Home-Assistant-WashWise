@@ -23,7 +23,7 @@
         "title": "Seuils personnalisés",
         "description": "Remplacez les valeurs par défaut livrées avec la catégorie choisie. Ces valeurs déterminent quels jours de prévision bloquent un lavage et comment le score est calculé.",
         "data": {
-          "days": "Horizon de prévision (jours)",
+          "days": "Horizon de prévision (créneaux)",
           "precip_threshold_mm": "Seuil de précipitations (mm)",
           "freeze_check": "Bloquer en cas de températures de gel",
           "forecast_type": "Type de prévision",
@@ -34,10 +34,10 @@
           "wind_threshold_kmh": "Vitesse maximale du vent (km/h)"
         },
         "data_description": {
-          "days": "Nombre de jours de prévision à anticiper, aujourd'hui inclus. Des horizons plus longs détectent plus d'aléas mais produisent des verdicts plus prudents.",
+          "days": "Nombre de créneaux de prévision à analyser. Avec une prévision quotidienne, chaque créneau = 1 jour ; avec une prévision horaire, chaque créneau = 1 heure. Des valeurs plus élevées détectent plus d'aléas météo mais produisent des verdicts plus prudents.",
           "precip_threshold_mm": "Toute précipitation quotidienne totale supérieure à cette valeur bloque le lavage. Des valeurs plus basses (0,1) sont plus strictes ; des valeurs plus élevées (1,0) tolèrent une bruine légère.",
           "freeze_check": "Si activé, un jour de prévision dont la température franchit 0 °C bloque le lavage afin d'éviter que l'eau ne gèle sur la surface.",
-          "forecast_type": "Quotidien utilise une entrée par jour ; Horaire agrège les N×24 prochaines entrées horaires. L'horaire est plus précis mais nécessite que la source expose des données horaires.",
+          "forecast_type": "Quotidien utilise une entrée par jour ; Horaire utilise une entrée par heure. L'horaire est plus précis mais nécessite que la source expose des données horaires.",
           "bad_conditions": "Codes de conditions météo qui bloquent le lavage lorsqu'ils apparaissent dans la prévision ou comme condition actuelle.",
           "precip_weight": "Nombre de points retirés du score de 0 à 100 en fonction de la pluie prévue. Une valeur plus élevée pénalise plus fortement les jours pluvieux.",
           "freeze_weight": "Nombre de points retirés du score de 0 à 100 par un jour de gel. Mettez 0 pour ignorer le gel dans le calcul du score tout en bloquant le verdict.",
@@ -117,7 +117,7 @@
         "title": "Seuils",
         "description": "Remplacez les valeurs par défaut livrées avec la catégorie choisie.",
         "data": {
-          "days": "Horizon de prévision (jours)",
+          "days": "Horizon de prévision (créneaux)",
           "precip_threshold_mm": "Seuil de précipitations (mm)",
           "freeze_check": "Bloquer en cas de températures de gel",
           "forecast_type": "Type de prévision",
@@ -125,10 +125,10 @@
           "should_wash_min_days": "Nombre minimal de jours depuis le dernier lavage"
         },
         "data_description": {
-          "days": "Nombre de jours de prévision à anticiper, aujourd'hui inclus.",
+          "days": "Nombre de créneaux de prévision à analyser. Avec une prévision quotidienne, chaque créneau = 1 jour ; avec une prévision horaire, chaque créneau = 1 heure.",
           "precip_threshold_mm": "Toute précipitation quotidienne totale supérieure à cette valeur bloque le lavage.",
           "freeze_check": "Si activé, un jour de prévision dont la température franchit 0 °C bloque le lavage.",
-          "forecast_type": "Quotidien utilise une entrée par jour ; Horaire agrège les entrées horaires lorsqu'elles sont prises en charge.",
+          "forecast_type": "Quotidien utilise une entrée par jour ; Horaire utilise une entrée par heure. L'horaire est plus précis mais nécessite que la source expose des données horaires.",
           "wind_threshold_kmh": "Laissez vide pour désactiver. Un jour de prévision plus venteux que cette valeur bloque le lavage.",
           "should_wash_min_days": "N'active « Lavage recommandé » que lorsqu'au moins ce nombre de jours entiers se sont écoulés depuis le dernier lavage enregistré. 0 désactive ce filtre, de sorte que « Lavage recommandé » reflète « Lavage possible ». Une entrée jamais lavée est considérée comme en retard."
         }
@@ -363,7 +363,7 @@
         }
       },
       "should_wash_status": {
-        "name": "Statut de nécessité de lavage",
+        "name": "Statut de lavage recommandé",
         "state": {
           "ok_clear": "Laver maintenant — dégagé et en retard",
           "ok_dirty_now": "Laver maintenant — la pluie actuelle aide",

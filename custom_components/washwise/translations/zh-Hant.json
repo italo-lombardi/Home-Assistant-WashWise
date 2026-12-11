@@ -55,7 +55,7 @@
         },
         "data_description": {
           "rain_gauge_entity": "回報實測降雨量（毫米）的感測器實體（例如來自氣象站雨量計）。留空則僅使用預報抑制。",
-          "rain_gauge_threshold_mm": "當雨量計讀數達到或超過此值時，灌溉程式將自動暫停。",
+          "rain_gauge_threshold_mm": "當雨量計讀數達到或超過此值時，灌溉程式將自動被抑制。",
           "irrigation_switch_entity": "啟動灌溉程式的開關、input_boolean 或自動化。當降雨抑制灌溉時，WashWise 會將其關閉；當條件恢復正常時再重新開啟。"
         }
       },
@@ -179,7 +179,7 @@
         },
         "data_description": {
           "rain_gauge_entity": "回報實測降雨量（毫米）的感測器實體。留空則僅依賴預報。",
-          "rain_gauge_threshold_mm": "實測降雨量達到或超過此值時，將自動暫停灌溉。",
+          "rain_gauge_threshold_mm": "實測降雨量達到或超過此值時，將自動抑制灌溉。",
           "irrigation_switch_entity": "啟動灌溉程式的開關或自動化。被抑制時 WashWise 將其關閉，條件恢復正常後再重新開啟。"
         }
       }
@@ -309,7 +309,7 @@
         "name": "預報結凍風險"
       },
       "irrigation_suppressed": {
-        "name": "灌溉已暫停"
+        "name": "灌溉已被抑制"
       },
       "forecast_blocks_irrigation": {
         "name": "預報封鎖灌溉"

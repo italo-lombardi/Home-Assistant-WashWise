@@ -47,7 +47,7 @@
       },
       "irrigation": {
         "title": "Vanningsinnstillinger",
-        "description": "Konfigurer regnmåleren og bryteren for hageanleggsprogrammet til rådgiveren Havevanning.",
+        "description": "Konfigurer regnmåleren og bryteren for vanningsprogrammet til rådgiveren Havevanning.",
         "data": {
           "rain_gauge_entity": "Regnmålersensor",
           "rain_gauge_threshold_mm": "Regnterskel (mm)",
@@ -56,7 +56,7 @@
         "data_description": {
           "rain_gauge_entity": "Velg sensoren som måler faktisk nedbør. Brukes til å avgjøre om det allerede har falt nok regn til å hoppe over vanning.",
           "rain_gauge_threshold_mm": "Nedbørsmengde (i mm) målt av regnmåleren som kreves for å undertrykke vanning. Vanning hoppes over når målt nedbør overskrider denne terskelen.",
-          "irrigation_switch_entity": "Bryteren som aktiverer eller deaktiverer vanningsprogrammet. WashWise vil slå den av når regnterskelen er nådd."
+          "irrigation_switch_entity": "Bryteren, input_boolean eller automasjonen som starter vanningsprogrammet ditt. WashWise slår den av når regn undertrykker vanning, og på igjen når forholdene er klare."
         }
       },
       "reconfigure": {
@@ -159,7 +159,7 @@
       },
       "irrigation": {
         "title": "Vanningsinnstillinger",
-        "description": "Konfigurer regnmåleren og bryteren for hageanleggsprogrammet til rådgiveren Havevanning.",
+        "description": "Konfigurer regnmålersensoren og bryteren for vanningsprogrammet.",
         "data": {
           "rain_gauge_entity": "Regnmålersensor",
           "rain_gauge_threshold_mm": "Regnterskel (mm)",
@@ -168,7 +168,7 @@
         "data_description": {
           "rain_gauge_entity": "Velg sensoren som måler faktisk nedbør. Brukes til å avgjøre om det allerede har falt nok regn til å hoppe over vanning.",
           "rain_gauge_threshold_mm": "Nedbørsmengde (i mm) målt av regnmåleren som kreves for å undertrykke vanning. Vanning hoppes over når målt nedbør overskrider denne terskelen.",
-          "irrigation_switch_entity": "Bryteren som aktiverer eller deaktiverer vanningsprogrammet. WashWise vil slå den av når regnterskelen er nådd."
+          "irrigation_switch_entity": "Bryteren eller automasjonen som starter vanningsprogrammet ditt. WashWise slår den av når vanning undertrykkes, og på igjen når forholdene er klare."
         }
       },
       "advanced": {
@@ -205,8 +205,8 @@
       }
     },
     "snooze": {
-      "name": "Sett på pause",
-      "description": "Pauser WashWise-vurderinger i et antall timer. Standard er den konfigurerte standardpausen (24 timer hvis ikke angitt).",
+      "name": "Slumre",
+      "description": "Slumrer WashWise-avgjørelser i et antall timer. Standard er den konfigurerte slumrevarigheten (24 timer hvis ikke angitt).",
       "fields": {
         "entry_id": {
           "name": "Konfigurasjon",
@@ -218,13 +218,13 @@
         },
         "hours": {
           "name": "Timer",
-          "description": "Hvor mange timer pausen skal vare (1–720). Standard er den konfigurerte standardpausen (24 timer hvis ikke angitt)."
+          "description": "Hvor mange timer slumringen skal vare (1–720). Standard er den konfigurerte slumrevarigheten (24 timer hvis ikke angitt)."
         }
       }
     },
     "clear_snooze": {
-      "name": "Fjern pause",
-      "description": "Avbryter den aktive pausen.",
+      "name": "Fjern slumring",
+      "description": "Avbryter den aktive slumringen.",
       "fields": {
         "entry_id": {
           "name": "Konfigurasjon",
@@ -241,7 +241,7 @@
       "description": "Slå den konfigurerte vanningsbryteren på eller av nå. Den automatiske vanningslogikken gjenoppretter sin egen tilstand ved neste oppdatering.",
       "fields": {
         "entry_id": {
-          "name": "Konfigurasjonsoppføring",
+          "name": "Konfigurasjon",
           "description": "WashWise garden_irrigation-konfigurasjonsoppføring som skal brukes. Bruk enten denne eller Entitet, ikke begge."
         },
         "entity_id": {
@@ -453,7 +453,7 @@
           "laundry": "Klesvask",
           "solar_panels": "Solcellepaneler",
           "patio_deck": "Terrasse",
-          "garden_irrigation": "Hagevanningsanlegg",
+          "garden_irrigation": "Havevanning",
           "custom": "Egendefinert"
         }
       }
@@ -463,7 +463,7 @@
         "name": "Merk som vasket"
       },
       "mark_irrigated": {
-        "name": "Marker som vannet"
+        "name": "Merk som vannet"
       }
     }
   },

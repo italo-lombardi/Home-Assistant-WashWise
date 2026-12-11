@@ -23,7 +23,7 @@
         "title": "Umbrales personalizados",
         "description": "Anula los valores predeterminados que vienen con la categoría elegida. Estos valores controlan qué días de la previsión bloquean un lavado y cómo se calcula la puntuación.",
         "data": {
-          "days": "Horizonte de previsión (días)",
+          "days": "Horizonte de previsión (intervalos)",
           "precip_threshold_mm": "Umbral de precipitación (mm)",
           "freeze_check": "Bloquear con temperaturas bajo cero",
           "forecast_type": "Tipo de previsión",
@@ -34,10 +34,10 @@
           "wind_threshold_kmh": "Velocidad máxima del viento (km/h)"
         },
         "data_description": {
-          "days": "Cuántos días de previsión mirar hacia adelante, incluido hoy. Los horizontes más amplios captan más fenómenos meteorológicos, pero producen veredictos más conservadores.",
+          "days": "Número de intervalos de previsión que se analizan. Con previsión diaria cada intervalo = 1 día; con horaria cada intervalo = 1 hora. Los valores más altos captan más fenómenos meteorológicos, pero producen veredictos más conservadores.",
           "precip_threshold_mm": "La precipitación total diaria por encima de este valor bloquea el lavado. Los valores más bajos (0,1) son más estrictos; los más altos (1,0) toleran lloviznas ligeras.",
           "freeze_check": "Cuando está activado, un día de previsión cuya temperatura cruce los 0 °C bloquea el lavado para evitar que el agua se congele sobre la superficie.",
-          "forecast_type": "Diaria usa una entrada por día; Horaria agrupa las próximas N×24 entradas horarias. Horaria es más precisa, pero requiere que la fuente exponga datos horarios.",
+          "forecast_type": "Diaria usa una entrada por día; Horaria usa una entrada por hora. Horaria es más precisa, pero requiere que la fuente exponga datos horarios.",
           "bad_conditions": "Códigos de condición meteorológica que bloquean el lavado cuando aparecen en la previsión o como condición actual.",
           "precip_weight": "Cuánto resta a la puntuación de 0–100 la lluvia en la previsión. Un valor más alto penaliza los días lluviosos de forma más agresiva.",
           "freeze_weight": "Cuánto resta a la puntuación de 0–100 un día de heladas. Ponlo a 0 para ignorar las heladas en la puntuación, pero seguir bloqueando el veredicto.",
@@ -117,7 +117,7 @@
         "title": "Umbrales",
         "description": "Anula los valores predeterminados que vienen con la categoría elegida.",
         "data": {
-          "days": "Horizonte de previsión (días)",
+          "days": "Horizonte de previsión (intervalos)",
           "precip_threshold_mm": "Umbral de precipitación (mm)",
           "freeze_check": "Bloquear con temperaturas bajo cero",
           "forecast_type": "Tipo de previsión",
@@ -125,10 +125,10 @@
           "should_wash_min_days": "Días mínimos desde el último lavado"
         },
         "data_description": {
-          "days": "Cuántos días de previsión mirar hacia adelante, incluido hoy.",
+          "days": "Número de intervalos de previsión que se analizan. Con previsión diaria cada intervalo = 1 día; con horaria cada intervalo = 1 hora.",
           "precip_threshold_mm": "La precipitación total diaria por encima de este valor bloquea el lavado.",
           "freeze_check": "Cuando está activado, un día de previsión cuya temperatura cruce los 0 °C bloquea el lavado.",
-          "forecast_type": "Diaria usa una entrada por día; Horaria agrupa las entradas horarias cuando son compatibles.",
+          "forecast_type": "Diaria usa una entrada por día; Horaria usa una entrada por hora. Horaria es más precisa, pero requiere que la fuente exponga datos horarios.",
           "wind_threshold_kmh": "Déjalo en blanco para desactivarlo. Un día de la previsión con más viento que este valor bloquea el lavado.",
           "should_wash_min_days": "Activa «Conviene lavar» solo cuando hayan pasado al menos estos días completos desde el último lavado registrado. 0 desactiva esta condición, por lo que «Conviene lavar» coincide con «Apto para lavar». Una entrada que nunca se ha lavado cuenta como pendiente."
         }
@@ -312,10 +312,10 @@
         "name": "Riego suprimido"
       },
       "forecast_blocks_irrigation": {
-        "name": "Pronóstico bloquea el riego"
+        "name": "La previsión bloquea el riego"
       },
       "irrigation_switch_state": {
-        "name": "Estado interruptor de riego"
+        "name": "Estado del interruptor de riego"
       },
       "should_wash": {
         "name": "Conviene lavar"

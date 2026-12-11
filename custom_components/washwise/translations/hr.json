@@ -415,16 +415,16 @@
         "name": "Analizirani sati"
       },
       "precip_total_mm": {
-        "name": "Ukupne prognozovane oborine"
+        "name": "Ukupne prognozirane oborine"
       },
       "worst_condition": {
-        "name": "Najteži prognozovani uvjet"
+        "name": "Najteži prognozirani uvjet"
       },
       "min_temp": {
-        "name": "Minimalna prognozovana temperatura"
+        "name": "Minimalna prognozirana temperatura"
       },
       "max_temp": {
-        "name": "Maksimalna prognozovana temperatura"
+        "name": "Maksimalna prognozirana temperatura"
       },
       "primary_provider_uptime": {
         "name": "Dostupnost primarnog davatelja"

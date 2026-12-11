@@ -23,7 +23,7 @@
         "title": "Soglie personalizzate",
         "description": "Sovrascrivi i valori predefiniti della categoria scelta. Questi valori controllano quali giorni di previsione bloccano un lavaggio e come viene calcolato il punteggio.",
         "data": {
-          "days": "Orizzonte di previsione (giorni)",
+          "days": "Orizzonte di previsione (intervalli)",
           "precip_threshold_mm": "Soglia di precipitazione (mm)",
           "freeze_check": "Blocca con temperature sotto zero",
           "forecast_type": "Tipo di previsione",
@@ -34,10 +34,10 @@
           "wind_threshold_kmh": "Velocità max del vento (km/h)"
         },
         "data_description": {
-          "days": "Quanti giorni di previsione considerare in avanti, incluso oggi. Orizzonti più ampi rilevano più condizioni meteo ma producono verdetti più conservativi.",
+          "days": "Numero di intervalli di previsione da analizzare. Con la previsione giornaliera ogni intervallo = 1 giorno; con quella oraria ogni intervallo = 1 ora. Valori più alti rilevano più condizioni meteo ma producono verdetti più conservativi.",
           "precip_threshold_mm": "Una precipitazione totale giornaliera superiore a questo valore blocca il lavaggio. Valori più bassi (0,1) sono più rigorosi, valori più alti (1,0) tollerano una pioggia leggera.",
           "freeze_check": "Quando attivo, un giorno di previsione la cui temperatura scende sotto 0 °C blocca il lavaggio per evitare il congelamento dell'acqua sulla superficie.",
-          "forecast_type": "Giornaliero usa una voce per giorno; Orario aggrega le successive N×24 voci orarie. Orario è più preciso ma richiede che la sorgente esponga dati orari.",
+          "forecast_type": "Giornaliero usa una voce per giorno; Orario usa una voce per ora. Orario è più preciso ma richiede che la sorgente esponga dati orari.",
           "bad_conditions": "Codici di condizioni meteo che bloccano il lavaggio quando appaiono nelle previsioni o come condizione attuale.",
           "precip_weight": "Quanto la pioggia nelle previsioni sottrae dal punteggio 0–100. Un valore più alto penalizza più severamente le giornate piovose.",
           "freeze_weight": "Quanto un giorno di gelo sottrae dal punteggio 0–100. Imposta a 0 per ignorare il gelo nel punteggio pur continuando a bloccare il verdetto.",
@@ -56,7 +56,7 @@
         "data_description": {
           "rain_gauge_entity": "Un'entità sensore che riporta le precipitazioni misurate in mm (ad esempio da un pluviometro di una stazione meteo). Lascia vuoto per usare solo la soppressione basata sulle previsioni.",
           "rain_gauge_threshold_mm": "Quando il pluviometro raggiunge o supera questo valore, il programma di irrigazione viene soppresso automaticamente.",
-          "irrigation_switch_entity": "Lo switch, input_boolean o automazione che avvia il programma di irrigazione. WashWise lo disattiverà quando la pioggia sopprime l'irrigazione e lo riattiversà quando le condizioni migliorano."
+          "irrigation_switch_entity": "Lo switch, input_boolean o automazione che avvia il programma di irrigazione. WashWise lo disattiverà quando la pioggia sopprime l'irrigazione e lo riattiverà quando le condizioni migliorano."
         }
       },
       "reconfigure": {
@@ -117,7 +117,7 @@
         "title": "Soglie",
         "description": "Sovrascrivi i valori predefiniti della categoria scelta.",
         "data": {
-          "days": "Orizzonte di previsione (giorni)",
+          "days": "Orizzonte di previsione (intervalli)",
           "precip_threshold_mm": "Soglia di precipitazione (mm)",
           "freeze_check": "Blocca con temperature sotto zero",
           "forecast_type": "Tipo di previsione",
@@ -125,10 +125,10 @@
           "should_wash_min_days": "Giorni minimi dall'ultimo lavaggio"
         },
         "data_description": {
-          "days": "Quanti giorni di previsione considerare in avanti, incluso oggi.",
+          "days": "Numero di intervalli di previsione da analizzare. Con la previsione giornaliera ogni intervallo = 1 giorno; con quella oraria ogni intervallo = 1 ora.",
           "precip_threshold_mm": "Una precipitazione totale giornaliera superiore a questo valore blocca il lavaggio.",
           "freeze_check": "Quando attivo, un giorno di previsione la cui temperatura scende sotto 0 °C blocca il lavaggio.",
-          "forecast_type": "Giornaliero usa una voce per giorno; Orario aggrega le voci orarie quando supportate.",
+          "forecast_type": "Giornaliero usa una voce per giorno; Orario usa una voce per ora. Orario è più preciso ma richiede che la sorgente esponga dati orari.",
           "wind_threshold_kmh": "Lascia vuoto per disabilitare. Un giorno di previsione più ventoso di questo valore blocca il lavaggio.",
           "should_wash_min_days": "Attiva 'Da lavare' solo quando sono trascorsi almeno questi giorni interi dall'ultimo lavaggio registrato. 0 disabilita il vincolo, così 'Da lavare' rispecchia 'Si può lavare'. Una voce mai lavata è considerata in ritardo."
         }
@@ -180,7 +180,7 @@
         "data_description": {
           "rain_gauge_entity": "Un'entità sensore che riporta le precipitazioni misurate in mm. Lascia vuoto per affidarsi solo alle previsioni.",
           "rain_gauge_threshold_mm": "Le precipitazioni misurate pari o superiori a questo valore sopprimono automaticamente l'irrigazione.",
-          "irrigation_switch_entity": "Lo switch o l'automazione che avvia il programma di irrigazione. WashWise lo disattiverà quando l'irrigazione è soppressa e lo riattiversà quando le condizioni migliorano."
+          "irrigation_switch_entity": "Lo switch o l'automazione che avvia il programma di irrigazione. WashWise lo disattiverà quando l'irrigazione è soppressa e lo riattiverà quando le condizioni migliorano."
         }
       }
     }
@@ -430,7 +430,7 @@
         "name": "Disponibilità sorgente primaria"
       },
       "snooze_remaining": {
-        "name": "Posticipo rimanente"
+        "name": "Pausa rimanente"
       },
       "day_score": {
         "name": "Punteggio giorno {day}"
@@ -453,7 +453,7 @@
           "laundry": "Bucato",
           "solar_panels": "Pannelli solari",
           "patio_deck": "Terrazza",
-          "garden_irrigation": "Irrigazione del giardino",
+          "garden_irrigation": "Irrigazione giardino",
           "custom": "Personalizzata"
         }
       }

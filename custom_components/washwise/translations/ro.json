@@ -55,7 +55,7 @@
         },
         "data_description": {
           "rain_gauge_entity": "O entitate senzor care raportează precipitațiile măsurate în mm (de ex. de la un pluviometru al unei stații meteo). Lăsați gol pentru a folosi doar suprimarea bazată pe prognoză.",
-          "rain_gauge_threshold_mm": "Când pluviometrul indică această valoare sau mai mult, programul de irigare este suprimate automat.",
+          "rain_gauge_threshold_mm": "Când pluviometrul indică această valoare sau mai mult, programul de irigare este suprimat automat.",
           "irrigation_switch_entity": "Comutatorul, input_boolean sau automatizarea care pornește programul de irigare. WashWise îl va opri când ploaia suprimă irigarea și îl va reporni când condițiile se ameliorează."
         }
       },
@@ -180,7 +180,7 @@
         "data_description": {
           "rain_gauge_entity": "O entitate senzor care raportează precipitațiile măsurate în mm. Lăsați gol pentru a se baza doar pe prognoză.",
           "rain_gauge_threshold_mm": "Precipitațiile măsurate la sau peste această valoare suprimă irigarea automat.",
-          "irrigation_switch_entity": "Comutatorul sau automatizarea care pornește programul de irigare. WashWise îl oprește când este suprimate și îl repornește când condițiile se ameliorează."
+          "irrigation_switch_entity": "Comutatorul sau automatizarea care pornește programul de irigare. WashWise îl oprește când irigarea este suprimată și îl repornește când condițiile se ameliorează."
         }
       }
     }

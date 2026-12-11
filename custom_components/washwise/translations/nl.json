@@ -54,9 +54,9 @@
           "irrigation_switch_entity": "Schakelaar irrigatieprogramma"
         },
         "data_description": {
-          "rain_gauge_entity": "Selecteer de sensor die de gemeten neerslag in millimeter rapporteert. Wanneer de gemeten waarde de regendrempel overschrijdt, wordt beregening onderdrukt.",
-          "rain_gauge_threshold_mm": "Totale gemeten neerslag (mm) waarboven beregening als onnodig wordt beschouwd en wordt onderdrukt.",
-          "irrigation_switch_entity": "De HA-schakelaarentiteit die het irrigatieprogramma in- of uitschakelt. WashWise kan deze schakelaar uitschakelen wanneer regen voldoende is."
+          "rain_gauge_entity": "Selecteer de sensor die de gemeten neerslag in millimeter rapporteert. Wanneer de gemeten waarde de regendrempel overschrijdt, wordt irrigatie onderdrukt.",
+          "rain_gauge_threshold_mm": "Totale gemeten neerslag (mm) waarboven irrigatie als onnodig wordt beschouwd en wordt onderdrukt.",
+          "irrigation_switch_entity": "De schakelaar, input_boolean of automatisering die je irrigatieprogramma start. WashWise schakelt deze uit wanneer regen irrigatie onderdrukt en weer in wanneer de omstandigheden gunstig zijn."
         }
       },
       "reconfigure": {
@@ -166,20 +166,20 @@
           "irrigation_switch_entity": "Schakelaar irrigatieprogramma"
         },
         "data_description": {
-          "rain_gauge_entity": "Selecteer de sensor die de gemeten neerslag in millimeter rapporteert. Wanneer de gemeten waarde de regendrempel overschrijdt, wordt beregening onderdrukt.",
-          "rain_gauge_threshold_mm": "Totale gemeten neerslag (mm) waarboven beregening als onnodig wordt beschouwd en wordt onderdrukt.",
-          "irrigation_switch_entity": "De HA-schakelaarentiteit die het irrigatieprogramma in- of uitschakelt. WashWise kan deze schakelaar uitschakelen wanneer regen voldoende is."
+          "rain_gauge_entity": "Selecteer de sensor die de gemeten neerslag in millimeter rapporteert. Wanneer de gemeten waarde de regendrempel overschrijdt, wordt irrigatie onderdrukt.",
+          "rain_gauge_threshold_mm": "Totale gemeten neerslag (mm) waarboven irrigatie als onnodig wordt beschouwd en wordt onderdrukt.",
+          "irrigation_switch_entity": "De schakelaar of automatisering die je irrigatieprogramma start. WashWise schakelt deze uit wanneer irrigatie wordt onderdrukt en weer in wanneer de omstandigheden gunstig zijn."
         }
       },
       "advanced": {
         "title": "Geavanceerd",
         "description": "Minder gebruikte instellingen.",
         "data": {
-          "snooze_default_hours": "Standaardduur sluimeren (uren)",
+          "snooze_default_hours": "Standaardduur uitstel (uren)",
           "temperature_unit": "Temperatuureenheid"
         },
         "data_description": {
-          "snooze_default_hours": "Standaardduur die wordt toegepast wanneer de sluimer-service zonder expliciete duur wordt aangeroepen.",
+          "snooze_default_hours": "Standaardduur die wordt toegepast wanneer de service Uitstellen zonder expliciete duur wordt aangeroepen.",
           "temperature_unit": "Terugvaleenheid voor voorspellingstemperaturen, alleen gebruikt wanneer de weerentiteit geen eigen eenheid meldt. Een door de entiteit gemelde eenheid heeft altijd voorrang. Auto gebruikt de systeemeenheid van Home Assistant."
         }
       }
@@ -206,7 +206,7 @@
     },
     "snooze": {
       "name": "Uitstellen",
-      "description": "Pauzeert WashWise-uitspraken gedurende een aantal uren. Valt terug op de geconfigureerde standaard uitsteltijd (24 uur indien niet ingesteld).",
+      "description": "Stelt WashWise-oordelen uit gedurende een aantal uren. Valt terug op de geconfigureerde standaard uitsteltijd (24 uur indien niet ingesteld).",
       "fields": {
         "entry_id": {
           "name": "Configuratie",
@@ -241,7 +241,7 @@
       "description": "Schakel de geconfigureerde irrigatieschakelaar nu in of uit. De automatische irrigatielogica past bij de volgende verversing opnieuw haar eigen status toe.",
       "fields": {
         "entry_id": {
-          "name": "Configuratie-item",
+          "name": "Configuratie",
           "description": "Te gebruiken WashWise garden_irrigation-configuratie-invoer. Gebruik deze of Entiteit, niet beide."
         },
         "entity_id": {
@@ -309,13 +309,13 @@
         "name": "Vriesrisico in voorspelling"
       },
       "irrigation_suppressed": {
-        "name": "Beregening onderdrukt"
+        "name": "Irrigatie onderdrukt"
       },
       "forecast_blocks_irrigation": {
-        "name": "Voorspelling blokkeert beregening"
+        "name": "Voorspelling blokkeert irrigatie"
       },
       "irrigation_switch_state": {
-        "name": "Status beregeningsschakelaar"
+        "name": "Status irrigatieschakelaar"
       },
       "should_wash": {
         "name": "Moet wassen"
@@ -337,7 +337,7 @@
           "bad_current_condition": "Slecht actueel weer",
           "dirty_now": "Het regent nu — natuurlijke reiniging",
           "no_data": "Geen voorspellingsgegevens",
-          "snoozed": "Gesluimerd",
+          "snoozed": "Uitgesteld",
           "unavailable": "Niet beschikbaar"
         }
       },
@@ -359,7 +359,7 @@
           "no_bad_condition": "Nee — Slecht weer",
           "no_bad_current_condition": "Nee — Slecht actueel weer",
           "no_data": "Nee — Geen voorspellingsgegevens",
-          "snoozed": "Gesluimerd"
+          "snoozed": "Uitgesteld"
         }
       },
       "should_wash_status": {
@@ -387,7 +387,7 @@
           "recent_no_bad_condition": "Wacht — slecht weer op komst, recent gewassen",
           "recent_no_bad_current_condition": "Wacht — slecht actueel weer, recent gewassen",
           "no_data": "Geen voorspellingsgegevens",
-          "snoozed": "Gesluimerd"
+          "snoozed": "Uitgesteld"
         }
       },
       "days_until_wash": {
@@ -430,7 +430,7 @@
         "name": "Beschikbaarheid primaire provider"
       },
       "snooze_remaining": {
-        "name": "Resterende sluimertijd"
+        "name": "Resterende uitsteltijd"
       },
       "day_score": {
         "name": "Score dag {day}"
@@ -453,14 +453,14 @@
           "laundry": "Was",
           "solar_panels": "Zonnepanelen",
           "patio_deck": "Terras",
-          "garden_irrigation": "Tuinberegening",
+          "garden_irrigation": "Tuinirrigatie",
           "custom": "Aangepast"
         }
       }
     },
     "button": {
       "mark_washed": {
-        "name": "Markeren als gewassen"
+        "name": "Markeer als gewassen"
       },
       "mark_irrigated": {
         "name": "Markeer als bewaterd"
