@@ -79,7 +79,9 @@ poll** as `verdict_changed`.
 (`prev is None`) never fires any event — there is no prior verdict to have
 changed from. `_last_decision` is **not** restored across restarts, so this
 prevents every HA restart from re-firing edges (and double-triggering
-automations) on an unchanged verdict.
+automations) on an unchanged verdict. A changed option also reloads the entry,
+so it too starts with a silent first decision (e.g. lowering `min_days` to `0`
+flips `should_wash` to on without firing `should_wash_on`).
 
 > **Named triggers flatten the payload.** Consumed as a named trigger
 > (`trigger.py` platform: `washwise.verdict_changed`, `washwise.can_wash_on`, …),
@@ -148,6 +150,13 @@ compute(current, forecast, thresholds, invert=False):
   5. days_until_wash = (first non-blocking day − today).days, else None
 ```
 
+**Score vs verdict.** Penalties are summed across the whole horizon and the
+total is clamped at 0. Any precipitation above 0 costs
+`precip_weight × min(1, precip / precip_threshold)` for its day — even when the
+amount stays at or below the cutoff and does not block — so several days of
+small amounts can read `can_wash=True` / `clear` with a low (even 0) score. The
+score is diagnostic; `can_wash` never depends on it.
+
 **Freeze carry-forward.** The freeze check carries the previous day's
 temperature forward as `temp_check` for the next iteration, **preferring
 `temp_max`** and falling back to `temp_min` (so a day that thawed via its high
@@ -205,7 +214,10 @@ should_wash = can_wash AND (
   overdue — the days-side is True, so a fresh install behaves exactly like
   `can_wash`.
 - `days_since_last_wash` comes from the wash log (`mark_washed` button /
-  service writes a timestamp to storage).
+  service writes a timestamp to storage). It counts whole **elapsed 24-hour
+  periods** since the last recorded wash (timezone-independent), not calendar
+  days — with `min_days = 1` the gate opens 24 h after the wash, at the same
+  time of day. `days_until_wash`, by contrast, counts local calendar dates.
 - Pressing **mark_washed** does **not** change the weather verdict (`can_wash`),
   but it **does** recompute `should_wash` immediately and fires
   `washwise_should_wash_off` if the fresh wash pushes days-since below
@@ -348,12 +360,12 @@ This section is the **authoritative allowlist** for the smoke health check: an e
 | `reason` | | str (enum) | decision is None | pre-first-decision only |
 | `wash_status` | | str (enum) | — (falls back to `no_data`) | **never None** |
 | `should_wash_status` | | str (enum) | — (falls back to `no_data`) | **never None** |
-| `days_until_wash` | `days_until_possible_wash` | int (days) | decision is None, **or** `decision.days_until_wash` is None (no future wash window: washable now, or every analyzed day blocked, or inverted with no rain) | ✅ **nullable** |
+| `days_until_wash` | `days_until_possible_wash` | int (days) | decision is None, **or** `decision.days_until_wash` is None (no wash window: snoozed, every analyzed day blocked, or inverted with no rain). A day that is washable today reads `0`, not unknown | ✅ **nullable** |
 | `days_since_wash` | `days_since_last_wash` | int (days) | **no wash ever logged** | ✅ **nullable** |
 | `last_washed` | | datetime | **wash log empty / no timestamp** | ✅ **nullable** |
 | `wash_count_30d` | `wash_count_30_days` | int | store not ready | pre-ready only |
 | `active_provider` | | str | `active_provider_label` is None | transient |
-| `last_update` | | datetime | `last_update_success_time` is None | pre-first-success |
+| `last_update` | | datetime | `last_update_success_time` is None — never once entities exist: the first verdict stamps it, and a failed first refresh creates no entities | effectively never |
 | `days_analyzed` / `hours_analyzed` | | int | decision is None | pre-first-decision only |
 | `precip_total_mm` | `forecast_rainfall_total` | float (mm) | decision None **or no precip values** in horizon | ✅ **nullable** |
 | `worst_condition` | `most_severe_forecast_condition` | str | decision None **or no bad-severity condition** in horizon (benign forecast) | ✅ **nullable** |
@@ -364,7 +376,7 @@ This section is the **authoritative allowlist** for the smoke health check: an e
 | `category` | | str | `CONF_CATEGORY` absent from `entry.data` | effectively never (always set) |
 | `day_{i+1}_score` | (placeholder resolves to `day_1_score`, …) | int (%) | decision None **or day index ≥ horizon length** | ✅ **nullable** (short horizon) |
 | `measured_rain_mm` | `measured_rainfall` | float (mm) | `coordinator.measured_rain_mm` is None (no rain gauge) | ✅ **nullable** |
-| `rain_gauge_threshold_mm` | `rain_gauge_threshold` | float (mm) | `coordinator.rain_gauge_threshold_mm` is None (no rain gauge) | ✅ **nullable** |
+| `rain_gauge_threshold_mm` | `rain_gauge_threshold` | float (mm) | `coordinator.rain_gauge_threshold_mm` is None — only before the first decision (garden entries always have a threshold: the configured value or the 5 mm default; the gauge itself is optional) | pre-first-decision only |
 
 
 ### 8.2 Binary sensors
@@ -387,7 +399,7 @@ Entity_id suffixes: `can_wash`, `should_wash`, `irrigation_suppressed`, `forecas
 |---|---|
 | `mark_washed` / `mark_irrigated` | Action-only (no state). Press triggers the corresponding coordinator action. NB: `mark_irrigated` exists as a **button key** only — there is no service of that name (§7). |
 
-> **Smoke-check rule of thumb** (entity_id **suffix** forms — the live match target): the ✅-nullable set — `days_since_last_wash`, `last_washed`, `forecast_rainfall_total`, `most_severe_forecast_condition`, `minimum_forecast_temperature`, `maximum_forecast_temperature`, `primary_provider_uptime`, `snooze_remaining`, `days_until_possible_wash`, `day_*_score`, `day_*_ok`, `measured_rainfall`, `rain_gauge_threshold`, `irrigation_switch_state` — may read `unknown` in a healthy install. Everything else reading `unknown` after the first successful poll is a fault.
+> **Smoke-check rule of thumb** (entity_id **suffix** forms — the live match target): the ✅-nullable set — `days_since_last_wash`, `last_washed`, `forecast_rainfall_total`, `most_severe_forecast_condition`, `minimum_forecast_temperature`, `maximum_forecast_temperature`, `primary_provider_uptime`, `snooze_remaining`, `days_until_possible_wash`, `day_*_score`, `day_*_ok`, `measured_rainfall`, `irrigation_switch_state` — may read `unknown` in a healthy install. Everything else reading `unknown` after the first successful poll is a fault.
 
 ---
 
@@ -418,6 +430,34 @@ Preset keys actually present per category: `days`, `precip_threshold_mm`, `freez
 - `solar_panels` with `days: 0` evaluates current conditions only (no multi-day horizon).
 - Only `laundry` uses `hourly` forecast; every other category inherits `daily`.
 
+### 9.1 Config-flow semantics
+
+- **Reconfigure pre-fills from the saved entry.** With customize on, the thresholds
+  step (and, for garden irrigation, the rain-gauge / threshold / switch step) shows
+  the entry's saved values (`entry.data` overlaid by `entry.options`), so a rename
+  keeps customizations. Changing the category starts from the new category's preset
+  instead. A cleared wind threshold stays cleared.
+- **Reconfigure is authoritative.** Its result lands in `entry.data` and the
+  threshold / scoring / condition / irrigation overrides are removed from
+  `entry.options`. `should_wash_min_days` survives in options unless the reconfigure
+  form submitted a value, in which case the submitted value wins.
+- **Wind on a non-customize reconfigure** re-seeds the new category's default when
+  the entry's effective wind is set, or when the previous category was inverted (an
+  inverted preset carries no wind, so there was nothing to preserve).
+- **Options → Irrigation** can clear the rain gauge and the irrigation switch. A
+  blank field is stored as an explicit `None` in `entry.options`, which overrides
+  the value still in `entry.data`.
+- **Options → Thresholds** defaults `forecast_type` to the category preset (laundry
+  stays `hourly`).
+- **Duplicate names** are detected on the effective device name — the title (or the
+  category label when blank) with the `WashWise ` prefix added — so two unnamed
+  entries of one category, or `Car` and `WashWise Car`, are rejected.
+- **Entity set follows the config.** On setup each platform removes this entry's
+  registry entries it no longer provides (`day_N` beyond the horizon, irrigation
+  entities after a category change).
+- **Verdict icons** (`can_wash`, `wash_status`, `should_wash_status`, `last_washed`)
+  use the category preset's `icon`.
+
 ---
 
 ## 10. Storage & persistence
@@ -429,6 +469,8 @@ Backed by HA `Store` (`STORAGE_VERSION = 1`, key `washwise.{entry_id}`). A singl
 ### 10.1 Persisted (survives restart)
 
 `StoredData`: `wash_log`, `snooze_until`, `last_failover_{ts,from,to}`, `provider_health` (per-entity success/failure counts, last success/failure ts, last error, last seen).
+
+The wash log keeps the newest 365 entries; older ones are dropped on append.
 
 Mutators: `append_wash`, `set_snooze`, `record_failover`, `update_provider_health`, `gc_stale_health`, `flush_health`.
 
