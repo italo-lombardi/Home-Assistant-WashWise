@@ -421,12 +421,12 @@
         "name": "Sunkiausia prognozuojama sąlyga",
         "state": {
           "rainy": "Lietinga",
-          "pouring": "Lyja lietus",
-          "snowy": "Snieguota",
-          "snowy-rainy": "Snieguota, lietinga",
+          "pouring": "Smarkus lietus",
+          "snowy": "Snieginga",
+          "snowy-rainy": "Sniegas ir lietus",
           "hail": "Kruša",
-          "lightning-rainy": "Žaibuoja, lietinga",
-          "exceptional": "Išskirtinis"
+          "lightning-rainy": "Perkūnija su lietumi",
+          "exceptional": "Išskirtinė"
         }
       },
       "min_temp": {

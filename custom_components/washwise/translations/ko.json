@@ -421,12 +421,12 @@
         "name": "예보 내 최악의 날씨 조건",
         "state": {
           "rainy": "비",
-          "pouring": "호우",
+          "pouring": "폭우",
           "snowy": "눈",
-          "snowy-rainy": "눈이나 비",
+          "snowy-rainy": "눈과 비",
           "hail": "우박",
-          "lightning-rainy": "번개를 동반한 비",
-          "exceptional": "이상기후"
+          "lightning-rainy": "뇌우를 동반한 비",
+          "exceptional": "이상 기상"
         }
       },
       "min_temp": {

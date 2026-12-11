@@ -420,13 +420,13 @@
       "worst_condition": {
         "name": "Наихудшее прогнозируемое условие",
         "state": {
-          "rainy": "Дождь",
-          "pouring": "Ливень",
-          "snowy": "Снег",
-          "snowy-rainy": "Снег с дождем",
+          "rainy": "Дождливо",
+          "pouring": "Проливной дождь",
+          "snowy": "Снежно",
+          "snowy-rainy": "Снег с дождём",
           "hail": "Град",
-          "lightning-rainy": "Дождь с грозой",
-          "exceptional": "Предупреждение"
+          "lightning-rainy": "Гроза с дождём",
+          "exceptional": "Экстремальные условия"
         }
       },
       "min_temp": {

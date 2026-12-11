@@ -423,9 +423,9 @@
           "rainy": "Deštivo",
           "pouring": "Liják",
           "snowy": "Sněžení",
-          "snowy-rainy": "Déšť se sněhem",
+          "snowy-rainy": "Sníh a déšť",
           "hail": "Krupobití",
-          "lightning-rainy": "Blesky, deštivo",
+          "lightning-rainy": "Bouřka s deštěm",
           "exceptional": "Výjimečné"
         }
       },

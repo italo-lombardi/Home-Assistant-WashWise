@@ -421,12 +421,12 @@
         "name": "En kötü tahmin koşulu",
         "state": {
           "rainy": "Yağmurlu",
-          "pouring": "Sağanak yağış",
+          "pouring": "Şiddetli yağmur",
           "snowy": "Karlı",
-          "snowy-rainy": "Karlı, yağmurlu",
+          "snowy-rainy": "Kar ve yağmur",
           "hail": "Dolu",
-          "lightning-rainy": "Şimşekli, yağmurlu",
-          "exceptional": "Olağanüstü"
+          "lightning-rainy": "Yağmurlu gök gürültülü fırtına",
+          "exceptional": "İstisnai"
         }
       },
       "min_temp": {

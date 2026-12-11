@@ -420,13 +420,13 @@
       "worst_condition": {
         "name": "Værste vejrforhold i prognosen",
         "state": {
-          "rainy": "Regnvejr",
+          "rainy": "Regn",
           "pouring": "Styrtregn",
-          "snowy": "Snevejr",
-          "snowy-rainy": "Snevejr, regn",
+          "snowy": "Sne",
+          "snowy-rainy": "Sne og regn",
           "hail": "Hagl",
-          "lightning-rainy": "Lyn, regn",
-          "exceptional": "Usædvanligt"
+          "lightning-rainy": "Tordenvejr med regn",
+          "exceptional": "Ekstremt"
         }
       },
       "min_temp": {

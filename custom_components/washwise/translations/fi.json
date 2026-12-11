@@ -420,12 +420,12 @@
       "worst_condition": {
         "name": "Vakavin ennustettu sääolosuhde",
         "state": {
-          "rainy": "Sateista",
-          "pouring": "Kaatosadetta",
-          "snowy": "Lumisadetta",
-          "snowy-rainy": "Räntäsadetta",
-          "hail": "Raekuuroja",
-          "lightning-rainy": "Ukkosvaara, sateista",
+          "rainy": "Sateinen",
+          "pouring": "Kaatosade",
+          "snowy": "Luminen",
+          "snowy-rainy": "Lumi ja sade",
+          "hail": "Raesade",
+          "lightning-rainy": "Ukkosmyrsky ja sade",
           "exceptional": "Poikkeuksellinen"
         }
       },

@@ -421,12 +421,12 @@
         "name": "最も深刻な予報状況",
         "state": {
           "rainy": "雨",
-          "pouring": "土砂降り",
+          "pouring": "大雨",
           "snowy": "雪",
-          "snowy-rainy": "雪、雨",
-          "hail": "雹",
-          "lightning-rainy": "雷、雨",
-          "exceptional": "例外的"
+          "snowy-rainy": "みぞれ",
+          "hail": "ひょう",
+          "lightning-rainy": "雷雨",
+          "exceptional": "異常気象"
         }
       },
       "min_temp": {

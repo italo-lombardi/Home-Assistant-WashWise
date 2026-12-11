@@ -420,13 +420,13 @@
       "worst_condition": {
         "name": "最嚴重預報天氣狀況",
         "state": {
-          "rainy": "下雨",
+          "rainy": "有雨",
           "pouring": "大雨",
           "snowy": "下雪",
           "snowy-rainy": "雨夾雪",
           "hail": "冰雹",
           "lightning-rainy": "雷雨",
-          "exceptional": "異常"
+          "exceptional": "異常天氣"
         }
       },
       "min_temp": {

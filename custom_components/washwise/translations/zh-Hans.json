@@ -421,12 +421,12 @@
         "name": "最严峻预报天气状况",
         "state": {
           "rainy": "下雨",
-          "pouring": "倾盆大雨",
-          "snowy": "下雪",
+          "pouring": "大雨",
+          "snowy": "降雪",
           "snowy-rainy": "雨夹雪",
           "hail": "冰雹",
           "lightning-rainy": "雷雨",
-          "exceptional": "异常"
+          "exceptional": "异常天气"
         }
       },
       "min_temp": {

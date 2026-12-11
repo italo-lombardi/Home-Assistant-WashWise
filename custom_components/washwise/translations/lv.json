@@ -420,13 +420,13 @@
       "worst_condition": {
         "name": "Vissmagākie prognozētie laika apstākļi",
         "state": {
-          "rainy": "Lietains",
-          "pouring": "Lietusgāze",
+          "rainy": "Lietus",
+          "pouring": "Stiprs lietus",
           "snowy": "Sniegs",
-          "snowy-rainy": "Sniegs, lietus",
+          "snowy-rainy": "Sniegs un lietus",
           "hail": "Krusa",
-          "lightning-rainy": "Zibens, lietus",
-          "exceptional": "Izņēmuma kārtā"
+          "lightning-rainy": "Pērkona negaiss ar lietu",
+          "exceptional": "Ārkārtējs"
         }
       },
       "min_temp": {

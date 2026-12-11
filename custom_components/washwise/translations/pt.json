@@ -421,11 +421,11 @@
         "name": "Condição mais severa prevista",
         "state": {
           "rainy": "Chuvoso",
-          "pouring": "Chuva forte",
-          "snowy": "Neve",
-          "snowy-rainy": "Neve, chuva",
+          "pouring": "Chuva torrencial",
+          "snowy": "Nevando",
+          "snowy-rainy": "Neve e chuva",
           "hail": "Granizo",
-          "lightning-rainy": "Relâmpagos, chuva",
+          "lightning-rainy": "Tempestade com chuva",
           "exceptional": "Excepcional"
         }
       },

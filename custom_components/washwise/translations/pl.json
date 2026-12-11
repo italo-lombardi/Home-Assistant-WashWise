@@ -420,13 +420,13 @@
       "worst_condition": {
         "name": "Najcięższe warunki w prognozie",
         "state": {
-          "rainy": "Deszczowo",
-          "pouring": "Ulewa",
-          "snowy": "Śnieżnie",
+          "rainy": "Deszcz",
+          "pouring": "Ulewny deszcz",
+          "snowy": "Śnieg",
           "snowy-rainy": "Śnieg z deszczem",
           "hail": "Grad",
           "lightning-rainy": "Burza z deszczem",
-          "exceptional": "Wyjątkowe"
+          "exceptional": "Warunki wyjątkowe"
         }
       },
       "min_temp": {

@@ -422,10 +422,10 @@
         "state": {
           "rainy": "Regenachtig",
           "pouring": "Stortregen",
-          "snowy": "Sneeuwachtig",
-          "snowy-rainy": "Sneeuw, regenachtig",
+          "snowy": "Sneeuw",
+          "snowy-rainy": "Sneeuw en regen",
           "hail": "Hagel",
-          "lightning-rainy": "Bliksem, regenachtig",
+          "lightning-rainy": "Onweer met regen",
           "exceptional": "Uitzonderlijk"
         }
       },

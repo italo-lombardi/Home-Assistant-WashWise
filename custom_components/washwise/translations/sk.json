@@ -421,12 +421,12 @@
         "name": "Najhoršia predpovedaná podmienka",
         "state": {
           "rainy": "Daždivo",
-          "pouring": "Nalievanie",
-          "snowy": "Zasnežené",
-          "snowy-rainy": "Zasnežené, daždivo",
-          "hail": "Krupobitie",
-          "lightning-rainy": "Blesky, daždivo",
-          "exceptional": "Výnimočné"
+          "pouring": "Silný dážď",
+          "snowy": "Sneženie",
+          "snowy-rainy": "Sneh s dažďom",
+          "hail": "Krúpy",
+          "lightning-rainy": "Búrka s dažďom",
+          "exceptional": "Výnimočné podmienky"
         }
       },
       "min_temp": {

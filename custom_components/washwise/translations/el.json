@@ -420,13 +420,13 @@
       "worst_condition": {
         "name": "Σοβαρότερη συνθήκη πρόγνωσης",
         "state": {
-          "rainy": "Βροχερός",
-          "pouring": "Ψιχαλίζει",
-          "snowy": "Χιονισμένος",
-          "snowy-rainy": "Χιονισμένος, βροχερός",
+          "rainy": "Βροχερά",
+          "pouring": "Καταρρακτώδης βροχή",
+          "snowy": "Χιονόπτωση",
+          "snowy-rainy": "Χιόνι και βροχή",
           "hail": "Χαλάζι",
-          "lightning-rainy": "Κεραυνός, βροχή",
-          "exceptional": "Εξαιρετικός"
+          "lightning-rainy": "Καταιγίδα με βροχή",
+          "exceptional": "Έκτακτες συνθήκες"
         }
       },
       "min_temp": {

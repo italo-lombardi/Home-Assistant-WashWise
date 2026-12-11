@@ -420,12 +420,12 @@
       "worst_condition": {
         "name": "Condizione meteo più severa prevista",
         "state": {
-          "rainy": "Piovoso",
-          "pouring": "Rovescio",
-          "snowy": "Nevoso",
-          "snowy-rainy": "Nevoso, piovoso",
+          "rainy": "Pioggia",
+          "pouring": "Pioggia battente",
+          "snowy": "Neve",
+          "snowy-rainy": "Neve e pioggia",
           "hail": "Grandine",
-          "lightning-rainy": "Temporale, piovoso",
+          "lightning-rainy": "Temporale con pioggia",
           "exceptional": "Eccezionale"
         }
       },

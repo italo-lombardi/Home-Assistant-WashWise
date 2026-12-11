@@ -422,11 +422,11 @@
         "state": {
           "rainy": "Regn",
           "pouring": "Ösregn",
-          "snowy": "Snö",
+          "snowy": "Snöfall",
           "snowy-rainy": "Snöblandat regn",
           "hail": "Hagel",
-          "lightning-rainy": "Åska och regn",
-          "exceptional": "Exceptionellt"
+          "lightning-rainy": "Åska med regn",
+          "exceptional": "Extremt väder"
         }
       },
       "min_temp": {

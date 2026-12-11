@@ -421,11 +421,11 @@
         "name": "Legsúlyosabb előrejelzett állapot",
         "state": {
           "rainy": "Esős",
-          "pouring": "Szakadó esős",
+          "pouring": "Zuhogó eső",
           "snowy": "Havas",
-          "snowy-rainy": "Havas, esős",
-          "hail": "Jégesős",
-          "lightning-rainy": "Viharos, esős",
+          "snowy-rainy": "Havas eső",
+          "hail": "Jégeső",
+          "lightning-rainy": "Zivatar esővel",
           "exceptional": "Rendkívüli"
         }
       },

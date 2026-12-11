@@ -423,9 +423,9 @@
           "rainy": "Lluvioso",
           "pouring": "Lluvia torrencial",
           "snowy": "Nevado",
-          "snowy-rainy": "Nevado, lluvioso",
+          "snowy-rainy": "Aguanieve",
           "hail": "Granizo",
-          "lightning-rainy": "Relámpagos, lluvioso",
+          "lightning-rainy": "Tormenta con lluvia",
           "exceptional": "Excepcional"
         }
       },

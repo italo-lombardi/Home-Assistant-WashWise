@@ -420,12 +420,12 @@
       "worst_condition": {
         "name": "Condiția meteo cea mai severă prognozată",
         "state": {
-          "rainy": "Ploaie",
-          "pouring": "Aversă",
+          "rainy": "Ploios",
+          "pouring": "Ploaie torențială",
           "snowy": "Ninsoare",
-          "snowy-rainy": "Lapoviță și ninsoare",
+          "snowy-rainy": "Ninsoare cu ploaie",
           "hail": "Grindină",
-          "lightning-rainy": "Ploaie cu descărcări electrice",
+          "lightning-rainy": "Furtună cu ploaie",
           "exceptional": "Excepțional"
         }
       },

@@ -423,10 +423,10 @@
           "rainy": "Regn",
           "pouring": "Styrtregn",
           "snowy": "Snø",
-          "snowy-rainy": "Snø, regn",
+          "snowy-rainy": "Sludd",
           "hail": "Hagl",
-          "lightning-rainy": "Lyn, regn",
-          "exceptional": "Eksepsjonelt"
+          "lightning-rainy": "Tordenvær med regn",
+          "exceptional": "Ekstremvær"
         }
       },
       "min_temp": {

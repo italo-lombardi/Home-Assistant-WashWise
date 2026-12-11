@@ -421,11 +421,11 @@
         "name": "Condition la plus sévère prévue",
         "state": {
           "rainy": "Pluvieux",
-          "pouring": "Averses",
+          "pouring": "Pluie battante",
           "snowy": "Neigeux",
-          "snowy-rainy": "Neigeux, pluvieux",
+          "snowy-rainy": "Neige et pluie",
           "hail": "Grêle",
-          "lightning-rainy": "Orage / Pluie",
+          "lightning-rainy": "Orage avec pluie",
           "exceptional": "Exceptionnel"
         }
       },
