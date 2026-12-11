@@ -36,6 +36,10 @@ All notable changes to this project will be documented in this file.
 - **Hourly entries (Laundry):** the card's forecast tiles are labelled by hour instead of repeating one weekday, and the diagnostics say *Hours analyzed*.
 - **Most severe forecast condition** is a translated enum sensor instead of showing the raw weather condition key.
 
+- **Today is judged on its forecast when a provider's daily forecast starts tomorrow** (e.g. Met Éireann in the evening): WashWise fills today from the same provider's hourly forecast, so rain later today blocks and "days until wash" reads 0 on a good day.
+- **Rainfall sensors show one decimal** again (0.4 mm no longer displays as "0 mm"); snooze remaining shows whole minutes.
+- **Restarts no longer count as weather-provider failures** in provider health, and a setup retry no longer leaks event listeners.
+
 ### Changed
 - **Translations:** service fields (including the Entity target), snooze defaults, the temperature-unit help text and a new error message are translated in every language.
 - **Card bumped to v0.3.4.** Its reason row now shows the same short label as the Reason sensor (for example *Rain*) instead of a longer card-only phrase.

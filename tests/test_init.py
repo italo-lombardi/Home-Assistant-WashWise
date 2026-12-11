@@ -409,3 +409,26 @@ def test_platforms_defined() -> None:
     assert "button" in PLATFORMS
     assert "switch" not in PLATFORMS
     assert len(PLATFORMS) == 3
+
+
+async def test_setup_retry_releases_coordinator_listeners(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """A first refresh that raises ConfigEntryNotReady shuts the coordinator down,
+    so its weather/registry listeners don't leak on every setup retry."""
+    import pytest
+    from homeassistant.exceptions import ConfigEntryNotReady
+
+    mock_config_entry.add_to_hass(hass)
+    with (
+        patch.object(
+            WashWiseCoordinator,
+            "async_config_entry_first_refresh",
+            new=AsyncMock(side_effect=ConfigEntryNotReady("no provider")),
+        ),
+        patch.object(WashWiseCoordinator, "async_shutdown", new_callable=AsyncMock) as shutdown,
+        pytest.raises(ConfigEntryNotReady),
+    ):
+        await async_setup_entry(hass, mock_config_entry)
+    shutdown.assert_awaited_once()
+    assert mock_config_entry.entry_id not in hass.data.get(DOMAIN, {})

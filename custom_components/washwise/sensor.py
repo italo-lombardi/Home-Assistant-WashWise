@@ -631,6 +631,7 @@ class DaysAnalyzedSensor(_DiagnosticBase):
 class PrecipTotalMmSensor(_DiagnosticBase):
     """Sum of forecast precipitation across the analysed horizon."""
 
+    _attr_suggested_display_precision = 1
     _attr_icon = "mdi:weather-pouring"
     # PRECIPITATION lets HA display the value in the user's unit system; the
     # native value is always millimetres.
@@ -776,6 +777,7 @@ class PrimaryProviderUptimeSensor(_DiagnosticBase):
 class SnoozeRemainingSensor(_DiagnosticBase):
     """Time remaining on the active snooze, or ``None`` when not snoozed."""
 
+    _attr_suggested_display_precision = 0
     _attr_icon = "mdi:timer-sand"
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
     _attr_device_class = SensorDeviceClass.DURATION
@@ -968,6 +970,7 @@ class MeasuredRainMmSensor(WashWiseSensorBase):
     from the configured rain gauge sensor entity.
     """
 
+    _attr_suggested_display_precision = 1
     _attr_icon = "mdi:water-plus"
     _attr_device_class = SensorDeviceClass.PRECIPITATION
     _attr_native_unit_of_measurement = UnitOfPrecipitationDepth.MILLIMETERS
@@ -997,6 +1000,7 @@ class MeasuredRainMmSensor(WashWiseSensorBase):
 class RainGaugeThresholdSensor(WashWiseSensorBase):
     """Diagnostic sensor: configured rain gauge suppression threshold in mm."""
 
+    _attr_suggested_display_precision = 1
     _attr_icon = "mdi:water-alert"
     _attr_device_class = SensorDeviceClass.PRECIPITATION
     _attr_native_unit_of_measurement = UnitOfPrecipitationDepth.MILLIMETERS

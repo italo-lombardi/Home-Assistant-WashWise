@@ -2638,3 +2638,158 @@ async def test_snooze_does_not_actuate_irrigation_switch(hass: HomeAssistant) ->
         await hass.async_block_till_done()
     assert len(turn_on) == 1
     await coord.async_shutdown()
+
+
+# ---------------------------------------------------------------------------
+# Daily forecast that starts tomorrow: today judged on hourly slots
+# ---------------------------------------------------------------------------
+
+
+def _from_tomorrow(days: int) -> list[ForecastDay]:
+    return [replace(fd, date=fd.date + timedelta(days=1)) for fd in _clear_forecast(days)]
+
+
+def _today_hours(precip: float, cond: str = "cloudy") -> list[ForecastDay]:
+    base = FROZEN_NOW.date()
+    return [
+        ForecastDay(
+            date=base,
+            condition=cond,
+            precipitation_mm=precip,
+            temp_min_c=None,
+            temp_max_c=12.0,
+            raw={},
+            start=FROZEN_NOW + timedelta(hours=h),
+        )
+        for h in range(1, 4)
+    ] + [
+        ForecastDay(
+            date=base + timedelta(days=1),
+            condition="pouring",
+            precipitation_mm=9.0,
+            temp_min_c=None,
+            temp_max_c=12.0,
+            raw={},
+        )
+    ]
+
+
+def _patch_forecasts(daily: list[ForecastDay], hourly: list[ForecastDay]):
+    async def _get(_hass, _eid, mode, _count, **_kw):
+        return list(daily if mode == "daily" else hourly)
+
+    return (
+        patch(
+            "custom_components.washwise.coordinator.weather_source.is_available",
+            new=AsyncMock(return_value=True),
+        ),
+        patch(
+            "custom_components.washwise.coordinator.weather_source.get_current",
+            new=AsyncMock(return_value=_sunny_current()),
+        ),
+        patch(
+            "custom_components.washwise.coordinator.weather_source.get_forecast",
+            new=AsyncMock(side_effect=_get),
+        ),
+    )
+
+
+async def _walk(hass: HomeAssistant, daily, hourly, *, options=None):
+    entry = _make_entry(
+        ["weather.primary"],
+        category="car",
+        customize=True,
+        options={CONF_DAYS: 2, CONF_FORECAST_TYPE: "daily", **(options or {})},
+    )
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+    with contextlib.ExitStack() as stack:
+        for p in _patch_forecasts(daily, hourly):
+            stack.enter_context(p)
+        return await coord._async_update_data()
+
+
+@freeze_time(FROZEN_NOW)
+async def test_daily_forecast_starting_tomorrow_fills_today_from_hourly(
+    hass: HomeAssistant,
+) -> None:
+    """Today is analysed from the remaining hourly slots; rain today blocks today."""
+    decision = await _walk(hass, _from_tomorrow(3), _today_hours(precip=0.5, cond="rainy"))
+
+    dates = [d["date"] for d in decision.forecast_summary]
+    today = FROZEN_NOW.date()
+    assert dates == [today.isoformat(), (today + timedelta(days=1)).isoformat()]
+    assert decision.days_analyzed == 2
+    assert decision.can_wash is False
+    assert decision.blocking_days == [today]
+    # Only today's hours were folded in (tomorrow's 9 mm hour ignored).
+    assert decision.forecast_summary[0]["precipitation"] == pytest.approx(1.5)
+    assert decision.days_until_wash == 1
+
+
+@freeze_time(FROZEN_NOW)
+async def test_daily_forecast_starting_tomorrow_dry_today_reads_zero(
+    hass: HomeAssistant,
+) -> None:
+    """A dry today from hourly makes 'days until wash' 0, matching can_wash on."""
+    decision = await _walk(hass, _from_tomorrow(3), _today_hours(precip=0.0))
+    assert decision.can_wash is True
+    assert decision.days_until_wash == 0
+    assert decision.forecast_summary[0]["date"] == FROZEN_NOW.date().isoformat()
+
+
+@freeze_time(FROZEN_NOW)
+async def test_daily_from_tomorrow_without_hourly_keeps_provider_rows(
+    hass: HomeAssistant,
+) -> None:
+    """No hourly slot for today (or no hourly support): the daily rows are used as-is."""
+    decision = await _walk(hass, _from_tomorrow(3), [])
+    today = FROZEN_NOW.date()
+    assert [d["date"] for d in decision.forecast_summary] == [
+        (today + timedelta(days=1)).isoformat(),
+        (today + timedelta(days=2)).isoformat(),
+    ]
+
+
+@freeze_time(FROZEN_NOW)
+async def test_daily_forecast_including_today_does_not_fetch_hourly(
+    hass: HomeAssistant,
+) -> None:
+    """A provider whose daily forecast includes today costs no extra hourly fetch."""
+    entry = _make_entry(
+        ["weather.primary"],
+        category="car",
+        customize=True,
+        options={CONF_DAYS: 2, CONF_FORECAST_TYPE: "daily"},
+    )
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+    with contextlib.ExitStack() as stack:
+        mocks = [stack.enter_context(p) for p in _patch_forecasts(_clear_forecast(3), [])]
+        await coord._async_update_data()
+    assert [c.args[2] for c in mocks[2].await_args_list] == ["daily"]
+
+
+async def test_unavailable_provider_during_startup_is_not_a_health_failure(
+    hass: HomeAssistant,
+) -> None:
+    """While HA is starting, a not-yet-loaded weather entity is not counted as a failure."""
+    from homeassistant.core import CoreState
+
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, stub = _build_coordinator(hass, entry)
+    with patch(
+        "custom_components.washwise.coordinator.weather_source.is_available",
+        new=AsyncMock(return_value=False),
+    ):
+        hass.set_state(CoreState.starting)
+        try:
+            with pytest.raises(UpdateFailed):
+                await coord._async_update_data()
+        finally:
+            hass.set_state(CoreState.running)
+        assert stub.health_calls == []
+        with pytest.raises(UpdateFailed):
+            await coord._async_update_data()
+    assert stub.health_calls == [("weather.primary", False, "unavailable")]

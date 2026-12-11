@@ -19,7 +19,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPrecipitationDepth
-from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, CoreState, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import (
     async_track_entity_registry_updated_event,
@@ -446,7 +446,10 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
 
         for eid in weather_ids:
             if not await weather_source.is_available(self.hass, eid):
-                await self._store.update_provider_health(eid, False, "unavailable")
+                # While HA is still starting, weather entities are often just
+                # not loaded yet; that is not a provider failure.
+                if self.hass.state is CoreState.running:
+                    await self._store.update_provider_health(eid, False, "unavailable")
                 last_error = "unavailable"
                 continue
 
@@ -484,6 +487,26 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                     await self._store.update_provider_health(eid, False, "stale_forecast")
                     last_error = "stale_forecast"
                     continue
+                # Some providers' daily forecast starts tomorrow (e.g. Met
+                # Eireann in the evening/at night). Judge today on the same
+                # provider's remaining hourly slots instead of skipping it.
+                if (
+                    forecast_type == "daily"
+                    and filtered_forecast
+                    and filtered_forecast[0].date > today
+                ):
+                    today_row = weather_source.today_from_hourly(
+                        await weather_source.get_forecast(
+                            self.hass,
+                            eid,
+                            "hourly",
+                            24,
+                            fallback_unit=self._resolve_temperature_unit(),
+                        ),
+                        today,
+                    )
+                    if today_row is not None:
+                        filtered_forecast.insert(0, today_row)
                 # Cap to the configured horizon only after stale days are gone,
                 # so a prepended elapsed day never costs an analysed day.
                 forecast = filtered_forecast[:horizon]

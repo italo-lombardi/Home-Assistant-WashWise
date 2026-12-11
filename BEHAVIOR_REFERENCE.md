@@ -326,6 +326,8 @@ load-bearing:
 ```
 1. FETCH   get_forecast(eid, type, horizon + _STALE_LEAD_BUFFER_DAYS)   # over-fetch
 2. FILTER  keep only days with  fd.date >= today                        # drop stale
+2b. TODAY  daily and first kept day > today → prepend a today row built
+           from the same provider's hourly slots for today (if any)
 3. CAP     filtered[:horizon]                                           # then limit
 ```
 
@@ -340,6 +342,16 @@ load-bearing:
   its date unchanged (converting it would move it one day back in negative-offset
   zones). Hourly rows, and daily rows with any other time or offset, are converted.
   A naive timestamp or a date-only string is read as already local.
+- **Today from hourly.** Some providers' daily forecast starts at tomorrow (e.g.
+  Met Éireann in the evening). Then today would only be judged on the current
+  condition, and `days_until_wash` would read 1 next to `can_wash = True`. So the
+  same provider's hourly forecast is fetched and today's remaining slots are
+  collapsed into one row (`weather_source.today_from_hourly`): precipitation
+  summed, condition = the worst hour by `BAD_CONDITION_SEVERITY` (else the first
+  hour's), temperature range over all hours, strongest wind. Its `raw` is
+  `{"source": "hourly", "hours": n}`. No hourly slot for today (late night, or no
+  hourly support) leaves the daily rows as they are. A daily forecast that
+  includes today costs no extra fetch.
 - **Cap** to the configured horizon **last**.
 
 **Why the order is load-bearing.** Capping *before* filtering would spend a
@@ -630,6 +642,10 @@ Mutators: `append_wash`, `set_snooze`, `record_failover`, `update_provider_healt
 
 Provider health is **not** written every poll — a per-tick write would wear
 SD/flash storage. Writes are gated:
+
+- While HA is still **starting** (`CoreState` not `running`), an `unavailable`
+  weather entity is usually just not loaded yet, so it is **not** recorded as a
+  failure (no boot-time noise in the counters or `primary_provider_uptime`).
 
 - A **transition** = an ok↔fail flip, **or** a change in the error string (a
   provider's first sighting also counts). Transitions are written to disk
