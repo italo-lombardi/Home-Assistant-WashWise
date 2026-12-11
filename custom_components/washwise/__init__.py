@@ -9,12 +9,13 @@ from pathlib import Path
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN, PLATFORMS
 from .coordinator import WashWiseCoordinator
-from .services import async_register_services, async_unregister_services
+from .services import async_register_services
 from .storage import WashWiseStore
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,7 +35,12 @@ def _get_version() -> str:
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    """Set up the WashWise integration (YAML stub)."""
+    """Set up the WashWise integration.
+
+    Services are registered here, once, so they exist even while an entry is
+    in setup retry; handlers raise when the targeted entry is not loaded.
+    """
+    await async_register_services(hass)
     return True
 
 
@@ -49,10 +55,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    entry.async_on_unload(entry.add_update_listener(_update_listener))
-    entry.async_on_unload(coordinator.async_shutdown)
+    # Reloads on options change come from OptionsFlowWithReload; reconfigure
+    # uses async_update_reload_and_abort. No update listener (it double-reloads).
 
-    await async_register_services(hass)
+    async def _flush_on_stop(_event: Event) -> None:
+        # HA stop does not unload config entries, so the unload-time
+        # async_shutdown never runs: flush accrued provider-health counters
+        # here, before Store's final write.
+        await coordinator.async_shutdown()
+
+    entry.async_on_unload(hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, _flush_on_stop))
+
     await _async_install_card(hass)
 
     return True
@@ -71,7 +84,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if e.entry_id != entry.entry_id and e.entry_id in hass.data.get(DOMAIN, {})
         ]
         if not remaining:
-            async_unregister_services(hass)
             hass.data.get(DOMAIN, {}).pop(_CARD_INSTALLED_KEY, None)
 
     return unload_ok
@@ -93,11 +105,6 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.version,
     )
     return True
-
-
-async def _update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload the entry when options change."""
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def _async_install_card(hass: HomeAssistant) -> None:

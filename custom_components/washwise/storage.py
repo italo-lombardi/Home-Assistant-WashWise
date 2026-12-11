@@ -165,6 +165,10 @@ class WashWiseStore:
         data = await self.load()
         wash_log = list(data.wash_log)
         wash_log.append(entry)
+        # Keep the log time-ordered so log[-1] is always the newest wash and
+        # the cap drops the oldest, even when a past date is backfilled.
+        # Unparseable timestamps sort first (oldest).
+        wash_log.sort(key=lambda e: _parse_ts(e.timestamp) or datetime.min.replace(tzinfo=UTC))
         if len(wash_log) > _WASH_LOG_MAX:
             wash_log = wash_log[-_WASH_LOG_MAX:]
         await self.save(

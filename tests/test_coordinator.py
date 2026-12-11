@@ -919,7 +919,8 @@ async def test_clear_snooze_restores_cached_real_decision(hass: HomeAssistant) -
     await coord.async_clear_snooze()
 
     assert stub.data.snooze_until is None
-    assert pushed == [real], "cached real verdict pushed instantly"
+    assert len(pushed) == 1, "cached real verdict pushed instantly"
+    assert (pushed[0].can_wash, pushed[0].reason, pushed[0].score) == (True, "clear", 88)
     coord.async_request_refresh.assert_awaited()  # type: ignore[attr-defined] # background correct
 
 
@@ -1403,16 +1404,19 @@ async def test_set_decision_fires_event_on_flip(hass: HomeAssistant) -> None:
     # _last_decision is not restored across restarts, so first-fire would make
     # every HA restart re-fire even on an unchanged verdict.
     coord._set_decision(_decision(True, "clear", 100), True)
+    coord.async_update_listeners()
     await hass.async_block_till_done()
     assert len(events) == 0
 
     # Identical verdict -> still no event.
     coord._set_decision(_decision(True, "clear", 100), True)
+    coord.async_update_listeners()
     await hass.async_block_till_done()
     assert len(events) == 0
 
     # Flip to can_wash=False -> fires with previous_can_wash=True.
     coord._set_decision(_decision(False, "rain", 20), False)
+    coord.async_update_listeners()
     await hass.async_block_till_done()
     assert len(events) == 1
     assert events[0].data["can_wash"] is False
@@ -1424,6 +1428,7 @@ async def test_set_decision_fires_event_on_flip(hass: HomeAssistant) -> None:
 
     # Same verdict, score-only change -> still fires (score is user-visible).
     coord._set_decision(_decision(False, "rain", 35), False)
+    coord.async_update_listeners()
     await hass.async_block_till_done()
     assert len(events) == 2
 
@@ -2238,7 +2243,7 @@ async def test_should_wash_edge_events_fire(hass: HomeAssistant) -> None:
     with contextlib.ExitStack() as stack:
         for p in _sunny_patch():
             stack.enter_context(p)
-        await coord._async_update_data()
+        await coord.async_refresh()
     await hass.async_block_till_done()
     assert on_events == []
     assert off_events == []
@@ -2247,7 +2252,7 @@ async def test_should_wash_edge_events_fire(hass: HomeAssistant) -> None:
     with contextlib.ExitStack() as stack:
         for p in _rainy_patch():
             stack.enter_context(p)
-        await coord._async_update_data()
+        await coord.async_refresh()
     await hass.async_block_till_done()
     assert len(off_events) == 1
     assert off_events[0].data["should_wash"] is False
@@ -2258,7 +2263,7 @@ async def test_should_wash_edge_events_fire(hass: HomeAssistant) -> None:
     with contextlib.ExitStack() as stack:
         for p in _sunny_patch():
             stack.enter_context(p)
-        await coord._async_update_data()
+        await coord.async_refresh()
     await hass.async_block_till_done()
     assert len(on_events) == 1
     assert on_events[0].data["should_wash"] is True
@@ -2280,7 +2285,7 @@ async def test_can_wash_edge_events_fire(hass: HomeAssistant) -> None:
     with contextlib.ExitStack() as stack:
         for p in _sunny_patch():
             stack.enter_context(p)
-        await coord._async_update_data()
+        await coord.async_refresh()
     await hass.async_block_till_done()
     assert on_events == []
     assert off_events == []
@@ -2289,7 +2294,7 @@ async def test_can_wash_edge_events_fire(hass: HomeAssistant) -> None:
     with contextlib.ExitStack() as stack:
         for p in _rainy_patch():
             stack.enter_context(p)
-        await coord._async_update_data()
+        await coord.async_refresh()
     await hass.async_block_till_done()
     assert len(off_events) == 1
     assert off_events[0].data["can_wash"] is False
@@ -2300,7 +2305,7 @@ async def test_can_wash_edge_events_fire(hass: HomeAssistant) -> None:
     with contextlib.ExitStack() as stack:
         for p in _sunny_patch():
             stack.enter_context(p)
-        await coord._async_update_data()
+        await coord.async_refresh()
     await hass.async_block_till_done()
     assert len(on_events) == 1
     assert on_events[0].data["can_wash"] is True
@@ -2335,3 +2340,84 @@ async def test_days_since_treats_naive_timestamp_as_utc(hass: HomeAssistant) -> 
     naive = (FROZEN_NOW - timedelta(days=4)).replace(tzinfo=None).isoformat()
     stub.data = StoredData(wash_log=[WashEntry(timestamp=naive, source="manual")])
     assert coord._days_since_last_wash(stub.data) == 4
+
+
+async def test_edge_events_fire_after_entities_update(hass: HomeAssistant) -> None:
+    """Automations triggered by the event must see the already-updated state."""
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+    order: list[str] = []
+    coord.async_add_listener(lambda: order.append("entity"))
+    hass.bus.async_listen(EVENT_VERDICT_CHANGED, lambda _e: order.append("event"))
+
+    coord._set_decision(_decision(True, "clear", 100), True)
+    coord.async_set_updated_data(coord._last_decision)
+    order.clear()
+    coord._set_decision(_decision(False, "rain", 20), False)
+    assert order == [], "nothing fires before listeners run"
+    coord.async_set_updated_data(coord._last_decision)
+    await hass.async_block_till_done()
+    assert order == ["entity", "event"]
+
+
+@freeze_time(FROZEN_NOW)
+async def test_clear_snooze_fires_no_events_from_cache(hass: HomeAssistant) -> None:
+    """The instant restore is display-only; edges come from the fresh refresh."""
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+    coord._last_real_decision = _decision(True, "clear", 90)
+    await coord.async_snooze(timedelta(hours=1))
+    events: list[Any] = []
+    hass.bus.async_listen(EVENT_VERDICT_CHANGED, events.append)
+
+    await coord.async_clear_snooze()
+    await hass.async_block_till_done()
+
+    assert events == []
+    assert coord.data.reason == "clear"
+
+
+async def test_primary_recovery_while_on_fallback_triggers_refresh(hass: HomeAssistant) -> None:
+    """A primary state change refreshes even while a fallback is active."""
+    entry = _make_entry(["weather.primary", "weather.backup"])
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+    coord._active_weather_entity = "weather.backup"
+    hass.states.async_set("weather.primary", "sunny")
+    event = type("E", (), {"data": {"entity_id": "weather.primary"}})()
+
+    coord._handle_state_change(event)  # type: ignore[arg-type]
+    await hass.async_block_till_done()
+
+    coord.async_request_refresh.assert_awaited()  # type: ignore[attr-defined]
+
+
+async def test_registry_remove_of_only_provider_keeps_config(hass: HomeAssistant) -> None:
+    """Removing the sole provider must not persist an empty provider list."""
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+    event = type("E", (), {"data": {"action": "remove", "entity_id": "weather.primary"}})()
+
+    with patch.object(hass.config_entries, "async_update_entry") as mock_update:
+        coord._handle_registry_updated(event)  # type: ignore[arg-type]
+
+    mock_update.assert_not_called()
+
+
+async def test_mark_washed_stores_naive_timestamp_as_local(hass: HomeAssistant) -> None:
+    """A naive (UI selector) timestamp is HA-local, stored as UTC."""
+    from homeassistant.util import dt as dt_util
+
+    entry = _make_entry(["weather.primary"])
+    entry.add_to_hass(hass)
+    coord, stub = _build_coordinator(hass, entry)
+    original = dt_util.DEFAULT_TIME_ZONE
+    try:
+        dt_util.set_default_time_zone(dt_util.get_time_zone("Europe/Berlin"))  # UTC+2 in June
+        await coord.async_mark_washed(datetime(2026, 6, 11, 10, 0))
+    finally:
+        dt_util.set_default_time_zone(original)
+    assert stub.data.wash_log[-1].timestamp == "2026-06-11T08:00:00+00:00"

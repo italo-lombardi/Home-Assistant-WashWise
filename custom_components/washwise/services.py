@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from typing import Any
 
 import voluptuous as vol
-from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import CONF_IRRIGATION_SWITCH_ENTITY, DOMAIN
 from .coordinator import WashWiseCoordinator
 
 SERVICE_MARK_WASHED = "mark_washed"
@@ -37,7 +39,11 @@ _SERVICES_REGISTERED_FLAG = "_services_registered"
 _TARGET = vol.Schema(
     {
         vol.Exclusive(ATTR_ENTRY_ID, "target"): cv.string,
-        vol.Exclusive(ATTR_ENTITY_ID, "target"): cv.entity_id,
+        # HA passes ``target: {entity_id: x}`` as a one-element list; accept
+        # that and a plain string, then unwrap to the single id.
+        vol.Exclusive(ATTR_ENTITY_ID, "target"): vol.All(
+            cv.entity_ids, vol.Length(min=1, max=1), lambda ids: ids[0]
+        ),
     }
 )
 
@@ -49,7 +55,7 @@ MARK_WASHED_SCHEMA = _TARGET.extend(
 
 SNOOZE_SCHEMA = _TARGET.extend(
     {
-        vol.Optional(ATTR_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        vol.Optional(ATTR_HOURS): vol.All(vol.Coerce(int), vol.Range(min=1, max=720)),
     }
 )
 
@@ -85,8 +91,24 @@ def _resolve_coordinator(hass: HomeAssistant, call: ServiceCall) -> WashWiseCoor
     return coord
 
 
+def _entry_value(coord: WashWiseCoordinator, key: str) -> Any:
+    """Options-first by key: an option explicitly cleared to None wins over data."""
+    options = coord.entry.options or {}
+    return options[key] if key in options else coord.entry.data.get(key)
+
+
 async def _handle_mark_washed(hass: HomeAssistant, call: ServiceCall) -> None:
     timestamp: datetime | None = call.data.get(ATTR_TIMESTAMP)
+    if timestamp is not None:
+        # The UI datetime selector sends a naive local time: as_utc reads a
+        # naive value in HA's configured zone, not as UTC.
+        timestamp = dt_util.as_utc(timestamp)
+        # A small allowance for clock skew; a real future date would stay the
+        # newest log entry and pin last_washed until it passes.
+        if timestamp > dt_util.utcnow() + timedelta(minutes=5):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="timestamp_in_future"
+            )
     await _resolve_coordinator(hass, call).async_mark_washed(timestamp)
 
 
@@ -94,11 +116,7 @@ async def _handle_snooze(hass: HomeAssistant, call: ServiceCall) -> None:
     coord = _resolve_coordinator(hass, call)
     hours: int | None = call.data.get(ATTR_HOURS)
     if hours is None:
-        hours = int(
-            (coord.entry.options or {}).get("snooze_default_hours")
-            or coord.entry.data.get("snooze_default_hours")
-            or 24
-        )
+        hours = int(_entry_value(coord, "snooze_default_hours") or 24)
     await coord.async_snooze(timedelta(hours=hours))
 
 
@@ -115,13 +133,9 @@ async def _handle_set_irrigation_switch(hass: HomeAssistant, call: ServiceCall) 
     are (or are not) met. Use this service for one-off manual adjustments, not
     as a persistent lock.
     """
-    from .const import CONF_IRRIGATION_SWITCH_ENTITY
-
     coord = _resolve_coordinator(hass, call)
     state: str = call.data[ATTR_STATE]
-    switch_entity: str | None = (coord.entry.options or {}).get(
-        CONF_IRRIGATION_SWITCH_ENTITY
-    ) or coord.entry.data.get(CONF_IRRIGATION_SWITCH_ENTITY)
+    switch_entity: str | None = _entry_value(coord, CONF_IRRIGATION_SWITCH_ENTITY)
     if not switch_entity:
         raise HomeAssistantError(
             "No irrigation switch entity configured for this WashWise instance."
@@ -170,27 +184,10 @@ async def async_register_services(hass: HomeAssistant) -> None:
     domain_data[_SERVICES_REGISTERED_FLAG] = True
 
 
-@callback
-def async_unregister_services(hass: HomeAssistant) -> None:
-    domain_data = hass.data.get(DOMAIN, {})
-    if not domain_data.get(_SERVICES_REGISTERED_FLAG):
-        return
-    for name in (
-        SERVICE_MARK_WASHED,
-        SERVICE_SNOOZE,
-        SERVICE_CLEAR_SNOOZE,
-        SERVICE_SET_IRRIGATION_SWITCH,
-    ):
-        if hass.services.has_service(DOMAIN, name):
-            hass.services.async_remove(DOMAIN, name)
-    domain_data.pop(_SERVICES_REGISTERED_FLAG, None)
-
-
 __all__ = [
     "SERVICE_CLEAR_SNOOZE",
     "SERVICE_MARK_WASHED",
     "SERVICE_SET_IRRIGATION_SWITCH",
     "SERVICE_SNOOZE",
     "async_register_services",
-    "async_unregister_services",
 ]

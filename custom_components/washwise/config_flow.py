@@ -11,7 +11,7 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
-    OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.core import callback
 from homeassistant.helpers import selector
@@ -587,7 +587,7 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
         return WashWiseOptionsFlow()
 
 
-class WashWiseOptionsFlow(OptionsFlow):
+class WashWiseOptionsFlow(OptionsFlowWithReload):
     """Handle the options flow for a WashWise config entry."""
 
     # ---------------------------------------------------------------- helpers

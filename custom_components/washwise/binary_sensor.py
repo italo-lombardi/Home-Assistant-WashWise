@@ -42,7 +42,6 @@ from .const import (
     CONF_DAYS,
     CONF_FREEZE_CHECK,
     CONF_FREEZE_WEIGHT,
-    CONF_IRRIGATION_SWITCH_ENTITY,
     CONF_PRECIP_THRESHOLD,
     CONF_PRECIP_WEIGHT,
     DEFAULT_CATEGORY,
@@ -51,7 +50,7 @@ from .const import (
     DEFAULT_PRECIP_WEIGHT,
     DOMAIN,
 )
-from .coordinator import WashWiseCoordinator
+from .coordinator import WashWiseCoordinator, irrigation_switch_entity
 from .device import device_info
 
 
@@ -471,11 +470,7 @@ class IrrigationSwitchStateBinarySensor(_WashWiseBinarySensorBase):
     async def async_added_to_hass(self) -> None:
         """Subscribe to switch state changes for live updates."""
         await super().async_added_to_hass()
-        options = self._entry.options or {}
-        data = self._entry.data or {}
-        switch_entity = options.get(CONF_IRRIGATION_SWITCH_ENTITY) or data.get(
-            CONF_IRRIGATION_SWITCH_ENTITY
-        )
+        switch_entity = irrigation_switch_entity(self._entry)
         if switch_entity:
             self._unsub_switch = async_track_state_change_event(
                 self.hass,
@@ -502,9 +497,5 @@ class IrrigationSwitchStateBinarySensor(_WashWiseBinarySensorBase):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Expose the switch entity id for reference."""
-        options = self._entry.options or {}
-        data = self._entry.data or {}
-        switch_entity = options.get(CONF_IRRIGATION_SWITCH_ENTITY) or data.get(
-            CONF_IRRIGATION_SWITCH_ENTITY
-        )
+        switch_entity = irrigation_switch_entity(self._entry)
         return {"switch_entity_id": switch_entity}
