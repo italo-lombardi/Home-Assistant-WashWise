@@ -33,7 +33,7 @@ from homeassistant.util.unit_conversion import (
     TemperatureConverter,
 )
 
-from .const import PRECIP_KEYS, TIME_KEYS, TMAX_KEYS, TMIN_KEYS, WIND_KEYS
+from .const import BAD_CONDITION_SEVERITY, PRECIP_KEYS, TIME_KEYS, TMAX_KEYS, TMIN_KEYS, WIND_KEYS
 from .models import CurrentWeather, ForecastDay
 
 _LOGGER = logging.getLogger(__name__)
@@ -167,6 +167,36 @@ async def get_forecast(
         if normalized is not None:
             out.append(normalized)
     return out
+
+
+def today_from_hourly(hourly: list[ForecastDay], today: date) -> ForecastDay | None:
+    """Collapse today's remaining hourly slots into one daily row.
+
+    Used when a provider's daily forecast starts tomorrow, so today is still
+    judged on its forecast: precipitation is summed, the condition is the
+    worst hour (by ``BAD_CONDITION_SEVERITY``, else the first hour's), the
+    temperature range spans every hour and wind is the strongest hour.
+    Returns ``None`` when no hourly slot falls on ``today``.
+    """
+    hours = [h for h in hourly if h.date == today]
+    if not hours:
+        return None
+    precips = [h.precipitation_mm for h in hours if h.precipitation_mm is not None]
+    worst = max(hours, key=lambda h: BAD_CONDITION_SEVERITY.get(h.condition or "", 0.0))
+    if BAD_CONDITION_SEVERITY.get(worst.condition or "", 0.0) == 0.0:
+        worst = hours[0]
+    lows = [t for h in hours for t in (h.temp_min_c, h.temp_max_c) if t is not None]
+    highs = [h.temp_max_c for h in hours if h.temp_max_c is not None] or lows
+    winds = [h.wind_speed_kmh for h in hours if h.wind_speed_kmh is not None]
+    return ForecastDay(
+        date=today,
+        condition=worst.condition,
+        precipitation_mm=sum(precips) if precips else None,
+        temp_min_c=min(lows) if lows else None,
+        temp_max_c=max(highs) if highs else None,
+        wind_speed_kmh=max(winds) if winds else None,
+        raw={"source": "hourly", "hours": len(hours)},
+    )
 
 
 def _normalize(

@@ -1556,3 +1556,17 @@ def test_days_analyzed_hourly_uses_hours_key_and_unit() -> None:
     assert sensor._attr_translation_key == "hours_analyzed"
     assert sensor._attr_native_unit_of_measurement == UnitOfTime.HOURS
     assert sensor.native_value == 7
+
+
+def test_rainfall_and_snooze_display_precision() -> None:
+    """Rainfall shows one decimal (0.4 mm is not '0 mm'); snooze minutes show none."""
+    from custom_components.washwise.sensor import (
+        MeasuredRainMmSensor,
+        PrecipTotalMmSensor,
+        RainGaugeThresholdSensor,
+        SnoozeRemainingSensor,
+    )
+
+    for cls in (PrecipTotalMmSensor, MeasuredRainMmSensor, RainGaugeThresholdSensor):
+        assert object.__new__(cls).suggested_display_precision == 1, cls.__name__
+    assert object.__new__(SnoozeRemainingSensor).suggested_display_precision == 0

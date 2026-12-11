@@ -796,3 +796,63 @@ def test_parse_start_inputs(value: Any, expected: str | None) -> None:
     """_parse_start mirrors _parse_time's inputs and returns a local datetime."""
     result = weather_source._parse_start(value)
     assert (result.isoformat() if result else None) == expected
+
+
+def _hour(day, hour, *, cond="cloudy", precip=0.0, temp=10.0, low=None, wind=5.0):
+    from custom_components.washwise.models import ForecastDay
+
+    return ForecastDay(
+        date=day,
+        condition=cond,
+        precipitation_mm=precip,
+        temp_min_c=low,
+        temp_max_c=temp,
+        wind_speed_kmh=wind,
+        raw={},
+    )
+
+
+def test_today_from_hourly_collapses_remaining_hours() -> None:
+    """Today's hours become one daily row: rain summed, worst condition, range, max wind."""
+    from datetime import date, timedelta
+
+    from custom_components.washwise.weather_source import today_from_hourly
+
+    today = date(2026, 12, 11)
+    hours = [
+        _hour(today, 18, cond="cloudy", precip=0.1, temp=6.0, wind=10.0),
+        _hour(today, 19, cond="rainy", precip=0.4, temp=-1.0, low=-2.0, wind=30.0),
+        _hour(today, 20, cond="pouring", precip=1.5, temp=4.0, wind=20.0),
+        _hour(today + timedelta(days=1), 0, cond="hail", precip=9.0, temp=40.0, wind=99.0),
+    ]
+    row = today_from_hourly(hours, today)
+    assert row is not None
+    assert row.date == today
+    assert row.condition == "pouring"  # worst severity among today's hours only
+    assert row.precipitation_mm == pytest.approx(2.0)
+    assert row.temp_min_c == -2.0
+    assert row.temp_max_c == 6.0
+    assert row.wind_speed_kmh == 30.0
+    assert row.raw == {"source": "hourly", "hours": 3}
+
+
+def test_today_from_hourly_dry_uses_first_hour_and_handles_missing() -> None:
+    """No bad hour: first hour's condition; all-None fields stay None; no hours today -> None."""
+    from datetime import date, timedelta
+
+    from custom_components.washwise.weather_source import today_from_hourly
+
+    today = date(2026, 12, 11)
+    row = today_from_hourly(
+        [
+            _hour(today, 22, cond="partlycloudy", precip=None, temp=None, wind=None),
+            _hour(today, 23, cond="sunny", precip=None, temp=None, wind=None),
+        ],
+        today,
+    )
+    assert row is not None
+    assert row.condition == "partlycloudy"
+    assert row.precipitation_mm is None
+    assert row.temp_min_c is None and row.temp_max_c is None and row.wind_speed_kmh is None
+    assert today_from_hourly([_hour(today + timedelta(days=1), 0)], today) is None
+    assert today_from_hourly([], today) is None
