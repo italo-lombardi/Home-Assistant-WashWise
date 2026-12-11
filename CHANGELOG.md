@@ -30,10 +30,14 @@ All notable changes to this project will be documented in this file.
 - **Reconfigure reloads once** (it reloaded twice and logged a Home Assistant warning), and provider-health counters are saved when Home Assistant stops.
 - **Entities left over after a horizon or category change are removed,** entity icons follow the category, and duplicate device names are detected more reliably (existing entries stay editable).
 - **Card:** follows the Home Assistant theme in auto mode, shows the rain-gauge row by default in irrigation mode, and keeps "Last washed … ago" up to date.
+- **Card is translated and unit-aware.** All card text and the visual editor follow your Home Assistant language (all 28 translated languages), reason and weather-condition names come from Home Assistant's own translations, temperatures, wind and rain follow your unit system (°C/°F, km/h/mph, mm/in), and the title no longer keeps a localized "can wash" suffix. "Last washed … ago" uses your language's date formatting.
+- **Card (irrigation mode):** the reason reads *Raining now — skip* instead of wash wording, and the diagnostics score is coloured by the badge verdict instead of the inverted raw score.
+- **Hourly entries (Laundry):** the card's forecast tiles are labelled by hour instead of repeating one weekday, and the diagnostics say *Hours analyzed*.
+- **Most severe forecast condition** is a translated enum sensor instead of showing the raw weather condition key.
 
 ### Changed
 - **Translations:** service fields (including the Entity target), snooze defaults, the temperature-unit help text and a new error message are translated in every language.
-- **Card bumped to v0.3.4.**
+- **Card bumped to v0.3.4.** Its reason row now shows the same short label as the Reason sensor (for example *Rain*) instead of a longer card-only phrase.
 - **Docs:** README, automation examples and BEHAVIOR_REFERENCE.md synced with the current behavior.
 
 ## [0.3.3] - 2026-11-30

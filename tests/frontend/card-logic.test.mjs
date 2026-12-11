@@ -215,13 +215,13 @@ test("_renderReason snooze: elapsed → em-dash, no relative-time element", () =
 
 // ── _renderReason: non-snooze reason labels ───────────────────────────────────
 
-test("_renderReason: wash reason uses the human label map", () => {
+test("_renderReason: wash reason uses the bundled backend label (fallback until localize loads)", () => {
   const frag = Card.prototype._renderReason.call(
     {},
     { attributes: { reason: "rain" } },
     false
   );
-  assert.match(frag.__html, /Rain in forecast/);
+  assert.match(frag.__html, /<strong>Rain<\/strong>/);
 });
 
 test("_renderReason: irrigation reason uses the irrigation label map", () => {
@@ -247,7 +247,7 @@ test("_renderReason: wind + no_data backend reasons have friendly labels (both m
   // not fall through to the raw key (regression the no-data honesty fix targets).
   const wash = (reason) =>
     Card.prototype._renderReason.call({}, { attributes: { reason } }, false).__html;
-  assert.match(wash("wind"), /High wind/);
+  assert.match(wash("wind"), /<strong>Wind<\/strong>/);
   assert.match(wash("no_data"), /No forecast data/);
   assert.doesNotMatch(wash("wind"), />wind</, "raw key not shown");
   assert.doesNotMatch(wash("no_data"), />no_data</, "raw key not shown");
@@ -289,7 +289,7 @@ test("_renderReason should_wash: bad + recent + weather blocker shows both", () 
     gate({ can_wash: false, days_since_last_wash: 1, min_days: 3 }), "bad"
   );
   assert.match(frag.__html, /washed recently/);
-  assert.match(frag.__html, /Rain in forecast/, "weather kept as primary reason");
+  assert.match(frag.__html, /Rain · washed recently/, "weather kept as primary reason");
 });
 
 test("_renderReason should_wash: bad + no_data gets NO recency suffix (sensor parity)", () => {
@@ -307,7 +307,7 @@ test("_renderReason should_wash: bad + NOT recent → plain weather reason", () 
     gate({ can_wash: false, days_since_last_wash: 10, min_days: 3 }), "bad"
   );
   assert.doesNotMatch(frag.__html, /washed recently/);
-  assert.match(frag.__html, /Rain in forecast/);
+  assert.match(frag.__html, /<strong>Rain<\/strong>/);
 });
 
 test("_renderReason should_wash: min_days=0 (inert gate) → no recency suffix", () => {
@@ -322,7 +322,7 @@ test("_renderReason can_wash mode (gateObj null) keeps plain weather reason", ()
   const frag = Card.prototype._renderReason.call(
     {}, { attributes: { reason: "rain" } }, false, null, "bad"
   );
-  assert.match(frag.__html, /Rain in forecast/);
+  assert.match(frag.__html, /<strong>Rain<\/strong>/);
   assert.doesNotMatch(frag.__html, /washed recently/);
 });
 
@@ -673,7 +673,7 @@ test("_renderLastWashed: formats a coarse '… ago' from the sensor timestamp", 
     const iso = (secsAgo) => new Date(NOW - secsAgo * 1000).toISOString();
     const render = (secsAgo) =>
       Card.prototype._renderLastWashed.call(lastWashedSelf(iso(secsAgo))).__html;
-    assert.match(render(30), /just now/);
+    assert.match(render(30), />now</, "under a minute reads as the localized 'now'");
     assert.match(render(5 * 60), /5 minutes ago/);
     assert.match(render(60), /1 minute ago/);
     assert.match(render(2 * 3600), /2 hours ago/);
@@ -735,7 +735,7 @@ test("_renderDiagnostics: renders enriched rows from the real attribute names", 
   // class-tagged spans (markup may sit between them).
   const row = (label, value) =>
     new RegExp(`ww-diag-label">${label}<[\\s\\S]*?ww-diag-value[^>]*>${value}<`);
-  assert.match(html, row("Reason", "Rain in forecast"));
+  assert.match(html, row("Reason", "Rain"));
   assert.match(html, row("Score", "64 / 100"));
   assert.match(html, /ww-diag-value warn[^>]*>64 \/ 100</, "mid score (34–66) → warn tone");
   assert.match(html, row("Days until wash", "2"));

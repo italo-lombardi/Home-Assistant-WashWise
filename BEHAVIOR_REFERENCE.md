@@ -492,16 +492,16 @@ This section is the **authoritative allowlist** for the smoke health check: an e
 | `active_provider` | | str | `active_provider_label` is None | transient |
 | `last_update` | | datetime | `last_update_success_time` is None — never once entities exist: the first verdict stamps it, and a failed first refresh creates no entities | effectively never |
 | `days_analyzed` / `hours_analyzed` | | int | decision is None | pre-first-decision only |
-| `precip_total_mm` | `forecast_rainfall_total` | float (mm) | decision None **or no precip values** in horizon | ✅ **nullable** |
-| `worst_condition` | `most_severe_forecast_condition` | str | decision None **or no bad-severity condition** in horizon (benign forecast) | ✅ **nullable** |
+| `precip_total_mm` | `forecast_rainfall_total` | float (mm, `precipitation` device class: HA shows it in the user's unit system) | decision None **or no precip values** in horizon | ✅ **nullable** |
+| `worst_condition` | `most_severe_forecast_condition` | str (`enum`: one of the `BAD_CONDITION_SEVERITY` keys; states translated) | decision None **or no bad-severity condition** in horizon (benign forecast) | ✅ **nullable** |
 | `min_temp` | `minimum_forecast_temperature` | float (°C) | decision None **or no valid `temp_min`** in horizon | ✅ **nullable** |
 | `max_temp` | `maximum_forecast_temperature` | float (°C) | decision None **or no valid `temp_max`** in horizon | ✅ **nullable** |
 | `primary_provider_uptime` | | float (%) | no weather ids, store/health None, or 0 total samples | ✅ **nullable** |
 | `snooze_remaining` | | int (min) | no active snooze / parse fail / remaining ≤ 0 | ✅ **nullable** |
 | `category` | | str | `CONF_CATEGORY` absent from `entry.data` | effectively never (always set) |
 | `day_{i+1}_score` | (placeholder resolves to `day_1_score`, …) | int (%) | decision None **or day index ≥ horizon length** | ✅ **nullable** (short horizon) |
-| `measured_rain_mm` | `measured_rainfall` | float (mm) | `coordinator.measured_rain_mm` is None (no rain gauge) | ✅ **nullable** |
-| `rain_gauge_threshold_mm` | `rain_gauge_threshold` | float (mm) | `coordinator.rain_gauge_threshold_mm` is None — only before the first decision (garden entries always have a threshold: the configured value or the 5 mm default; the gauge itself is optional) | pre-first-decision only |
+| `measured_rain_mm` | `measured_rainfall` | float (mm, `precipitation` device class; the `threshold_mm` attribute is always mm) | `coordinator.measured_rain_mm` is None (no rain gauge) | ✅ **nullable** |
+| `rain_gauge_threshold_mm` | `rain_gauge_threshold` | float (mm, `precipitation` device class) | `coordinator.rain_gauge_threshold_mm` is None — only before the first decision (garden entries always have a threshold: the configured value or the 5 mm default; the gauge itself is optional) | pre-first-decision only |
 
 
 ### 8.2 Binary sensors
@@ -529,6 +529,18 @@ The `can_wash` sensor also exposes `forecast_type` (`daily` / `hourly`, the type
 | `mark_washed` / `mark_irrigated` | Action-only (no state). Press triggers the corresponding coordinator action. Entity_id suffix `mark_washed`, or `mark_irrigated` for `garden_irrigation`. NB: `mark_irrigated` exists as a **button key** only — there is no service of that name (§7). |
 
 > **Smoke-check rule of thumb** (entity_id **suffix** forms — the live match target): the ✅-nullable set — `days_since_last_wash`, `last_washed`, `forecast_rainfall_total`, `most_severe_forecast_condition`, `minimum_forecast_temperature`, `maximum_forecast_temperature`, `primary_provider_uptime`, `snooze_remaining`, `days_until_possible_wash`, `day_*_score`, `day_*_ok`, `measured_rainfall`, `irrigation_switch_state` — may read `unknown` in a healthy install. Everything else reading `unknown` after the first successful poll is a fault.
+
+### 8.4 Lovelace card
+
+**Source of truth:** `frontend/washwise-card.js`.
+
+- **Language.** The card text follows `hass.locale.language` (fallback `hass.language`). The card bundles one dictionary per integration locale (`I18N`; `en` plus the 28 translated locales). Regional tags map onto a bundled locale (`pt-BR` → `pt`, `zh-CN` → `zh-Hans`, `zh-TW`/`zh-HK` → `zh-Hant`, `no`/`nn` → `nb`); an unknown language falls back to English. The card-editor text is translated the same way.
+- **Backend-translated text.** The reason label (and the worst-condition name) come from `hass.localize` (`component.washwise.entity.sensor.reason.state.*`, `component.weather.entity_component._.state.*`), so the card reads exactly like the entities. The card asks HA to load those translations once per language (`hass.loadBackendTranslation`). Until they arrive it shows the bundled copy of the reason text (the `reason_*` keys, kept equal to the integration's translation files by a test).
+- **Irrigation wording.** In `mode: irrigation` the reason is phrased for "irrigate or skip" (`irr_*` keys, for example *Rain in forecast — skip*). The diagnostics *Score* is coloured by the verdict the badge shows, not by the raw score, which is inverted for this mode (high score = rain expected = skip). The number itself still equals the `score` attribute.
+- **Units.** The backend attributes are °C, km/h and mm. The card converts them to `hass.config.unit_system` (°F, mph, in). The rain-gauge sensor has the `precipitation` device class, so HA may report its state in inches; the card reads the sensor's `unit_of_measurement` and normalises back to mm before converting to the display unit.
+- **Title.** The device name from the registry (`hass.entities` → `hass.devices`); if that is not available, the localized `can_wash` entity name is stripped from the entity's friendly name.
+- **Hourly forecasts.** When the `can_wash` attribute `forecast_type` is `hourly`, forecast tiles are labelled by hour (12/24 h per the user's profile, in the HA time zone), with the weekday added on the first tile of each day, and the diagnostics row reads *Hours analyzed*. Older backends without `forecast_type` / `datetime` keep the weekday labels.
+- **Relative time.** "Last washed … ago" uses `Intl.RelativeTimeFormat` in the user's language.
 
 ---
 

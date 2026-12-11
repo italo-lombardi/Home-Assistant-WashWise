@@ -308,6 +308,10 @@ Set `verdict_source: should_wash` to make the badge follow the stricter
 **Wash now** (weather allows it and it's been long enough), **Not yet** (weather
 is fine but the surface was washed recently), or **No** (weather blocks it).
 
+The card is translated into all the integration's languages and follows your Home
+Assistant language and unit system (°C/°F, km/h/mph, mm/in). Hourly entries
+(for example Laundry) label the forecast tiles by hour and say *Hours analyzed*.
+
 ---
 
 ## Adding a new weather provider
