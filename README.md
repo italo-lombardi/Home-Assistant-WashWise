@@ -46,13 +46,13 @@ Decide whether to wash your car (or motorcycle, boat, solar panels, patio…) �
 
 - **Generic weather model** -- any HA `weather` entity works, no per-provider code
 - **Ordered fallback** -- list multiple weather sources; first available wins, failovers persisted
-- **0–100 score** -- weighted sum of precipitation, freeze, and bad-condition penalties
+- **0–100 score** -- weighted sum of precipitation, freeze, bad-condition, and wind penalties
 - **Eleven categories** -- Car, Motorcycle, Bicycle, Boat, RV, Windows, Laundry, Solar Panels, Patio, Garden Irrigation, Custom — each with sensible preset thresholds
 - **Solar panel inversion** -- rain *helps* clean panels; verdict flips automatically
 - **Garden irrigation** -- inverted-logic category; `can_wash = true` means rain is forecast so irrigation should be skipped; event-driven updates with no polling
 - **Rain gauge / pluviometer** -- optional sensor entity; measured rain suppresses irrigation when it meets a configurable mm threshold
-- **Irrigation switch control** -- optional `switch` / `input_boolean` / `automation`; coordinator turns it off when irrigation is suppressed, on when conditions are dry (for an `automation`, "off" disables it and "on" enables it)
-- **Smart auto-recalc** -- coordinator recomputes the moment the active weather entity changes state
+- **Irrigation switch control** -- optional `switch` / `input_boolean` / `automation`; coordinator turns it off when irrigation is suppressed, on when conditions are dry, re-applied on every refresh so a manual toggle that disagrees is reverted (for an `automation`, "off" disables it and "on" enables it)
+- **Smart auto-recalc** -- coordinator recomputes the moment the active (or primary) weather entity changes state
 - **Snooze** -- pause the verdict for N hours via service call; countdown sensor included
 - **Wash log** -- mark washes manually; days-since and 30-day count tracked in persistent storage
 - **Provider health** -- success/failure counters and uptime percentage per weather source
@@ -92,35 +92,40 @@ This integration uses a config flow accessible from **Settings > Devices & Servi
 | Weather entities | One or more HA `weather.*` entities in priority order. First available is used; rest are fallbacks. |
 | Name | Optional friendly name (e.g. "Daily driver"). Entity IDs become `sensor.washwise_<name>_*`. |
 | Category | One of eleven categories (see [Categories](#categories) below). Default: Car. |
+| Minimum days since last wash | Gate for `should_wash` (0–365, default 0 = `should_wash` mirrors `can_wash`). |
 | Customize thresholds | Toggle on to override the category preset in the next step. |
 
-### Step 2 (optional): Garden irrigation
-
-Visible only when **Garden Irrigation** category is selected.
-
-| Field | Description |
-|-------|-------------|
-| Rain gauge entity | Optional `sensor` or `input_number` entity reporting precipitation in mm. |
-| Threshold (mm) | Measured rain at or above this value suppresses irrigation (default 5 mm). |
-| Irrigation switch entity | Optional `switch`, `input_boolean` or `automation` to control automatically. For an `automation`, "off" disables it and "on" enables it. |
-
-### Step 3 (optional): Thresholds
+### Step 2 (optional): Thresholds
 
 Visible only when **Customize thresholds** is on. Pre-filled from the selected category preset — or, when you reconfigure an entry whose category is unchanged, from its saved values.
 
 | Field | Description |
 |-------|-------------|
-| Horizon (days) | How many forecast days to analyse (0–7). |
+| Forecast type | `daily` or `hourly` (Laundry defaults to hourly). |
+| Horizon (slots) | How many forecast entries (days, or hours for an hourly forecast) to analyse (0–7). |
 | Precipitation cutoff (mm) | Any day above this value blocks the verdict. |
-| Freeze check | Block when any forecast day crosses 0 °C. |
+| Freeze check | Block when the temperature crosses 0 °C between consecutive forecast days. |
 | Wind cutoff (km/h) | Optional. Any day whose forecast wind speed exceeds this blocks the verdict (`wind` reason). New configs are pre-filled with the [category default](#categories); leave blank to disable. |
-| Score weights | Independent weights for precipitation, freeze, and bad-condition penalties. |
+| Blocking weather conditions | Condition codes that block a day (and the current weather). Clearing every condition disables condition blockers. |
+| Score weights | Independent weights for precipitation, freeze, and bad-condition penalties. The wind penalty is a fixed 30 per wind-blocked day. |
+
+### Step 3 (optional): Garden irrigation
+
+Visible only when **Garden Irrigation** category is selected.
+
+| Field | Description |
+|-------|-------------|
+| Rain gauge entity | Optional `sensor` or `input_number` entity reporting precipitation in mm. Use a resetting, period-based sensor (e.g. daily or last-24 h rain), not a cumulative lifetime total — a running total above the threshold would suppress irrigation permanently. |
+| Threshold (mm) | Measured rain at or above this value suppresses irrigation (default 5 mm). A reading of 0 mm never suppresses. |
+| Irrigation switch entity | Optional `switch`, `input_boolean` or `automation` to control automatically. For an `automation`, "off" disables it and "on" enables it. |
 
 ### Reconfigure & options
 
 All settings can be edited after creation via **Settings > Devices & Services > WashWise > Configure**. In **Irrigation**, clear the rain gauge or irrigation switch field to remove it.
 
-The **Advanced** step includes a **Temperature unit** override. Leave it on **Auto** unless your weather provider sends Fahrenheit values without tagging them (you'll see e.g. `145 °F` in the min/max sensors — set the override to Fahrenheit to fix it).
+The **Advanced** step includes a **Temperature unit** setting. It is only a fallback for weather entities that don't declare a `temperature_unit`; a unit the entity declares always wins, so it cannot correct a provider that tags the wrong unit. Leave it on **Auto** (HA's system unit) unless your entity reports no unit.
+
+Saving an options step reloads the entry.
 
 ---
 
@@ -164,8 +169,8 @@ All entities live under a single **WashWise \<name\>** device per config entry.
 | `binary_sensor.washwise_<name>_can_wash` | Primary verdict. Attributes: `forecast_summary`, `decision_details`, `days_analyzed`, `score`, `reason`, `active_weather_entity`, `min_days`, `days_since_last_wash`. |
 | `binary_sensor.washwise_<name>_should_wash` | Stricter verdict: ON when `can_wash` is ON **and** at least *Minimum days since last wash* have passed since the last recorded wash (0 = mirror `can_wash`; never-washed counts as overdue). Attributes: `can_wash`, `days_since_last_wash`, `min_days`, `reason`. |
 | `binary_sensor.washwise_<name>_day_N_ok` | Per-day verdict for each day in the horizon (max 7). |
-| `binary_sensor.washwise_<name>_freeze_risk` | Diagnostic: ON when the forecast crosses 0 °C. |
-| `binary_sensor.washwise_<name>_irrigation_suppressed` | *Garden irrigation only.* Primary: ON when irrigation should be skipped (rain forecast or gauge threshold met). |
+| `binary_sensor.washwise_<name>_freeze_risk_in_forecast` | Diagnostic: ON when any forecast day's temperature is at or below 0 °C (ignores the freeze check setting). |
+| `binary_sensor.washwise_<name>_irrigation_suppressed` | *Garden irrigation only.* Primary: ON when irrigation should be skipped (rain now or forecast, or gauge threshold met). |
 | `binary_sensor.washwise_<name>_forecast_blocks_irrigation` | *Garden irrigation only.* Diagnostic: ON when the weather forecast alone blocks irrigation. |
 | `binary_sensor.washwise_<name>_irrigation_switch_state` | *Garden irrigation only.* Diagnostic: mirrors the state of the configured irrigation switch entity. |
 
@@ -173,18 +178,18 @@ All entities live under a single **WashWise \<name\>** device per config entry.
 
 | Entity | Description |
 |--------|-------------|
-| `sensor.washwise_<name>_score` | 0–100 wash score. |
-| `sensor.washwise_<name>_reason` | Reason key: `clear` / `rain` / `freeze` / `snow` / `bad_condition` / `bad_current_condition` / `snoozed` / `unavailable`. |
+| `sensor.washwise_<name>_wash_score` | 0–100 wash score. |
+| `sensor.washwise_<name>_reason` | Reason key: `clear` / `rain` / `freeze` / `snow` / `wind` / `bad_condition` / `bad_current_condition` / `dirty_now` / `no_data` / `snoozed`. |
 | `sensor.washwise_<name>_wash_status` | Combined verdict + reason as one translated enum (e.g. *Yes — Clear*, *No — Rain*). Reflects `can_wash`. Never `unknown`. |
 | `sensor.washwise_<name>_should_wash_status` | Like `wash_status` but for the recency-aware should-wash gate (e.g. *Wash now — clear & overdue*, *Not yet — washed recently*, *Hold off — rain coming, washed recently*). Attributes: `can_wash`, `days_since_last_wash`, `min_days`, `reason`. |
-| `sensor.washwise_<name>_days_until_wash` | Whole-day count to first clear window. `0` means today. |
-| `sensor.washwise_<name>_days_since_wash` | Days since the last wash log entry. |
+| `sensor.washwise_<name>_days_until_possible_wash` | Whole-day count to first clear window. `0` means today. |
+| `sensor.washwise_<name>_days_since_last_wash` | Days since the last wash log entry. |
 | `sensor.washwise_<name>_last_washed` | Timestamp of the most recent wash log entry. |
-| `sensor.washwise_<name>_wash_count_30d` | Wash log entries in the last 30 days. |
+| `sensor.washwise_<name>_wash_count_30_days` | Wash log entries in the last 30 days. |
 | `sensor.washwise_<name>_active_provider` | Friendly label of the active weather source. Attribute: `weather_entity_id`. |
 | `sensor.washwise_<name>_last_update` | Timestamp of the last successful coordinator refresh. |
-| `sensor.washwise_<name>_measured_rain_mm` | *Garden irrigation only.* Live reading from the configured rain gauge. Attribute: `threshold_mm`. |
-| `sensor.washwise_<name>_rain_gauge_threshold_mm` | *Garden irrigation only.* Diagnostic: the configured suppression threshold in mm. |
+| `sensor.washwise_<name>_measured_rainfall` | *Garden irrigation only.* Live reading from the configured rain gauge. Attribute: `threshold_mm`. |
+| `sensor.washwise_<name>_rain_gauge_threshold` | *Garden irrigation only.* Diagnostic: the configured suppression threshold in mm. |
 
 ### Diagnostic sensors
 
@@ -193,19 +198,19 @@ All entities live under a single **WashWise \<name\>** device per config entry.
 | `sensor.washwise_<name>_category` | Configured category key (e.g. `car`, `boat`). |
 | `sensor.washwise_<name>_days_analyzed` | Forecast slots analysed (daily forecast). Shows unit `d`. |
 | `sensor.washwise_<name>_hours_analyzed` | Forecast slots analysed (hourly forecast, e.g. Laundry). Shows unit `h`. |
-| `sensor.washwise_<name>_precip_total_mm` | Sum of precipitation across the analysed horizon. |
-| `sensor.washwise_<name>_worst_condition` | Most adverse condition code seen in the horizon. |
-| `sensor.washwise_<name>_min_temp` | Minimum forecast temperature (°C). |
-| `sensor.washwise_<name>_max_temp` | Maximum forecast temperature (°C). |
+| `sensor.washwise_<name>_forecast_rainfall_total` | Sum of precipitation across the analysed horizon. |
+| `sensor.washwise_<name>_most_severe_forecast_condition` | Most adverse condition code seen in the horizon. |
+| `sensor.washwise_<name>_minimum_forecast_temperature` | Minimum forecast temperature (°C). |
+| `sensor.washwise_<name>_maximum_forecast_temperature` | Maximum forecast temperature (°C). |
 | `sensor.washwise_<name>_primary_provider_uptime` | Success ratio of the primary weather source (%). |
-| `sensor.washwise_<name>_snooze_remaining` | Minutes left on an active snooze, or Unknown when not snoozed. |
+| `sensor.washwise_<name>_snooze_remaining` | Minutes left on an active snooze, or Unknown when not snoozed. Updated on each coordinator refresh, so it is coarse; the `snooze_until` attribute has the exact end time. |
 | `sensor.washwise_<name>_day_N_score` | Per-day score (0–100) for each horizon day. |
 
 ### Buttons
 
 | Entity | Action |
 |--------|--------|
-| `button.washwise_<name>_mark_washed` | Append a manual entry to the wash log. Label shows **Mark irrigated** for garden irrigation instances. |
+| `button.washwise_<name>_mark_washed` | Append a manual entry to the wash log. For garden irrigation instances the button is **Mark irrigated** (`button.washwise_<name>_mark_irrigated`). |
 
 ---
 
@@ -218,14 +223,15 @@ for day in horizon:
     score -= precip_weight   × normalised_precip(day)
     score -= freeze_weight   × (1 if day crosses 0 °C else 0)
     score -= condition_weight × BAD_CONDITION_SEVERITY[condition]
+    score -= wind_weight     × (1 if wind > wind cutoff else 0)   # wind_weight = 30
 score = clamp(0, 100, score)
 ```
 
-The `can_wash` verdict is independent — it goes **off** the moment any day breaches the precipitation threshold, freeze check, or a blocking condition. The score reflects *how confident* WashWise is in saying yes or no.
+The `can_wash` verdict is independent — it goes **off** the moment any day breaches the precipitation threshold, freeze check, wind cutoff, or a blocking condition (or the current weather is a blocking condition). The score reflects *how confident* WashWise is in saying yes or no.
 
 Penalties add up across the whole horizon (even small amounts of rain at or below the precipitation cutoff cost points) and the total is clamped at 0, so a multi-day forecast of light drizzle can show **Can wash** with a low score.
 
-Default weights: precipitation 40, freeze 30, bad condition 30. All three are configurable in **Options > Customize thresholds**.
+Default weights: precipitation 40, freeze 30, bad condition 30, wind 30. The first three are configurable in **Configure > Scoring weights**; the wind weight is fixed.
 
 ---
 
@@ -233,12 +239,12 @@ Default weights: precipitation 40, freeze 30, bad condition 30. All three are co
 
 | Service | Description |
 |---------|-------------|
-| `washwise.mark_washed` | Append a wash entry. Optional `timestamp` (defaults to now). |
-| `washwise.snooze` | Pause the verdict for `hours` (integer, minimum 1). |
-| `washwise.clear_snooze` | Cancel any active snooze and return to the normal verdict. |
-| `washwise.set_irrigation_switch` | *Garden irrigation only.* Manually set the irrigation switch `state` (`on` \| `off`). |
+| `washwise.mark_washed` | Append a wash entry. Optional `timestamp` (defaults to now; a time without a zone is read as HA local time). Timestamps more than 5 minutes in the future are rejected. |
+| `washwise.snooze` | Pause the verdict for `hours` (integer, 1–720). Defaults to the configured snooze duration (**Configure > Advanced**), 24 h if unset. |
+| `washwise.clear_snooze` | Cancel any active snooze. The card shows the last known verdict at once; the fresh verdict follows from a refresh. |
+| `washwise.set_irrigation_switch` | *Garden irrigation only.* Turn the configured irrigation switch `on` or `off` directly. The change is reverted at the next refresh if it disagrees with the computed suppression. Errors if no switch is configured. |
 
-Every service targets one WashWise configuration with **either** `entry_id` (the config entry, picked in Developer Tools → Actions) **or** `entity_id` (any WashWise entity — the card uses this), never both.
+Every service targets one WashWise configuration with **either** `entry_id` (the config entry, picked in Developer Tools → Actions) **or** `entity_id` (exactly one WashWise entity — the card uses this; a `target: {entity_id: …}` with one entity works too), never both.
 
 ---
 
@@ -284,6 +290,7 @@ show_diagnostics: true
 diagnostics_open: false       # start diagnostics section expanded
 show_actions: false           # tappable Mark washed / Snooze / Clear snooze row
 show_last_washed: false       # "Last washed: 3 days ago" below the reason
+mode: wash                    # wash | irrigation — set irrigation for a Garden irrigation entry
 rain_gauge_sensor: sensor.washwise_garden_measured_rainfall            # irrigation mode only; default derived from `entity`
 irrigation_suppressed_sensor: binary_sensor.washwise_garden_irrigation_suppressed  # irrigation mode only; default derived from `entity`
 compact_mode: false
@@ -334,13 +341,13 @@ Nothing is redacted — WashWise stores no secrets, tokens, or coordinates.
 ## FAQ
 
 **Q: All sensors show `unavailable` right after install.**
-A: The coordinator needs one successful update. Wait for your weather entity's next state change, or reload the integration from **Settings → Devices & Services → WashWise**.
+A: The coordinator needs one successful update. Wait for your weather entity's next state change, or reload the integration from **Settings → Devices & Services → WashWise**. All WashWise entities also go `unavailable` while every configured weather provider is failing; they recover on the next successful update.
 
 **Q: Min / max temperature shows values in °F.**
-A: The provider sends Fahrenheit without tagging the unit. Open **Configure → Advanced** and switch **Temperature unit** from Auto to Fahrenheit.
+A: WashWise converts from the unit the weather entity declares in its `temperature_unit` attribute. If the entity declares no unit, open **Configure → Advanced** and set **Temperature unit** to Fahrenheit. If the entity declares the wrong unit, the setting cannot override it — report it to the weather provider integration.
 
-**Q: Solar panels says "wash now" when it's sunny.**
-A: That is the inverted-logic category working as intended — clear weather means panels stay dirty. Switch to **Custom** if you want non-inverted behaviour.
+**Q: Solar panels shows "No" when it's sunny.**
+A: That is the inverted-logic category working as intended — for Solar panels and Garden irrigation, **yes** (`can_wash` on) means rain now or coming: the panels self-clean, or irrigation can be skipped. Clear weather means no rain to clean the panels, so the verdict is no. Switch to **Custom** if you want non-inverted behaviour.
 
 **Q: `precip_total_mm` is always 0.**
 A: The provider uses a precipitation key not in the fallback list. Open an issue with the `weather.get_forecasts` payload.

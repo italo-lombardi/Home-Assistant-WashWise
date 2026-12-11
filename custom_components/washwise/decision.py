@@ -4,21 +4,23 @@ This module is intentionally free of any Home Assistant imports so the
 algorithm can be unit-tested with deterministic inputs and reused from
 non-HA contexts (CLI, notebooks, scripts).
 
-The algorithm is documented in ``WASHWISE_PLAN.md`` section 2. Summary:
+The algorithm is documented in ``BEHAVIOR_REFERENCE.md`` section 3. Summary:
 
-1. If the current weather condition is "bad" (rain, snow, hail, ...), the
-   verdict is immediately negative (unless the entry uses inverted logic).
-2. Otherwise, walk the next ``thresholds['days']`` forecast days and check
-   each for blocking precipitation, blocking conditions, and (optionally)
-   freezing temperatures. The freeze check carries the previous day's
-   temperature forward as ``temp_check`` (using ``temp_min`` first, then
-   ``temp_max`` for the next iteration) so that a transition through 0 °C
-   between two days is caught.
-3. Inverted logic (solar panels): blockers become positive signals --
-   forecasted rain means the panels will self-clean, so the verdict is
-   positive when at least one rainy day is in the horizon.
+1. Walk the next ``thresholds['days']`` forecast entries and check each for
+   blocking precipitation, blocking conditions, (optionally) freezing
+   temperatures and (optionally) wind above ``wind_threshold_kmh``. The
+   freeze check carries the previous day's temperature forward as
+   ``temp_check`` (using ``temp_max`` first, then ``temp_min`` for the next
+   iteration) so that a transition through 0 °C between two days is caught.
+2. If the current weather condition is "bad" (rain, snow, hail, ...), the
+   verdict is negative (``bad_current_condition``), or positive
+   (``dirty_now``) for inverted entries.
+3. Inverted logic (solar panels, garden irrigation): blockers become positive
+   signals -- forecasted rain means the panels will self-clean / irrigation
+   can be skipped, so the verdict is positive when at least one rainy day is
+   in the horizon. Wind is disabled when inverted.
 4. Score 0..100 is derived from weighted penalties (precip / freeze /
-   condition), clamped to the [0, 100] range.
+   condition / wind), clamped to the [0, 100] range.
 
 The module deliberately exposes only frozen, JSON-serialisable shapes so
 that tests can drive it deterministically -- no randomness, no clocks,
@@ -164,13 +166,16 @@ def compute(
         * ``precip_weight`` (float): scoring weight. Default ``40``.
         * ``freeze_weight`` (float): scoring weight. Default ``30``.
         * ``condition_weight`` (float): scoring weight. Default ``30``.
+        * ``wind_threshold_kmh`` (float | None): wind above this blocks a
+          day. ``None``/missing disables the wind blocker.
+        * ``wind_weight`` (float): flat penalty per wind-blocked day.
+          Default ``30``.
     invert:
         Flip the verdict semantics (solar panels). When ``True``, blockers
         become positive: forecasted rain means "wash" verdict True.
     now:
-        Reference timestamp used to compute ``days_until_wash``.
-        ``days_until_wash``. Tests pass an explicit ``datetime`` so output
-        is fully deterministic.
+        Reference timestamp used to compute ``days_until_wash``. Tests pass
+        an explicit ``datetime`` so output is fully deterministic.
 
     Returns
     -------
@@ -453,8 +458,8 @@ def _walk_forecast(
             severity = BAD_CONDITION_SEVERITY.get(cond, 0.5)
             day_score_penalty += condition_weight * severity
         if wind_blocker:
-            # Scale by how far over the threshold, capped at 1x the weight
-            # (mirrors the precip penalty shape).
+            # Effectively a flat ``wind_weight``: the blocker only fires when
+            # wind > threshold, so the ratio is always > 1 and min() caps it.
             assert wind is not None and wind_threshold is not None  # for type-checkers
             day_score_penalty += wind_weight * min(1.0, wind / max(0.1, wind_threshold))
         score -= day_score_penalty

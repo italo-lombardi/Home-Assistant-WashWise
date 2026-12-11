@@ -687,7 +687,9 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
         suppressed = gauge_suppressed or forecast_suppressed
         self._irrigation_suppressed = suppressed
 
-        # Toggle irrigation switch when suppression state changes.
+        # Make the switch match the computed suppression on every refresh (not
+        # only when suppression changes): a manual toggle that disagrees is
+        # reverted here.
         if switch_entity and "." in switch_entity:
             current_switch_state = self.hass.states.get(switch_entity)
             if current_switch_state is not None:
@@ -867,11 +869,12 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
     def _resolve_temperature_unit(self) -> str | None:
         """Return the explicit fallback unit for forecast normalization.
 
-        ``auto`` (the default) returns ``None`` so the weather adapter falls
-        back to the source entity's ``temperature_unit`` attribute, then to
-        HA's system temperature unit. The explicit ``celsius`` / ``fahrenheit``
-        / ``kelvin`` values force that unit when a provider's metadata is
-        wrong (or omitted, as some providers do for forecast frames).
+        This is only a fallback: the weather adapter uses it for forecast rows
+        when neither the row nor the source entity declares a
+        ``temperature_unit``; a declared unit always wins. ``auto`` (the
+        default) returns HA's system temperature unit (``None`` if unset); the
+        explicit ``celsius`` / ``fahrenheit`` / ``kelvin`` values return that
+        unit.
         """
         options = self.entry.options or {}
         choice = options.get(CONF_TEMPERATURE_UNIT)
