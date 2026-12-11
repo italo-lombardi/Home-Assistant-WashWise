@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguracija",
-          "description": "Ciljni unos konfiguracije WashWise."
+          "description": "Ciljni unos konfiguracije WashWise. Koristite ili ovo ili polje Entitet, ne oboje."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "WashWise entitet čiji unos konfiguracije treba ciljati. Koristite ili ovo ili polje Konfiguracija, ne oboje."
         },
         "timestamp": {
           "name": "Vremenska oznaka",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Odgodi",
-      "description": "Pauziraj WashWise presude na određeni broj sati. Zadano je 24 sata ako nije navedeno.",
+      "description": "Pauziraj WashWise presude na određeni broj sati. Ako nije navedeno, koristi se konfigurirano zadano trajanje odgode (24 sata ako nije postavljeno).",
       "fields": {
         "entry_id": {
           "name": "Konfiguracija",
-          "description": "Ciljni unos konfiguracije WashWise."
+          "description": "Ciljni unos konfiguracije WashWise. Koristite ili ovo ili polje Entitet, ne oboje."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "WashWise entitet čiji unos konfiguracije treba ciljati. Koristite ili ovo ili polje Konfiguracija, ne oboje."
         },
         "hours": {
           "name": "Sati",
-          "description": "Koliko sati odgoditi (najmanje 1). Zadano je 24."
+          "description": "Koliko sati odgoditi (1-720). Ako nije navedeno, koristi se konfigurirano zadano trajanje odgode (24 sata ako nije postavljeno)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguracija",
-          "description": "Ciljni unos konfiguracije WashWise."
+          "description": "Ciljni unos konfiguracije WashWise. Koristite ili ovo ili polje Entitet, ne oboje."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "WashWise entitet čiji unos konfiguracije treba ciljati. Koristite ili ovo ili polje Konfiguracija, ne oboje."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguracija",
-          "description": "Ciljni WashWise unos konfiguracije garden_irrigation."
+          "description": "Ciljni WashWise unos konfiguracije garden_irrigation. Koristite ili ovo ili polje Entitet, ne oboje."
+        },
+        "entity_id": {
+          "name": "Entitet",
+          "description": "WashWise entitet čiji unos konfiguracije treba ciljati. Koristite ili ovo ili polje Konfiguracija, ne oboje."
         },
         "state": {
           "name": "Stanje",
@@ -501,6 +517,11 @@
           "description": "Ograniči ovaj okidač na jedan WashWise unos. Ostavi prazno da se aktivira za bilo koji unos."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Vremenska oznaka pranja ne može biti u budućnosti."
     }
   }
 }

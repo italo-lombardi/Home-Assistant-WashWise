@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuració",
-          "description": "Entrada de configuració de WashWise a la qual apuntar."
+          "description": "Entrada de configuració de WashWise a la qual apuntar. Utilitza aquesta o Entitat, no totes dues."
+        },
+        "entity_id": {
+          "name": "Entitat",
+          "description": "Una entitat de WashWise de la qual s'utilitzarà l'entrada de configuració. Utilitza aquesta o Configuració, no totes dues."
         },
         "timestamp": {
           "name": "Marca de temps",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Ajorna",
-      "description": "Posa en pausa els veredictes de WashWise durant un nombre d'hores. Per defecte: 24 hores si no s'especifica.",
+      "description": "Posa en pausa els veredictes de WashWise durant un nombre d'hores. Per defecte s'usa l'ajornament configurat (24 hores si no s'ha definit).",
       "fields": {
         "entry_id": {
           "name": "Configuració",
-          "description": "Entrada de configuració de WashWise a la qual apuntar."
+          "description": "Entrada de configuració de WashWise a la qual apuntar. Utilitza aquesta o Entitat, no totes dues."
+        },
+        "entity_id": {
+          "name": "Entitat",
+          "description": "Una entitat de WashWise de la qual s'utilitzarà l'entrada de configuració. Utilitza aquesta o Configuració, no totes dues."
         },
         "hours": {
           "name": "Hores",
-          "description": "Quantes hores ajornar (mínim 1). Per defecte: 24."
+          "description": "Quantes hores ajornar (1-720). Per defecte s'usa l'ajornament configurat (24 hores si no s'ha definit)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuració",
-          "description": "Entrada de configuració de WashWise a la qual apuntar."
+          "description": "Entrada de configuració de WashWise a la qual apuntar. Utilitza aquesta o Entitat, no totes dues."
+        },
+        "entity_id": {
+          "name": "Entitat",
+          "description": "Una entitat de WashWise de la qual s'utilitzarà l'entrada de configuració. Utilitza aquesta o Configuració, no totes dues."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Configuració",
-          "description": "Entrada de configuració de WashWise de garden_irrigation a la qual apuntar."
+          "description": "Entrada de configuració de WashWise de garden_irrigation a la qual apuntar. Utilitza aquesta o Entitat, no totes dues."
+        },
+        "entity_id": {
+          "name": "Entitat",
+          "description": "Una entitat de WashWise de la qual s'utilitzarà l'entrada de configuració. Utilitza aquesta o Configuració, no totes dues."
         },
         "state": {
           "name": "Estat",
@@ -501,6 +517,11 @@
           "description": "Limita aquest activador a una única entrada de WashWise. Deixa-ho buit perquè s'activi amb qualsevol entrada."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "La marca de temps del rentat no pot ser futura."
     }
   }
 }

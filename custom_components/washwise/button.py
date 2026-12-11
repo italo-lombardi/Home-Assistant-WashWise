@@ -18,7 +18,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_CATEGORY, DOMAIN
 from .coordinator import WashWiseCoordinator
-from .device import device_info
+from .device import async_prune_entities, device_info
 
 
 async def async_setup_entry(
@@ -29,11 +29,9 @@ async def async_setup_entry(
     """Instantiate the WashWise button for a config entry."""
     coordinator: WashWiseCoordinator = hass.data[DOMAIN][entry.entry_id]
 
-    async_add_entities(
-        [
-            WashWiseMarkWashedButton(coordinator, entry),
-        ]
-    )
+    entities = [WashWiseMarkWashedButton(coordinator, entry)]
+    async_prune_entities(hass, entry, "button", entities)
+    async_add_entities(entities)
 
 
 class _WashWiseButtonBase(CoordinatorEntity[WashWiseCoordinator], ButtonEntity):

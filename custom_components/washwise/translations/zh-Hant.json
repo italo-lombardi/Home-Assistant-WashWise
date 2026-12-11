@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "要操作的 WashWise 設定項目。"
+          "description": "要操作的 WashWise 設定項目。此項與「實體」擇一使用，不可同時使用。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "要操作其設定項目的 WashWise 實體。此項與「設定」擇一使用，不可同時使用。"
         },
         "timestamp": {
           "name": "時間戳記",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "暫停",
-      "description": "暫停 WashWise 判斷結果數小時。若未指定則預設為 24 小時。",
+      "description": "暫停 WashWise 判斷結果數小時。若未指定，則使用已設定的預設暫停時數（未設定則為 24 小時）。",
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "要操作的 WashWise 設定項目。"
+          "description": "要操作的 WashWise 設定項目。此項與「實體」擇一使用，不可同時使用。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "要操作其設定項目的 WashWise 實體。此項與「設定」擇一使用，不可同時使用。"
         },
         "hours": {
           "name": "小時數",
-          "description": "要暫停的小時數（最少 1 小時），預設為 24。"
+          "description": "要暫停的小時數（1-720）。若未指定，則使用已設定的預設暫停時數（未設定則為 24 小時）。"
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "要操作的 WashWise 設定項目。"
+          "description": "要操作的 WashWise 設定項目。此項與「實體」擇一使用，不可同時使用。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "要操作其設定項目的 WashWise 實體。此項與「設定」擇一使用，不可同時使用。"
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "設定",
-          "description": "要操作的 WashWise garden_irrigation 設定項目。"
+          "description": "要操作的 WashWise garden_irrigation 設定項目。此項與「實體」擇一使用，不可同時使用。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "要操作其設定項目的 WashWise 實體。此項與「設定」擇一使用，不可同時使用。"
         },
         "state": {
           "name": "狀態",
@@ -501,6 +517,11 @@
           "description": "將此觸發器限制為單一 WashWise 項目。留空則對任何項目觸發。"
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "清洗時間戳記不可為未來時間。"
     }
   }
 }

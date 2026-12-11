@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "配置",
-          "description": "要操作的 WashWise 配置条目。"
+          "description": "要操作的 WashWise 配置条目。此项与“实体”二选一，不可同时使用。"
+        },
+        "entity_id": {
+          "name": "实体",
+          "description": "要操作其配置条目的 WashWise 实体。此项与“配置”二选一，不可同时使用。"
         },
         "timestamp": {
           "name": "时间戳",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "暂停",
-      "description": "暂停 WashWise 判断若干小时，未指定时默认为 24 小时。",
+      "description": "暂停 WashWise 判断若干小时。未指定时使用已配置的默认暂停时长（未设置则为 24 小时）。",
       "fields": {
         "entry_id": {
           "name": "配置",
-          "description": "要操作的 WashWise 配置条目。"
+          "description": "要操作的 WashWise 配置条目。此项与“实体”二选一，不可同时使用。"
+        },
+        "entity_id": {
+          "name": "实体",
+          "description": "要操作其配置条目的 WashWise 实体。此项与“配置”二选一，不可同时使用。"
         },
         "hours": {
           "name": "小时数",
-          "description": "暂停的小时数（最少 1 小时），默认为 24。"
+          "description": "暂停的小时数（1-720）。未指定时使用已配置的默认暂停时长（未设置则为 24 小时）。"
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "配置",
-          "description": "要操作的 WashWise 配置条目。"
+          "description": "要操作的 WashWise 配置条目。此项与“实体”二选一，不可同时使用。"
+        },
+        "entity_id": {
+          "name": "实体",
+          "description": "要操作其配置条目的 WashWise 实体。此项与“配置”二选一，不可同时使用。"
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "配置",
-          "description": "要操作的 WashWise garden_irrigation 配置条目。"
+          "description": "要操作的 WashWise garden_irrigation 配置条目。此项与“实体”二选一，不可同时使用。"
+        },
+        "entity_id": {
+          "name": "实体",
+          "description": "要操作其配置条目的 WashWise 实体。此项与“配置”二选一，不可同时使用。"
         },
         "state": {
           "name": "状态",
@@ -501,6 +517,11 @@
           "description": "将此触发器限定为单个 WashWise 条目。留空则对任意条目触发。"
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "清洗时间戳不能是未来的时间。"
     }
   }
 }

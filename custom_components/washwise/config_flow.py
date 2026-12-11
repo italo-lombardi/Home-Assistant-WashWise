@@ -111,14 +111,26 @@ def _temperature_unit_selector() -> selector.SelectSelector:
     )
 
 
-def _existing_names(hass) -> list[str]:
-    """Collect the case-folded names of all existing WashWise entries."""
-    names: list[str] = []
-    for entry in hass.config_entries.async_entries(DOMAIN):
-        name = (entry.data.get(CONF_NAME) or "").strip().casefold()
-        if name:
-            names.append(name)
-    return names
+def _device_name_key(title: str) -> str:
+    """Case-folded device name derived from an entry title.
+
+    Mirrors :func:`device.device_info`: the device (and so every entity_id)
+    is named ``"WashWise <title>"`` unless the title already starts with
+    "washwise". Two entries are duplicates when these keys match, including
+    unnamed entries (which fall back to the category label) and
+    ``"Car"`` vs ``"WashWise Car"``.
+    """
+    raw = title.strip()
+    return (raw if raw.casefold().startswith("washwise") else f"WashWise {raw}").casefold()
+
+
+def _taken_device_names(hass, exclude_entry_id: str | None = None) -> set[str]:
+    """Device-name keys of every other WashWise entry."""
+    return {
+        _device_name_key(entry.title or entry.data.get(CONF_NAME) or "WashWise")
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        if entry.entry_id != exclude_entry_id
+    }
 
 
 # Option keys that reconfigure owns authoritatively. On every reconfigure
@@ -159,6 +171,22 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         """Initialise the config flow."""
         self._data: dict[str, Any] = {}
+        # Set when the reconfigure form submitted should_wash_min_days: the new
+        # value lives in entry.data, so a stale options copy must not shadow it.
+        self._min_days_submitted: bool = False
+
+    def _reconfigure_saved(self, category: str) -> dict[str, Any]:
+        """Saved entry values (data + options) to pre-fill a reconfigure step.
+
+        Empty for a fresh setup, and when the category was changed in this
+        reconfigure (the old category's overrides must not carry over).
+        """
+        if self.source != SOURCE_RECONFIGURE:
+            return {}
+        entry = self._get_reconfigure_entry()
+        if entry.data.get(CONF_CATEGORY, DEFAULT_CATEGORY) != category:
+            return {}
+        return {**entry.data, **entry.options}
 
     def _reconfigure_options_without_weather(self, entry: ConfigEntry) -> dict[str, Any]:
         """Strip a stale ``weather_entities`` from options on reconfigure.
@@ -196,6 +224,8 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
         cleaned = self._reconfigure_options_without_weather(entry)
         for key in _RECONFIGURE_STRIPPED_OPTION_KEYS:
             cleaned.pop(key, None)
+        if self._min_days_submitted:
+            cleaned.pop(CONF_SHOULD_WASH_MIN_DAYS, None)
         return cleaned
 
     # ---------------------------------------------------------------- user
@@ -230,7 +260,9 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
 
             if not weather_entities:
                 errors[CONF_WEATHER_ENTITIES] = "no_weather_entity"
-            elif name and name.casefold() in _existing_names(self.hass):
+            elif _device_name_key(name or _category_label(category)) in _taken_device_names(
+                self.hass
+            ):
                 errors[CONF_NAME] = "duplicate_name"
             else:
                 self._data = {
@@ -294,6 +326,9 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
         """Step 2 (optional): customise thresholds + scoring."""
         category = self._data.get(CONF_CATEGORY, DEFAULT_CATEGORY)
         preset = CATEGORY_PRESETS.get(category, CATEGORY_PRESETS[DEFAULT_CATEGORY])
+        # On reconfigure the form shows the entry's saved values (data + options),
+        # not the category preset, so a rename-only reconfigure keeps customizations.
+        saved = self._reconfigure_saved(category)
 
         if user_input is not None:
             self._data.update(user_input)
@@ -319,9 +354,14 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
         data_schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_FORECAST_TYPE, default=preset.get("forecast_type", DEFAULT_FORECAST_TYPE)
+                    CONF_FORECAST_TYPE,
+                    default=saved.get(
+                        CONF_FORECAST_TYPE, preset.get("forecast_type", DEFAULT_FORECAST_TYPE)
+                    ),
                 ): _forecast_type_selector(),
-                vol.Required(CONF_DAYS, default=preset["days"]): selector.NumberSelector(
+                vol.Required(
+                    CONF_DAYS, default=saved.get(CONF_DAYS, preset["days"])
+                ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,
                         max=7,
@@ -332,7 +372,7 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                 ),
                 vol.Required(
                     CONF_PRECIP_THRESHOLD,
-                    default=preset["precip_threshold_mm"],
+                    default=saved.get(CONF_PRECIP_THRESHOLD, preset["precip_threshold_mm"]),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,
@@ -343,7 +383,7 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 ),
                 vol.Required(
-                    CONF_FREEZE_CHECK, default=preset["freeze_check"]
+                    CONF_FREEZE_CHECK, default=saved.get(CONF_FREEZE_CHECK, preset["freeze_check"])
                 ): selector.BooleanSelector(),
                 # suggested_value preserves a previously-set wind threshold on
                 # reconfigure while still letting the user clear it to disable.
@@ -353,10 +393,13 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                 # user who customizes gets no wind default unless they type one.
                 vol.Optional(
                     CONF_WIND_THRESHOLD,
+                    # A saved None (cleared via Options) must stay cleared: it is
+                    # present in ``saved`` so it wins over the stale create-time
+                    # seed in self._data and over the preset default.
                     description={
-                        "suggested_value": self._data.get(
-                            CONF_WIND_THRESHOLD, preset.get("wind_threshold_kmh")
-                        )
+                        "suggested_value": saved[CONF_WIND_THRESHOLD]
+                        if CONF_WIND_THRESHOLD in saved
+                        else self._data.get(CONF_WIND_THRESHOLD, preset.get("wind_threshold_kmh"))
                     },
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
@@ -368,10 +411,12 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 ),
                 vol.Required(
-                    CONF_BAD_CONDITIONS, default=list(BAD_CONDITIONS)
+                    CONF_BAD_CONDITIONS,
+                    default=saved.get(CONF_BAD_CONDITIONS, list(BAD_CONDITIONS)),
                 ): _bad_conditions_selector(),
                 vol.Required(
-                    CONF_PRECIP_WEIGHT, default=DEFAULT_PRECIP_WEIGHT
+                    CONF_PRECIP_WEIGHT,
+                    default=saved.get(CONF_PRECIP_WEIGHT, DEFAULT_PRECIP_WEIGHT),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,
@@ -382,7 +427,8 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 ),
                 vol.Required(
-                    CONF_FREEZE_WEIGHT, default=DEFAULT_FREEZE_WEIGHT
+                    CONF_FREEZE_WEIGHT,
+                    default=saved.get(CONF_FREEZE_WEIGHT, DEFAULT_FREEZE_WEIGHT),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,
@@ -393,7 +439,8 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 ),
                 vol.Required(
-                    CONF_CONDITION_WEIGHT, default=DEFAULT_CONDITION_WEIGHT
+                    CONF_CONDITION_WEIGHT,
+                    default=saved.get(CONF_CONDITION_WEIGHT, DEFAULT_CONDITION_WEIGHT),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,
@@ -415,9 +462,17 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Step for garden_irrigation: configure rain gauge + switch entities."""
         category = self._data.get(CONF_CATEGORY, DEFAULT_CATEGORY)
+        # Reconfigure pre-fills from the saved entry (the keys were already
+        # stripped from self._data on the non-customize path).
+        saved = self._reconfigure_saved(category)
 
         if user_input is not None:
             self._data.update(user_input)
+            # A blank optional entity field is omitted by voluptuous; drop any
+            # stale value so clearing the gauge/switch on reconfigure sticks.
+            for key in (CONF_RAIN_GAUGE_ENTITY, CONF_IRRIGATION_SWITCH_ENTITY):
+                if key not in user_input:
+                    self._data.pop(key, None)
             title = (self._data.get(CONF_NAME) or "").strip() or _category_label(category)
             if self.source == SOURCE_RECONFIGURE:
                 entry = self._get_reconfigure_entry()
@@ -432,11 +487,17 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
 
         data_schema = vol.Schema(
             {
-                vol.Optional(CONF_RAIN_GAUGE_ENTITY): selector.EntitySelector(
+                vol.Optional(
+                    CONF_RAIN_GAUGE_ENTITY,
+                    description={"suggested_value": saved.get(CONF_RAIN_GAUGE_ENTITY)},
+                ): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain=["sensor", "input_number"])
                 ),
                 vol.Optional(
-                    CONF_RAIN_GAUGE_THRESHOLD_MM, default=DEFAULT_RAIN_GAUGE_THRESHOLD_MM
+                    CONF_RAIN_GAUGE_THRESHOLD_MM,
+                    default=saved.get(
+                        CONF_RAIN_GAUGE_THRESHOLD_MM, DEFAULT_RAIN_GAUGE_THRESHOLD_MM
+                    ),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,
@@ -446,7 +507,10 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                         unit_of_measurement="mm",
                     )
                 ),
-                vol.Optional(CONF_IRRIGATION_SWITCH_ENTITY): selector.EntitySelector(
+                vol.Optional(
+                    CONF_IRRIGATION_SWITCH_ENTITY,
+                    description={"suggested_value": saved.get(CONF_IRRIGATION_SWITCH_ENTITY)},
+                ): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain=["switch", "input_boolean", "automation"])
                 ),
             }
@@ -473,12 +537,9 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors[CONF_WEATHER_ENTITIES] = "no_weather_entity"
             else:
                 # Duplicate-name check ignores the entry being reconfigured.
-                duplicates = [
-                    (e.data.get(CONF_NAME) or "").strip().casefold()
-                    for e in self.hass.config_entries.async_entries(DOMAIN)
-                    if e.entry_id != entry.entry_id
-                ]
-                if name and name.casefold() in duplicates:
+                if _device_name_key(name or _category_label(category)) in _taken_device_names(
+                    self.hass, entry.entry_id
+                ):
                     errors[CONF_NAME] = "duplicate_name"
                 else:
                     new_data = {
@@ -498,6 +559,7 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                         new_data[CONF_SHOULD_WASH_MIN_DAYS] = int(
                             user_input[CONF_SHOULD_WASH_MIN_DAYS]
                         )
+                        self._min_days_submitted = True
                     # Strip stale threshold keys when customize is off so coordinator
                     # falls through to the category preset. Safe to run before the
                     # customize/irrigation branches: customize=True will overwrite with
@@ -516,6 +578,13 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                         # genuinely-active default re-seeds (picking up the new
                         # category if it changed).
                         had_wind = current.get(CONF_WIND_THRESHOLD) is not None
+                        # Inverted categories never store a wind value (their
+                        # preset has none), so leaving one for a normal category
+                        # must seed the new default like a fresh entry would.
+                        old_preset = CATEGORY_PRESETS.get(
+                            entry.data.get(CONF_CATEGORY, DEFAULT_CATEGORY), {}
+                        )
+                        had_wind = had_wind or bool(old_preset.get("invert"))
                         for key in _RECONFIGURE_STRIPPED_OPTION_KEYS:
                             if key != CONF_CUSTOMIZE_THRESHOLDS:
                                 new_data.pop(key, None)
@@ -676,7 +745,9 @@ class WashWiseOptionsFlow(OptionsFlowWithReload):
             {
                 vol.Required(
                     CONF_FORECAST_TYPE,
-                    default=current.get(CONF_FORECAST_TYPE, DEFAULT_FORECAST_TYPE),
+                    default=current.get(
+                        CONF_FORECAST_TYPE, preset.get("forecast_type", DEFAULT_FORECAST_TYPE)
+                    ),
                 ): _forecast_type_selector(),
                 vol.Required(
                     CONF_DAYS,
@@ -858,20 +929,25 @@ class WashWiseOptionsFlow(OptionsFlowWithReload):
         current = self._current()
 
         if user_input is not None:
-            return self._save(user_input)
+            # A blank optional entity field is omitted by voluptuous. Write an
+            # explicit None so it overrides the value still stored in entry.data
+            # (the coordinator reads options first, key-by-key). Never for the
+            # threshold: it always has a value.
+            updates = dict(user_input)
+            for key in (CONF_RAIN_GAUGE_ENTITY, CONF_IRRIGATION_SWITCH_ENTITY):
+                if key not in user_input:
+                    updates[key] = None
+            return self._save(updates)
 
-        gauge_entity = current.get(CONF_RAIN_GAUGE_ENTITY)
-        switch_entity = current.get(CONF_IRRIGATION_SWITCH_ENTITY)
-
-        gauge_key = (
-            vol.Optional(CONF_RAIN_GAUGE_ENTITY, default=gauge_entity)
-            if gauge_entity
-            else vol.Optional(CONF_RAIN_GAUGE_ENTITY)
+        # suggested_value (not default) pre-fills the saved entity while still
+        # letting the user clear the field.
+        gauge_key = vol.Optional(
+            CONF_RAIN_GAUGE_ENTITY,
+            description={"suggested_value": current.get(CONF_RAIN_GAUGE_ENTITY)},
         )
-        switch_key = (
-            vol.Optional(CONF_IRRIGATION_SWITCH_ENTITY, default=switch_entity)
-            if switch_entity
-            else vol.Optional(CONF_IRRIGATION_SWITCH_ENTITY)
+        switch_key = vol.Optional(
+            CONF_IRRIGATION_SWITCH_ENTITY,
+            description={"suggested_value": current.get(CONF_IRRIGATION_SWITCH_ENTITY)},
         )
 
         data_schema = vol.Schema(

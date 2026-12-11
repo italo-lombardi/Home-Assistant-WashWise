@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurācija",
-          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību."
+          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību. Izmantojiet vai nu šo, vai Objektu, bet ne abus."
+        },
+        "entity_id": {
+          "name": "Objekts",
+          "description": "WashWise objekts, kura konfigurācijas ierakstu vērst darbībai. Izmantojiet vai nu šo, vai Konfigurāciju, bet ne abus."
         },
         "timestamp": {
           "name": "Laika zīmogs",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Atlikt",
-      "description": "Apturēt WashWise verdiktus uz noteiktu stundu skaitu. Noklusējums — 24 stundas, ja nav norādīts.",
+      "description": "Apturēt WashWise verdiktus uz noteiktu stundu skaitu. Ja nav norādīts, tiek izmantots konfigurētais noklusējuma atlikšanas laiks (24 stundas, ja nav iestatīts).",
       "fields": {
         "entry_id": {
           "name": "Konfigurācija",
-          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību."
+          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību. Izmantojiet vai nu šo, vai Objektu, bet ne abus."
+        },
+        "entity_id": {
+          "name": "Objekts",
+          "description": "WashWise objekts, kura konfigurācijas ierakstu vērst darbībai. Izmantojiet vai nu šo, vai Konfigurāciju, bet ne abus."
         },
         "hours": {
           "name": "Stundas",
-          "description": "Uz cik stundām atlikt (minimums 1). Noklusējums — 24."
+          "description": "Uz cik stundām atlikt (1–720). Ja nav norādīts, tiek izmantots konfigurētais noklusējuma atlikšanas laiks (24 stundas, ja nav iestatīts)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurācija",
-          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību."
+          "description": "WashWise konfigurācijas ieraksts, uz kuru vērst darbību. Izmantojiet vai nu šo, vai Objektu, bet ne abus."
+        },
+        "entity_id": {
+          "name": "Objekts",
+          "description": "WashWise objekts, kura konfigurācijas ierakstu vērst darbībai. Izmantojiet vai nu šo, vai Konfigurāciju, bet ne abus."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfigurācija",
-          "description": "WashWise garden_irrigation konfigurācijas ieraksts, uz kuru vērst darbību."
+          "description": "WashWise garden_irrigation konfigurācijas ieraksts, uz kuru vērst darbību. Izmantojiet vai nu šo, vai Objektu, bet ne abus."
+        },
+        "entity_id": {
+          "name": "Objekts",
+          "description": "WashWise objekts, kura konfigurācijas ierakstu vērst darbībai. Izmantojiet vai nu šo, vai Konfigurāciju, bet ne abus."
         },
         "state": {
           "name": "Stāvoklis",
@@ -501,6 +517,11 @@
           "description": "Ierobežot šo aktivizētāju līdz vienam WashWise ierakstam. Atstājiet tukšu, lai aktivizētu jebkuram ierakstam."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Mazgāšanas laika zīmogs nevar būt nākotnē."
     }
   }
 }

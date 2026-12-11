@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguracja",
-          "description": "Wpis konfiguracji WashWise do zaktualizowania."
+          "description": "Wpis konfiguracji WashWise, który ma być użyty. Użyj tego pola albo Encji, nie obu naraz."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja WashWise, której wpis konfiguracji ma być użyty. Użyj tego pola albo Konfiguracji, nie obu naraz."
         },
         "timestamp": {
           "name": "Sygnatura czasowa",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Odłóż",
-      "description": "Wstrzymuje werdykty WashWise na określoną liczbę godzin. Domyślnie: 24 godziny.",
+      "description": "Wstrzymuje werdykty WashWise na określoną liczbę godzin. Domyślnie używany jest skonfigurowany domyślny czas wstrzymania (24 godziny, jeśli nie ustawiono).",
       "fields": {
         "entry_id": {
           "name": "Konfiguracja",
-          "description": "Wpis konfiguracji WashWise do zaktualizowania."
+          "description": "Wpis konfiguracji WashWise, który ma być użyty. Użyj tego pola albo Encji, nie obu naraz."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja WashWise, której wpis konfiguracji ma być użyty. Użyj tego pola albo Konfiguracji, nie obu naraz."
         },
         "hours": {
           "name": "Godziny",
-          "description": "Liczba godzin wstrzymania (minimum 1). Domyślnie: 24."
+          "description": "Na ile godzin wstrzymać (1-720). Domyślnie używany jest skonfigurowany domyślny czas wstrzymania (24 godziny, jeśli nie ustawiono)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguracja",
-          "description": "Wpis konfiguracji WashWise do zaktualizowania."
+          "description": "Wpis konfiguracji WashWise, który ma być użyty. Użyj tego pola albo Encji, nie obu naraz."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja WashWise, której wpis konfiguracji ma być użyty. Użyj tego pola albo Konfiguracji, nie obu naraz."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Wpis konfiguracji",
-          "description": "Wpis konfiguracji WashWise, którego przełącznik nawadniania ma zostać zmieniony."
+          "description": "Wpis konfiguracji WashWise garden_irrigation, który ma być użyty. Użyj tego pola albo Encji, nie obu naraz."
+        },
+        "entity_id": {
+          "name": "Encja",
+          "description": "Encja WashWise, której wpis konfiguracji ma być użyty. Użyj tego pola albo Konfiguracji, nie obu naraz."
         },
         "state": {
           "name": "Stan",
@@ -501,6 +517,11 @@
           "description": "Ogranicz ten wyzwalacz do jednego wpisu WashWise. Pozostaw puste, aby uruchamiał się dla dowolnego wpisu."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "Znacznik czasu mycia nie może być w przyszłości."
     }
   }
 }

@@ -9,10 +9,15 @@ the last-registered platform wins, so divergent payloads produce flaky UI.
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from collections.abc import Iterable
 
-from .const import CONF_CATEGORY, DEFAULT_CATEGORY, DOMAIN
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from homeassistant.helpers.entity import Entity
+
+from .const import CATEGORY_PRESETS, CONF_CATEGORY, DEFAULT_CATEGORY, DOMAIN
 
 
 def device_info(entry: ConfigEntry) -> DeviceInfo:
@@ -35,4 +40,29 @@ def device_info(entry: ConfigEntry) -> DeviceInfo:
     )
 
 
-__all__ = ["device_info"]
+def preset_icon(entry: ConfigEntry) -> str:
+    """Return the category preset's icon (car fallback for unknown categories)."""
+    category = entry.data.get(CONF_CATEGORY, DEFAULT_CATEGORY)
+    preset = CATEGORY_PRESETS.get(category, CATEGORY_PRESETS[DEFAULT_CATEGORY])
+    return str(preset["icon"])
+
+
+@callback
+def async_prune_entities(
+    hass: HomeAssistant, entry: ConfigEntry, domain: str, entities: Iterable[Entity]
+) -> None:
+    """Remove this entry's ``domain`` registry entries a platform no longer provides.
+
+    Per-day sensors depend on the forecast horizon and the irrigation entities on
+    the category, so shrinking the horizon or changing category would otherwise
+    leave orphaned, permanently unavailable registry entries. Call right before
+    ``async_add_entities`` with the full entity set the platform is about to add.
+    """
+    keep = {entity.unique_id for entity in entities}
+    registry = er.async_get(hass)
+    for reg in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if reg.domain == domain and reg.unique_id not in keep:
+            registry.async_remove(reg.entity_id)
+
+
+__all__ = ["async_prune_entities", "device_info", "preset_icon"]

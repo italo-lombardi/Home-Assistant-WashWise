@@ -302,7 +302,7 @@ const cardStyles = css`
   .ww-diag-value.bad  { background: color-mix(in srgb, var(--ww-bad) 18%, transparent); color: var(--ww-bad); }
   .ww-diag-value.muted { background: var(--ww-divider); color: var(--ww-fg-muted); font-weight: 500; }
 
-  :host([data-theme='dark']) .ww-diag-value.warn { color: #e8a33d; }
+  :host([data-dark]) .ww-diag-value.warn { color: #e8a33d; }
 
   .ww-diag-divider {
     height: 1px;
@@ -569,6 +569,7 @@ class WashWiseCard extends LitElement {
     this._config = undefined;
     this._mountedAt = 0;
     this._loadingTimer = null;
+    this._tickTimer = null;
   }
 
   connectedCallback() {
@@ -582,10 +583,21 @@ class WashWiseCard extends LitElement {
       this._loadingTimer = null;
       this.requestUpdate();
     }, 8000);
+    // "Last washed … ago" is computed at render time, and shouldUpdate skips
+    // renders when no watched entity changed, so re-render once a minute while
+    // that row is shown (requestUpdate carries no old hass, so shouldUpdate passes).
+    if (this._tickTimer) clearInterval(this._tickTimer);
+    this._tickTimer = setInterval(() => {
+      if (this._mergedConfig().show_last_washed) this.requestUpdate();
+    }, 60000);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback?.();
+    if (this._tickTimer) {
+      clearInterval(this._tickTimer);
+      this._tickTimer = null;
+    }
     if (this._loadingTimer) {
       clearTimeout(this._loadingTimer);
       this._loadingTimer = null;
@@ -626,6 +638,8 @@ class WashWiseCard extends LitElement {
     if (!oldHass) return true;
     const id = this._config.entity;
     if (oldHass.states?.[id] !== this.hass.states?.[id]) return true;
+    // Theme / dark-mode switch: re-render so data-dark follows the active theme.
+    if (oldHass.themes !== this.hass.themes) return true;
     const base = id.replace("binary_sensor.", "sensor.").replace(/_can_wash$/, "");
     const snoozeSensorId = `${base}_snooze_remaining`;
     if (oldHass.states?.[snoozeSensorId] !== this.hass.states?.[snoozeSensorId]) return true;
@@ -635,7 +649,15 @@ class WashWiseCard extends LitElement {
     // should_wash binary_sensor, so a should_wash-only flip must trigger a
     // re-render even when can_wash is unchanged.
     const shouldWashId = `binary_sensor.${base.replace("sensor.", "")}_should_wash`;
-    return oldHass.states?.[shouldWashId] !== this.hass.states?.[shouldWashId];
+    if (oldHass.states?.[shouldWashId] !== this.hass.states?.[shouldWashId]) return true;
+    // Irrigation mode also shows the rain-gauge row: watch its two sources.
+    if (this._config.mode === "irrigation") {
+      const { gauge, suppressed } = this._irrigationIds(this._config);
+      return [gauge, suppressed].some(
+        (eid) => eid && oldHass.states?.[eid] !== this.hass.states?.[eid]
+      );
+    }
+    return false;
   }
 
   render() {
@@ -887,10 +909,23 @@ class WashWiseCard extends LitElement {
     return MAP[key] ?? key;
   }
 
+  // Sibling entities of an irrigation card: the measured-rain sensor and the
+  // irrigation-suppressed binary sensor, derived from the can_wash entity id
+  // unless overridden with rain_gauge_sensor / irrigation_suppressed_sensor.
+  _irrigationIds(cfg) {
+    const base = cfg.entity
+      ? cfg.entity.replace(/^binary_sensor\./, "").replace(/_can_wash$/, "")
+      : null;
+    return {
+      gauge: cfg.rain_gauge_sensor ?? (base ? `sensor.${base}_measured_rainfall` : null),
+      suppressed:
+        cfg.irrigation_suppressed_sensor ??
+        (base ? `binary_sensor.${base}_irrigation_suppressed` : null),
+    };
+  }
+
   _renderRainGauge(cfg) {
-    const gaugeEntityId = cfg.rain_gauge_sensor;
-    const thresholdEntityId = cfg.irrigation_suppressed_sensor;
-    if (!gaugeEntityId && !thresholdEntityId) return nothing;
+    const { gauge: gaugeEntityId, suppressed: suppressedEntityId } = this._irrigationIds(cfg);
 
     // Try reading measured_rain_mm sensor directly if configured.
     const gaugeState = gaugeEntityId ? this.hass?.states[gaugeEntityId] : null;
@@ -900,9 +935,6 @@ class WashWiseCard extends LitElement {
     const thresholdMm = gaugeState?.attributes?.threshold_mm ?? null;
 
     // Fallback: read from irrigation_suppressed binary sensor attributes.
-    const suppressedEntityId = cfg.entity
-      ? cfg.entity.replace(/_can_wash$/, "_irrigation_suppressed")
-      : null;
     const suppressedState = suppressedEntityId ? this.hass?.states[suppressedEntityId] : null;
     const suppressedMm = suppressedState?.attributes?.measured_rain_mm ?? null;
     const isSuppressed = suppressedState?.state === "on";
@@ -1213,11 +1245,14 @@ class WashWiseCard extends LitElement {
 
   _applyHostAttributes(cfg) {
     const theme = cfg.theme ?? "auto";
-    let resolved = theme;
-    if (theme === "auto") {
-      resolved = this.hass?.themes?.darkMode ? "dark" : "light";
-    }
-    this.setAttribute("data-theme", resolved);
+    // auto: leave data-theme unset so the :host var() fallbacks follow the active
+    // HA theme (including custom themes and dark-mode toggles) through CSS.
+    if (theme === "auto") this.removeAttribute("data-theme");
+    else this.setAttribute("data-theme", theme);
+    // Dark-ness only drives the one hardcoded tone (warn text); everything else
+    // comes from CSS variables.
+    const dark = theme === "auto" ? Boolean(this.hass?.themes?.darkMode) : theme === "dark";
+    this.toggleAttribute("data-dark", dark);
     this.setAttribute("data-compact", cfg.compact_mode ? "true" : "false");
   }
 

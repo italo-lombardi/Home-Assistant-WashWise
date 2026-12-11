@@ -28,6 +28,6 @@ The card auto-registers when the integration loads. No manual resource configura
 
 ## Setup
 
-1. Install via HACS (custom repository: `italo-lombardi/Home-Assistant-WashWise`)
+1. Install from the Home Assistant Marketplace (**Settings → Marketplace**), or via HACS — WashWise is a default HACS repository, so no custom repository is needed
 2. **Settings → Devices & Services → Add Integration → WashWise**
 3. Pick one or more weather entities, choose a category, optionally customize thresholds

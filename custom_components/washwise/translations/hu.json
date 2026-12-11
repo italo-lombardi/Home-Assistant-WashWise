@@ -192,7 +192,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguráció",
-          "description": "A célzott WashWise konfigurációs bejegyzés."
+          "description": "A célzott WashWise konfigurációs bejegyzés. Használja ezt vagy az Entitás mezőt, a kettőt együtt ne."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az a WashWise entitás, amelynek konfigurációs bejegyzését célozni szeretné. Használja ezt vagy a Konfiguráció mezőt, a kettőt együtt ne."
         },
         "timestamp": {
           "name": "Időbélyeg",
@@ -202,15 +206,19 @@
     },
     "snooze": {
       "name": "Szünet",
-      "description": "A WashWise verdiktjeit meghatározott számú órára szünetelteti. Ha nincs megadva, alapértelmezés szerint 24 óra.",
+      "description": "A WashWise verdiktjeit meghatározott számú órára szünetelteti. Ha nincs megadva, a beállított alapértelmezett szünetidő érvényes (24 óra, ha nincs beállítva).",
       "fields": {
         "entry_id": {
           "name": "Konfiguráció",
-          "description": "A célzott WashWise konfigurációs bejegyzés."
+          "description": "A célzott WashWise konfigurációs bejegyzés. Használja ezt vagy az Entitás mezőt, a kettőt együtt ne."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az a WashWise entitás, amelynek konfigurációs bejegyzését célozni szeretné. Használja ezt vagy a Konfiguráció mezőt, a kettőt együtt ne."
         },
         "hours": {
           "name": "Óra",
-          "description": "Hány órára szüneteltet (minimum 1). Alapértelmezés: 24."
+          "description": "Hány órára szüneteltet (1-720). Ha nincs megadva, a beállított alapértelmezett szünetidő érvényes (24 óra, ha nincs beállítva)."
         }
       }
     },
@@ -220,7 +228,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguráció",
-          "description": "A célzott WashWise konfigurációs bejegyzés."
+          "description": "A célzott WashWise konfigurációs bejegyzés. Használja ezt vagy az Entitás mezőt, a kettőt együtt ne."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az a WashWise entitás, amelynek konfigurációs bejegyzését célozni szeretné. Használja ezt vagy a Konfiguráció mezőt, a kettőt együtt ne."
         }
       }
     },
@@ -230,7 +242,11 @@
       "fields": {
         "entry_id": {
           "name": "Konfiguráció",
-          "description": "A célzott WashWise garden_irrigation konfigurációs bejegyzés."
+          "description": "A célzott WashWise garden_irrigation konfigurációs bejegyzés. Használja ezt vagy az Entitás mezőt, a kettőt együtt ne."
+        },
+        "entity_id": {
+          "name": "Entitás",
+          "description": "Az a WashWise entitás, amelynek konfigurációs bejegyzését célozni szeretné. Használja ezt vagy a Konfiguráció mezőt, a kettőt együtt ne."
         },
         "state": {
           "name": "Állapot",
@@ -501,6 +517,11 @@
           "description": "Korlátozza ezt az eseményindítót egyetlen WashWise bejegyzésre. Hagyd üresen, hogy bármely bejegyzésnél aktiválódjon."
         }
       }
+    }
+  },
+  "exceptions": {
+    "timestamp_in_future": {
+      "message": "A mosás időbélyege nem lehet a jövőben."
     }
   }
 }

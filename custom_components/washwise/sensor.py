@@ -52,7 +52,7 @@ from .const import (
     DOMAIN,
 )
 from .coordinator import WashWiseCoordinator
-from .device import device_info
+from .device import async_prune_entities, device_info, preset_icon
 from .models import Decision
 
 # ----------------------------------------------------------------------
@@ -98,6 +98,7 @@ async def async_setup_entry(
         entities.append(MeasuredRainMmSensor(coordinator, entry))
         entities.append(RainGaugeThresholdSensor(coordinator, entry))
 
+    async_prune_entities(hass, entry, "sensor", entities)
     async_add_entities(entities)
 
 
@@ -202,6 +203,8 @@ class WashWiseSensorBase(CoordinatorEntity[WashWiseCoordinator], SensorEntity):
     """Common boilerplate: device info, unique_id, has_entity_name."""
 
     _attr_has_entity_name = True
+    # Verdict-style sensors show the category preset's icon (laundry, solar...).
+    _PRESET_ICON: ClassVar[bool] = False
 
     def __init__(
         self,
@@ -212,6 +215,8 @@ class WashWiseSensorBase(CoordinatorEntity[WashWiseCoordinator], SensorEntity):
         """Wire up the base attributes shared by every WashWise sensor."""
         super().__init__(coordinator)
         self._entry = entry
+        if self._PRESET_ICON:
+            self._attr_icon = preset_icon(entry)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_translation_key = key
         self._attr_device_info = device_info(entry)
@@ -303,7 +308,7 @@ class WashStatusSensor(WashWiseSensorBase):
     ``entity.sensor.wash_status.state.*`` in each locale file.
     """
 
-    _attr_icon = "mdi:car-wash"
+    _PRESET_ICON = True
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options: ClassVar[list[str]] = [
         "ok_clear",
@@ -363,7 +368,7 @@ class ShouldWashStatusSensor(WashWiseSensorBase):
     Translation lives under ``entity.sensor.should_wash_status.state.*``.
     """
 
-    _attr_icon = "mdi:car-wash"
+    _PRESET_ICON = True
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options: ClassVar[list[str]] = [
         "ok_clear",
@@ -499,7 +504,7 @@ class DaysSinceWashSensor(WashWiseSensorBase):
 class LastWashedSensor(WashWiseSensorBase):
     """Timestamp of the most recent wash log entry."""
 
-    _attr_icon = "mdi:car-wash"
+    _PRESET_ICON = True
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator: WashWiseCoordinator, entry: ConfigEntry) -> None:

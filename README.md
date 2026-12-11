@@ -51,7 +51,7 @@ Decide whether to wash your car (or motorcycle, boat, solar panels, patio…) �
 - **Solar panel inversion** -- rain *helps* clean panels; verdict flips automatically
 - **Garden irrigation** -- inverted-logic category; `can_wash = true` means rain is forecast so irrigation should be skipped; event-driven updates with no polling
 - **Rain gauge / pluviometer** -- optional sensor entity; measured rain suppresses irrigation when it meets a configurable mm threshold
-- **Irrigation switch control** -- optional `switch` / `input_boolean`; coordinator turns it off when irrigation is suppressed, on when conditions are dry
+- **Irrigation switch control** -- optional `switch` / `input_boolean` / `automation`; coordinator turns it off when irrigation is suppressed, on when conditions are dry (for an `automation`, "off" disables it and "on" enables it)
 - **Smart auto-recalc** -- coordinator recomputes the moment the active weather entity changes state
 - **Snooze** -- pause the verdict for N hours via service call; countdown sensor included
 - **Wash log** -- mark washes manually; days-since and 30-day count tracked in persistent storage
@@ -102,11 +102,11 @@ Visible only when **Garden Irrigation** category is selected.
 |-------|-------------|
 | Rain gauge entity | Optional `sensor` or `input_number` entity reporting precipitation in mm. |
 | Threshold (mm) | Measured rain at or above this value suppresses irrigation (default 5 mm). |
-| Irrigation switch entity | Optional `switch` or `input_boolean` to control automatically. |
+| Irrigation switch entity | Optional `switch`, `input_boolean` or `automation` to control automatically. For an `automation`, "off" disables it and "on" enables it. |
 
 ### Step 3 (optional): Thresholds
 
-Visible only when **Customize thresholds** is on. Pre-filled from the selected category preset.
+Visible only when **Customize thresholds** is on. Pre-filled from the selected category preset — or, when you reconfigure an entry whose category is unchanged, from its saved values.
 
 | Field | Description |
 |-------|-------------|
@@ -118,7 +118,7 @@ Visible only when **Customize thresholds** is on. Pre-filled from the selected c
 
 ### Reconfigure & options
 
-All settings can be edited after creation via **Settings > Devices & Services > WashWise > Configure**.
+All settings can be edited after creation via **Settings > Devices & Services > WashWise > Configure**. In **Irrigation**, clear the rain gauge or irrigation switch field to remove it.
 
 The **Advanced** step includes a **Temperature unit** override. Leave it on **Auto** unless your weather provider sends Fahrenheit values without tagging them (you'll see e.g. `145 °F` in the min/max sensors — set the override to Fahrenheit to fix it).
 
@@ -223,6 +223,8 @@ score = clamp(0, 100, score)
 
 The `can_wash` verdict is independent — it goes **off** the moment any day breaches the precipitation threshold, freeze check, or a blocking condition. The score reflects *how confident* WashWise is in saying yes or no.
 
+Penalties add up across the whole horizon (even small amounts of rain at or below the precipitation cutoff cost points) and the total is clamped at 0, so a multi-day forecast of light drizzle can show **Can wash** with a low score.
+
 Default weights: precipitation 40, freeze 30, bad condition 30. All three are configurable in **Options > Customize thresholds**.
 
 ---
@@ -236,7 +238,7 @@ Default weights: precipitation 40, freeze 30, bad condition 30. All three are co
 | `washwise.clear_snooze` | Cancel any active snooze and return to the normal verdict. |
 | `washwise.set_irrigation_switch` | *Garden irrigation only.* Manually set the irrigation switch `state` (`on` \| `off`). |
 
-All services require an `entry_id` field targeting the WashWise config entry (visible in Developer Tools → Actions).
+Every service targets one WashWise configuration with **either** `entry_id` (the config entry, picked in Developer Tools → Actions) **or** `entity_id` (any WashWise entity — the card uses this), never both.
 
 ---
 
@@ -282,6 +284,8 @@ show_diagnostics: true
 diagnostics_open: false       # start diagnostics section expanded
 show_actions: false           # tappable Mark washed / Snooze / Clear snooze row
 show_last_washed: false       # "Last washed: 3 days ago" below the reason
+rain_gauge_sensor: sensor.washwise_garden_measured_rainfall            # irrigation mode only; default derived from `entity`
+irrigation_suppressed_sensor: binary_sensor.washwise_garden_irrigation_suppressed  # irrigation mode only; default derived from `entity`
 compact_mode: false
 ```
 
@@ -317,7 +321,7 @@ If a verdict looks wrong or an entity is misbehaving, use **Download diagnostics
 **Settings → Devices & Services → WashWise → the entry's ⋮ menu → Download diagnostics**.
 The JSON contains everything needed to debug (and to attach to a bug report):
 
-- the fully-resolved config (thresholds, weights, wind cutoff, bad conditions — as the decision actually uses them, plus the raw data/options),
+- the fully-resolved config (thresholds, weights, wind cutoff, bad conditions — as the decision actually uses them; a setting left at its built-in default, such as the default bad-condition list, is omitted — plus the raw data/options),
 - the live decision with its full per-day forecast and the aggregates (precip total, min/max temp, max wind, worst condition, freeze risk),
 - coordinator state (enabled, active provider, last update, update count/interval; irrigation sub-state for garden-irrigation entries),
 - a snapshot of **every configured weather provider's current state** (condition, temperature, wind + unit, availability) — the quickest way to spot a wrong, stale, or unavailable provider or a wind-unit mismatch,
@@ -330,7 +334,7 @@ Nothing is redacted — WashWise stores no secrets, tokens, or coordinates.
 ## FAQ
 
 **Q: All sensors show `unavailable` right after install.**
-A: The coordinator needs one successful update. Call `washwise.snooze` with `hours: 0` is invalid — just wait for the first weather entity state change, or trigger a reload from the integration page.
+A: The coordinator needs one successful update. Wait for your weather entity's next state change, or reload the integration from **Settings → Devices & Services → WashWise**.
 
 **Q: Min / max temperature shows values in °F.**
 A: The provider sends Fahrenheit without tagging the unit. Open **Configure → Advanced** and switch **Temperature unit** from Auto to Fahrenheit.
