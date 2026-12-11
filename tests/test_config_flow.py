@@ -1006,7 +1006,7 @@ async def test_reconfigure_blank_wind_clears_stale_threshold(
         await hass.async_block_till_done()
 
     assert result["type"] == FlowResultType.ABORT
-    assert CONF_WIND_THRESHOLD not in mock_config_entry.data
+    assert mock_config_entry.data.get(CONF_WIND_THRESHOLD) is None
 
 
 async def test_reconfigure_untick_customize_strips_stale_threshold_keys(

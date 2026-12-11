@@ -133,8 +133,83 @@ async def test_reconfigure_customized_entry_prefills_saved_values(hass: HomeAssi
     assert result["type"] == FlowResultType.ABORT
     assert entry.data[CONF_DAYS] == 6
     assert entry.data[CONF_PRECIP_WEIGHT] == 80
-    assert CONF_WIND_THRESHOLD not in entry.data
+    assert entry.data.get(CONF_WIND_THRESHOLD) is None
     assert CONF_DAYS not in entry.options
+
+
+async def test_create_blank_wind_stays_disabled_after_rename_reconfigure(
+    hass: HomeAssistant,
+) -> None:
+    """Wind left blank at customize-create is stored None and a rename keeps it off."""
+    with _PATCH_SETUP, _PATCH_UNLOAD:
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF_WEATHER_ENTITIES: ["weather.home"],
+                CONF_NAME: "No Wind",
+                CONF_CATEGORY: "custom",
+                CONF_CUSTOMIZE_THRESHOLDS: True,
+            },
+        )
+        assert result["step_id"] == "thresholds"
+        # Fresh setup suggests the preset wind; the user clears it.
+        assert (
+            _suggested(result["data_schema"])[CONF_WIND_THRESHOLD]
+            == (CATEGORY_PRESETS["custom"]["wind_threshold_kmh"])
+        )
+        form = {
+            k: v for k, v in _defaults(result["data_schema"]).items() if k != CONF_WIND_THRESHOLD
+        }
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        entry = result["result"]
+        assert CONF_WIND_THRESHOLD in entry.data
+        assert entry.data[CONF_WIND_THRESHOLD] is None
+
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {
+                CONF_WEATHER_ENTITIES: ["weather.home"],
+                CONF_NAME: "No Wind Renamed",
+                CONF_CATEGORY: "custom",
+                CONF_CUSTOMIZE_THRESHOLDS: True,
+            },
+        )
+        assert _suggested(result["data_schema"])[CONF_WIND_THRESHOLD] is None
+        form = {
+            k: v for k, v in _defaults(result["data_schema"]).items() if k != CONF_WIND_THRESHOLD
+        }
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
+        await hass.async_block_till_done()
+
+    assert result["type"] == FlowResultType.ABORT
+    assert entry.data[CONF_WIND_THRESHOLD] is None
+
+
+async def test_reconfigure_legacy_entry_without_wind_key_suggests_disabled(
+    hass: HomeAssistant,
+) -> None:
+    """No stored wind key means wind off, so reconfigure must not suggest the preset."""
+    entry = _entry(data={CONF_CUSTOMIZE_THRESHOLDS: True, CONF_DAYS: 3})
+    assert CONF_WIND_THRESHOLD not in entry.data
+    entry.add_to_hass(hass)
+    with _PATCH_SETUP, _PATCH_UNLOAD:
+        _, result = await _reconfigure(
+            hass,
+            entry,
+            {
+                CONF_WEATHER_ENTITIES: ["weather.home"],
+                CONF_NAME: "Car",
+                CONF_CATEGORY: "car",
+                CONF_CUSTOMIZE_THRESHOLDS: True,
+            },
+        )
+    assert result["step_id"] == "thresholds"
+    assert _suggested(result["data_schema"])[CONF_WIND_THRESHOLD] is None
 
 
 async def test_reconfigure_changed_category_uses_new_preset_defaults(hass: HomeAssistant) -> None:

@@ -579,7 +579,8 @@ Preset keys actually present per category: `days`, `precip_threshold_mm`, `freez
   step (and, for garden irrigation, the rain-gauge / threshold / switch step) shows
   the entry's saved values (`entry.data` overlaid by `entry.options`), so a rename
   keeps customizations. Changing the category starts from the new category's preset
-  instead. A cleared wind threshold stays cleared.
+  instead. A cleared wind threshold stays cleared, whether it was left blank at
+  setup (stored as `None`), cleared in Options, or never stored (all mean wind off).
 - **Reloads.** Saving any options step reloads the entry (`OptionsFlowWithReload`);
   a reconfigure saves and reloads via `async_update_reload_and_abort`. There is no
   update listener, so each save reloads exactly once.

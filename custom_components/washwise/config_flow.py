@@ -334,9 +334,10 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
             self._data.update(user_input)
             # Blank wind field means "disabled": voluptuous omits the key, so
             # a stale value already in _data (reconfigure of an entry that had
-            # wind set) would otherwise survive. Drop it explicitly.
+            # wind set) would otherwise survive. Store None explicitly, like
+            # the options flow does.
             if CONF_WIND_THRESHOLD not in user_input:
-                self._data.pop(CONF_WIND_THRESHOLD, None)
+                self._data[CONF_WIND_THRESHOLD] = None
             if category == "garden_irrigation":
                 return await self.async_step_irrigation()
             title = (self._data.get(CONF_NAME) or "").strip() or _category_label(category)
@@ -392,11 +393,13 @@ class WashWiseConfigFlow(ConfigFlow, domain=DOMAIN):
                 # still holds the OLD category's wind).
                 vol.Optional(
                     CONF_WIND_THRESHOLD,
-                    # A saved None (cleared via Options) must stay cleared: it is
-                    # present in ``saved`` so it wins over the preset default.
+                    # Same-category reconfigure shows the effective saved value:
+                    # the coordinator treats a missing key like None (disabled),
+                    # so neither may resurrect the preset default. Fresh setup
+                    # and category change (``saved`` empty) suggest the preset.
                     description={
-                        "suggested_value": saved[CONF_WIND_THRESHOLD]
-                        if CONF_WIND_THRESHOLD in saved
+                        "suggested_value": saved.get(CONF_WIND_THRESHOLD)
+                        if saved
                         else preset.get("wind_threshold_kmh")
                     },
                 ): selector.NumberSelector(
