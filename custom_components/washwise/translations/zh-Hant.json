@@ -335,7 +335,7 @@
           "wind": "強風",
           "bad_condition": "惡劣天氣",
           "bad_current_condition": "目前天氣惡劣",
-          "dirty_now": "正在下雨——自然清潔",
+          "raining_now": "正在下雨——自然清潔",
           "no_data": "無預報資料",
           "snoozed": "已暫停",
           "unavailable": "無法使用"
@@ -345,7 +345,7 @@
         "name": "清洗狀態",
         "state": {
           "ok_clear": "是——晴朗",
-          "ok_dirty_now": "是——正在下雨，自然清潔",
+          "ok_raining_now": "是——正在下雨，自然清潔",
           "ok_rain": "是——預期降雨",
           "ok_freeze": "是——預期結凍",
           "ok_snow": "是——預期降雪",
@@ -366,7 +366,7 @@
         "name": "是否該清洗狀態",
         "state": {
           "ok_clear": "立即清洗——晴朗且已逾期",
-          "ok_dirty_now": "立即清洗——目前降雨會有幫助",
+          "ok_raining_now": "立即清洗——目前降雨會有幫助",
           "ok_rain": "立即清洗——降雨會有幫助",
           "ok_freeze": "立即清洗——結凍會有幫助",
           "ok_snow": "立即清洗——降雪會有幫助",

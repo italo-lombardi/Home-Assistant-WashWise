@@ -335,7 +335,7 @@
           "wind": "Rüzgar",
           "bad_condition": "Kötü hava",
           "bad_current_condition": "Kötü mevcut hava",
-          "dirty_now": "Şu anda yağmur yağıyor — doğal temizlik",
+          "raining_now": "Şu anda yağmur yağıyor — doğal temizlik",
           "no_data": "Tahmin verisi yok",
           "snoozed": "Ertelendi",
           "unavailable": "Kullanılamıyor"
@@ -345,7 +345,7 @@
         "name": "Yıkama durumu",
         "state": {
           "ok_clear": "Evet — Açık",
-          "ok_dirty_now": "Evet — Şu anda yağmur yağıyor, doğal temizlik",
+          "ok_raining_now": "Evet — Şu anda yağmur yağıyor, doğal temizlik",
           "ok_rain": "Evet — Yağmur bekleniyor",
           "ok_freeze": "Evet — Donma bekleniyor",
           "ok_snow": "Evet — Kar bekleniyor",
@@ -366,7 +366,7 @@
         "name": "Yıkamalı mı durumu",
         "state": {
           "ok_clear": "Şimdi yıkayın — Açık ve gecikmiş",
-          "ok_dirty_now": "Şimdi yıkayın — Şu an yağan yağmur yardımcı oluyor",
+          "ok_raining_now": "Şimdi yıkayın — Şu an yağan yağmur yardımcı oluyor",
           "ok_rain": "Şimdi yıkayın — Yağmur yardımcı olacak",
           "ok_freeze": "Şimdi yıkayın — Donma yardımcı olacak",
           "ok_snow": "Şimdi yıkayın — Kar yardımcı olacak",

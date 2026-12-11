@@ -335,7 +335,7 @@
           "wind": "Vent",
           "bad_condition": "Mauvaise météo",
           "bad_current_condition": "Mauvaise météo actuelle",
-          "dirty_now": "Il pleut — nettoyage naturel",
+          "raining_now": "Il pleut — nettoyage naturel",
           "no_data": "Aucune donnée de prévision",
           "snoozed": "En pause",
           "unavailable": "Indisponible"
@@ -345,7 +345,7 @@
         "name": "Statut de lavage",
         "state": {
           "ok_clear": "Oui — Dégagé",
-          "ok_dirty_now": "Oui — Il pleut, nettoyage naturel",
+          "ok_raining_now": "Oui — Il pleut, nettoyage naturel",
           "ok_rain": "Oui — Pluie prévue",
           "ok_freeze": "Oui — Gel prévu",
           "ok_snow": "Oui — Neige prévue",
@@ -366,7 +366,7 @@
         "name": "Statut de lavage recommandé",
         "state": {
           "ok_clear": "Laver maintenant — dégagé et en retard",
-          "ok_dirty_now": "Laver maintenant — la pluie actuelle aide",
+          "ok_raining_now": "Laver maintenant — la pluie actuelle aide",
           "ok_rain": "Laver maintenant — la pluie aidera",
           "ok_freeze": "Laver maintenant — le gel aidera",
           "ok_snow": "Laver maintenant — la neige aidera",

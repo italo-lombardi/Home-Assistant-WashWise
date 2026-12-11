@@ -335,7 +335,7 @@
           "wind": "Vânt",
           "bad_condition": "Condiții meteo nefavorabile",
           "bad_current_condition": "Condiții meteo curente nefavorabile",
-          "dirty_now": "Plouă acum — curățare naturală",
+          "raining_now": "Plouă acum — curățare naturală",
           "no_data": "Lipsă date din prognoză",
           "snoozed": "Amânat",
           "unavailable": "Indisponibil"
@@ -345,7 +345,7 @@
         "name": "Stare spălare",
         "state": {
           "ok_clear": "Da — Senin",
-          "ok_dirty_now": "Da — Plouă acum, curățare naturală",
+          "ok_raining_now": "Da — Plouă acum, curățare naturală",
           "ok_rain": "Da — Ploaie prognozată",
           "ok_freeze": "Da — Îngheț prognozat",
           "ok_snow": "Da — Ninsoare prognozată",
@@ -366,7 +366,7 @@
         "name": "Stare ar trebui spălat",
         "state": {
           "ok_clear": "Spălați acum — Senin și întârziat",
-          "ok_dirty_now": "Spălați acum — Ploaia de acum ajută",
+          "ok_raining_now": "Spălați acum — Ploaia de acum ajută",
           "ok_rain": "Spălați acum — Ploaia va ajuta",
           "ok_freeze": "Spălați acum — Înghețul va ajuta",
           "ok_snow": "Spălați acum — Ninsoarea va ajuta",

@@ -335,7 +335,7 @@
           "wind": "Wiatr",
           "bad_condition": "Zła pogoda",
           "bad_current_condition": "Zła bieżąca pogoda",
-          "dirty_now": "Teraz pada deszcz — naturalne czyszczenie",
+          "raining_now": "Teraz pada deszcz — naturalne czyszczenie",
           "no_data": "Brak danych prognozy",
           "snoozed": "Drzemka",
           "unavailable": "Niedostępne"
@@ -345,7 +345,7 @@
         "name": "Status mycia",
         "state": {
           "ok_clear": "Tak — Brak przeszkód",
-          "ok_dirty_now": "Tak — Teraz pada deszcz, naturalne czyszczenie",
+          "ok_raining_now": "Tak — Teraz pada deszcz, naturalne czyszczenie",
           "ok_rain": "Tak — Deszcz w prognozie",
           "ok_freeze": "Tak — Mróz w prognozie",
           "ok_snow": "Tak — Śnieg w prognozie",
@@ -366,7 +366,7 @@
         "name": "Status potrzeby mycia",
         "state": {
           "ok_clear": "Myj teraz — czysto i zaległe",
-          "ok_dirty_now": "Myj teraz — padający deszcz pomaga",
+          "ok_raining_now": "Myj teraz — padający deszcz pomaga",
           "ok_rain": "Myj teraz — deszcz pomoże",
           "ok_freeze": "Myj teraz — mróz pomoże",
           "ok_snow": "Myj teraz — śnieg pomoże",

@@ -335,7 +335,7 @@
           "wind": "Tuuli",
           "bad_condition": "Huono sää",
           "bad_current_condition": "Huono nykyinen sää",
-          "dirty_now": "Sataa nyt — luonnollinen puhdistus",
+          "raining_now": "Sataa nyt — luonnollinen puhdistus",
           "no_data": "Ei ennustetietoja",
           "snoozed": "Torkussa",
           "unavailable": "Ei saatavilla"
@@ -345,7 +345,7 @@
         "name": "Pesun tila",
         "state": {
           "ok_clear": "Kyllä — Selkeä",
-          "ok_dirty_now": "Kyllä — Sataa nyt, luonnollinen puhdistus",
+          "ok_raining_now": "Kyllä — Sataa nyt, luonnollinen puhdistus",
           "ok_rain": "Kyllä — Sadetta odotettavissa",
           "ok_freeze": "Kyllä — Jäätymistä odotettavissa",
           "ok_snow": "Kyllä — Lunta odotettavissa",
@@ -366,7 +366,7 @@
         "name": "Pesutarpeen tila",
         "state": {
           "ok_clear": "Pese nyt — selkeää ja myöhässä",
-          "ok_dirty_now": "Pese nyt — nykyinen sade auttaa",
+          "ok_raining_now": "Pese nyt — nykyinen sade auttaa",
           "ok_rain": "Pese nyt — sade auttaa",
           "ok_freeze": "Pese nyt — jäätyminen auttaa",
           "ok_snow": "Pese nyt — lumi auttaa",

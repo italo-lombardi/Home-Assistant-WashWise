@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.3.4] - 2026-12-11
 
+### Breaking
+- **Reason key `dirty_now` is renamed to `raining_now`** (and the `wash_status` / `should_wash_status` state `ok_dirty_now` to `ok_raining_now`). It is reported by solar panels and garden irrigation when it is raining (or another bad condition) right now. If an automation or template checks `dirty_now` / `ok_dirty_now`, change it to `raining_now` / `ok_raining_now`.
+
 ### Fixed
 - **US / imperial installs: rain amounts are converted to mm.** Forecast precipitation reported in inches (or cm) was read as mm, so rain counted about 25× too low against the thresholds. Wind speeds in Beaufort, ft/s and other Home Assistant units are now converted too, instead of being read as km/h.
 - **Daily forecasts no longer shift one day early west of UTC.** Providers such as Open-Meteo stamp each daily row at midnight UTC; in the Americas that was converted to the previous local evening, so today's verdict used tomorrow's weather. Daily midnight-UTC rows now keep their calendar date; hourly rows still convert to local time.
@@ -16,7 +19,7 @@ All notable changes to this project will be documented in this file.
 - **Clearing a snooze no longer fires automation events from an old cached verdict;** events come from the fresh refresh.
 - **Services accept the standard `target: entity_id:` syntax,** are available while an entry is still setting up, and limit snooze to 1–720 hours.
 - **Deselecting every bad condition now disables condition blocking** instead of silently reverting to the defaults.
-- **Solar panels / garden:** the per-day forecast details stay filled in while it is raining now, and the "raining now" reason reads *Raining now — natural cleaning* instead of *Surface dirty — wash now*.
+- **Solar panels / garden:** the per-day forecast details stay filled in while it is raining now, and the "raining now" reason (now `raining_now`, see Breaking) reads *Raining now — natural cleaning* instead of *Surface dirty — wash now*.
 - **Garden irrigation:** a dry (0 mm) gauge never suppresses irrigation, even with a 0 mm threshold.
 - **Weather providers:** a recovered primary provider takes over again from a fallback, and removing the only weather entity no longer empties the configuration.
 - **Reconfigure reloads once** (it reloaded twice and logged a Home Assistant warning), and provider-health counters are saved when Home Assistant stops.
@@ -96,7 +99,7 @@ All notable changes to this project will be documented in this file.
 - **Instant card response to Mark washed / Snooze / Clear snooze** — these actions previously called a full coordinator refresh, which re-fetches the weather forecast over the network, so the card took several seconds to reflect a tap. They now push the updated state synchronously: Mark washed re-renders the wash-log sensors against the current verdict (the weather-derived verdict is unchanged by a wash), Snooze pushes the deterministic snoozed verdict, and Clear snooze restores the last cached verdict immediately while a background refresh recomputes against current weather. No forecast fetch blocks the UI update.
 - **Card action row no longer silently hidden** — enabling the `show_actions` toggle previously appeared to do nothing in the card-editor preview pane and during early page load, because the row was gated on the entity-registry `config_entry_id`, which is absent there. The row now renders whenever `show_actions` is on (wash mode); the config entry is resolved lazily when a button is tapped, and a tap before the registry hydrates harmlessly no-ops. Buttons remain disabled while the entity is unavailable.
 - **Honest verdict when no forecast data** — when every forecast entry is missing (`days_analyzed == 0`), the reason is now `no_data` instead of the misleading `clear`. The verdict was already `can_wash == False`; the card and `reason`/`wash_status` sensors now say *why* rather than reporting a confident-looking "clear".
-- **Card reason labels** — the card now renders friendly text for every decision reason (including the new `wind` / `no_data` plus the previously-unmapped `dirty_now` / `bad_current_condition`) instead of leaking the raw reason key onto the dashboard. A regression test walks the full reason enum so a future reason can't silently render raw.
+- **Card reason labels** — the card now renders friendly text for every decision reason (including the new `wind` / `no_data` plus the previously-unmapped `raining_now` / `bad_current_condition`) instead of leaking the raw reason key onto the dashboard. A regression test walks the full reason enum so a future reason can't silently render raw.
 
 ## [0.2.6] - 2026-07-03
 
@@ -170,12 +173,12 @@ All notable changes to this project will be documented in this file.
 - New sensors (garden irrigation): `measured_rain_mm`, `rain_gauge_threshold_mm`.
 - `set_irrigation_switch` service: manually override the irrigation switch via `entry_id` + `state`.
 - `mark_irrigated` button translation key for garden irrigation instances.
-- `REASON_DIRTY_NOW = "dirty_now"` reason key for inverted short-circuit path ("Surface dirty — wash now").
+- `REASON_RAINING_NOW = "raining_now"` reason key for inverted short-circuit path ("Surface dirty — wash now").
 - `docs/TESTING_DOCKER.md` — live integration testing guide for HA Docker dev container.
 - Translations updated for all 11 languages: new irrigation step, entity names, `garden_irrigation` category label, `set_irrigation_switch` service.
 
 ### Fixed
-- **Invert-mode bad-current-condition short-circuit** — `solar_panels` / `garden_irrigation` silently fell through on bad weather (e.g. `exceptional`); now returns `can_wash=True, reason=dirty_now` immediately.
+- **Invert-mode bad-current-condition short-circuit** — `solar_panels` / `garden_irrigation` silently fell through on bad weather (e.g. `exceptional`); now returns `can_wash=True, reason=raining_now` immediately.
 - **Score sensor float rendering** — `ScoreSensor` / `DayScoreSensor` had `MEASUREMENT` state class, storing scores as float in long-term statistics. State class removed (point-in-time verdict, not time-series).
 - **Coordinator crash on naive snooze timestamp** — `fromisoformat()` could return naive `datetime` from legacy data; now always promoted to UTC before comparison.
 - **Spurious double-freeze blocker** — carry-forward temperature used `tmin` even when freeze triggered by `tmax`; now prefers `tmax`.

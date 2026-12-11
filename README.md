@@ -179,7 +179,7 @@ All entities live under a single **WashWise \<name\>** device per config entry.
 | Entity | Description |
 |--------|-------------|
 | `sensor.washwise_<name>_wash_score` | 0–100 wash score. |
-| `sensor.washwise_<name>_reason` | Reason key: `clear` / `rain` / `freeze` / `snow` / `wind` / `bad_condition` / `bad_current_condition` / `dirty_now` / `no_data` / `snoozed`. |
+| `sensor.washwise_<name>_reason` | Reason key: `clear` / `rain` / `freeze` / `snow` / `wind` / `bad_condition` / `bad_current_condition` / `raining_now` / `no_data` / `snoozed`. |
 | `sensor.washwise_<name>_wash_status` | Combined verdict + reason as one translated enum (e.g. *Yes — Clear*, *No — Rain*). Reflects `can_wash`. Never `unknown`. |
 | `sensor.washwise_<name>_should_wash_status` | Like `wash_status` but for the recency-aware should-wash gate (e.g. *Wash now — clear & overdue*, *Not yet — washed recently*, *Hold off — rain coming, washed recently*). Attributes: `can_wash`, `days_since_last_wash`, `min_days`, `reason`. |
 | `sensor.washwise_<name>_days_until_possible_wash` | Whole-day count to first clear window. `0` means today. |

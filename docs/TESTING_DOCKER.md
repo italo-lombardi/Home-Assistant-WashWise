@@ -115,7 +115,7 @@ Expected results after restart:
 | S1 Car clear | `binary_sensor.washwise_test_car_clear_can_wash` | `on` | `clear` |
 | S2 Car rainy | `binary_sensor.washwise_test_car_rainy_can_wash` | `off` | `bad_current_condition` |
 | S3 Car freezing | `binary_sensor.washwise_test_car_freezing_can_wash` | `off` | `freeze` |
-| S4 Solar panels | `binary_sensor.washwise_test_solar_panels_can_wash` | `on` | `dirty_now` |
+| S4 Solar panels | `binary_sensor.washwise_test_solar_panels_can_wash` | `on` | `raining_now` |
 | S5 Irrigation | `binary_sensor.washwise_test_irrigation_irrigation_suppressed` | `off` | `clear` |
 | S6 Multi-provider | `sensor.washwise_test_multi_provider_active_provider` | `WashWise Clear Sky` | — |
 

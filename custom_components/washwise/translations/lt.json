@@ -335,7 +335,7 @@
           "wind": "Vėjas",
           "bad_condition": "Blogas oras",
           "bad_current_condition": "Bloga dabartinė orų sąlyga",
-          "dirty_now": "Dabar lyja — natūralus valymas",
+          "raining_now": "Dabar lyja — natūralus valymas",
           "no_data": "Nėra prognozės duomenų",
           "snoozed": "Atidėta",
           "unavailable": "Nepasiekiama"
@@ -345,7 +345,7 @@
         "name": "Plovimo statusas",
         "state": {
           "ok_clear": "Taip — Aišku",
-          "ok_dirty_now": "Taip — Dabar lyja, natūralus valymas",
+          "ok_raining_now": "Taip — Dabar lyja, natūralus valymas",
           "ok_rain": "Taip — Numatomas lietus",
           "ok_freeze": "Taip — Numatoma šalna",
           "ok_snow": "Taip — Numatomas sniegas",
@@ -366,7 +366,7 @@
         "name": "Plovimo poreikio statusas",
         "state": {
           "ok_clear": "Plaukite dabar — švaru ir pradelsta",
-          "ok_dirty_now": "Plaukite dabar — lyjantis lietus padeda",
+          "ok_raining_now": "Plaukite dabar — lyjantis lietus padeda",
           "ok_rain": "Plaukite dabar — lietus padės",
           "ok_freeze": "Plaukite dabar — šalna padės",
           "ok_snow": "Plaukite dabar — sniegas padės",

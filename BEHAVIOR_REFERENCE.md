@@ -204,7 +204,7 @@ Blockers become positive signals:
 
 ```
 invert=True:
-  current condition bad  ──► can_wash=True, score=100, reason=dirty_now,
+  current condition bad  ──► can_wash=True, score=100, reason=raining_now,
                              days_until_wash=0      (rain now: panels self-clean /
                                                      skip irrigation)
   rain in horizon        ──► can_wash=True, score = 100 − normal_score,
@@ -218,9 +218,9 @@ invert=True:
 ```
 
 For inverted categories `can_wash=True` means rain now or coming: the panels
-self-clean, or irrigation should be skipped. `dirty_now` is the reason key for
-"bad weather now"; the key name is historical. The forecast walk runs before the
-`dirty_now` short-circuit, so `forecast_summary` and `days_analyzed` stay
+self-clean, or irrigation should be skipped. `raining_now` is the reason key for
+"bad weather now" (any condition in `bad_conditions`, not only rain). The forecast walk runs before the
+`raining_now` short-circuit, so `forecast_summary` and `days_analyzed` stay
 populated. "Rainy" days are days with precipitation above the threshold or a
 condition in `bad_conditions`; a freeze-only day is not rainy.
 
@@ -229,7 +229,7 @@ is neither a clean-signal nor a blocker, so it never contributes a bogus bonus.
 
 ### 3.4 Reasons
 
-`clear, rain, freeze, snow, bad_condition, bad_current_condition, dirty_now,
+`clear, rain, freeze, snow, bad_condition, bad_current_condition, raining_now,
 no_data, wind` come from `compute` (see `REASON_*` in `decision.py`). The
 coordinator adds `snoozed` while a snooze is active (§6). These are i18n keys,
 surfaced raw on the event payload and translated for display.

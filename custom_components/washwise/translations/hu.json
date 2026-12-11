@@ -335,7 +335,7 @@
           "wind": "Szél",
           "bad_condition": "Rossz időjárás",
           "bad_current_condition": "Rossz jelenlegi időjárás",
-          "dirty_now": "Most esik az eső — természetes tisztulás",
+          "raining_now": "Most esik az eső — természetes tisztulás",
           "no_data": "Nincs előrejelzési adat",
           "snoozed": "Szüneteltetve",
           "unavailable": "Nem elérhető"
@@ -345,7 +345,7 @@
         "name": "Mosási állapot",
         "state": {
           "ok_clear": "Igen — Tiszta",
-          "ok_dirty_now": "Igen — Most esik az eső, természetes tisztulás",
+          "ok_raining_now": "Igen — Most esik az eső, természetes tisztulás",
           "ok_rain": "Igen — Eső várható",
           "ok_freeze": "Igen — Fagyás várható",
           "ok_snow": "Igen — Hó várható",
@@ -366,7 +366,7 @@
         "name": "Mosás szükségességi állapot",
         "state": {
           "ok_clear": "Mosd le most — tiszta és esedékes",
-          "ok_dirty_now": "Mosd le most — a jelenlegi eső segít",
+          "ok_raining_now": "Mosd le most — a jelenlegi eső segít",
           "ok_rain": "Mosd le most — az eső segít",
           "ok_freeze": "Mosd le most — a fagyás segít",
           "ok_snow": "Mosd le most — a hó segít",

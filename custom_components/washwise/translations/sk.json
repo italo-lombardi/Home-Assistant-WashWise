@@ -335,7 +335,7 @@
           "wind": "Vietor",
           "bad_condition": "Zlé počasie",
           "bad_current_condition": "Zlé aktuálne počasie",
-          "dirty_now": "Práve prší — prirodzené čistenie",
+          "raining_now": "Práve prší — prirodzené čistenie",
           "no_data": "Žiadne dáta predpovede",
           "snoozed": "Odložené",
           "unavailable": "Nedostupné"
@@ -345,7 +345,7 @@
         "name": "Stav umývania",
         "state": {
           "ok_clear": "Áno — Bez prekážok",
-          "ok_dirty_now": "Áno — Práve prší, prirodzené čistenie",
+          "ok_raining_now": "Áno — Práve prší, prirodzené čistenie",
           "ok_rain": "Áno — Očakáva sa dážď",
           "ok_freeze": "Áno — Očakáva sa mráz",
           "ok_snow": "Áno — Očakáva sa sneh",
@@ -366,7 +366,7 @@
         "name": "Stav „Treba umyť“",
         "state": {
           "ok_clear": "Umyte teraz — Bez prekážok a po termíne",
-          "ok_dirty_now": "Umyte teraz — Dážď práve pomáha",
+          "ok_raining_now": "Umyte teraz — Dážď práve pomáha",
           "ok_rain": "Umyte teraz — Dážď pomôže",
           "ok_freeze": "Umyte teraz — Mráz pomôže",
           "ok_snow": "Umyte teraz — Sneh pomôže",

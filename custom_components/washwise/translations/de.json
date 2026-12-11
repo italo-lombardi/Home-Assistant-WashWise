@@ -335,7 +335,7 @@
           "wind": "Wind",
           "bad_condition": "Schlechtes Wetter",
           "bad_current_condition": "Aktuell schlechtes Wetter",
-          "dirty_now": "Es regnet gerade — natürliche Reinigung",
+          "raining_now": "Es regnet gerade — natürliche Reinigung",
           "no_data": "Keine Vorhersagedaten",
           "snoozed": "Pausiert",
           "unavailable": "Nicht verfügbar"
@@ -345,7 +345,7 @@
         "name": "Waschstatus",
         "state": {
           "ok_clear": "Ja — Klar",
-          "ok_dirty_now": "Ja — Es regnet gerade, natürliche Reinigung",
+          "ok_raining_now": "Ja — Es regnet gerade, natürliche Reinigung",
           "ok_rain": "Ja — Regen erwartet",
           "ok_freeze": "Ja — Frost erwartet",
           "ok_snow": "Ja — Schnee erwartet",
@@ -366,7 +366,7 @@
         "name": "Status Waschempfehlung",
         "state": {
           "ok_clear": "Jetzt waschen — klar und überfällig",
-          "ok_dirty_now": "Jetzt waschen — aktueller Regen hilft",
+          "ok_raining_now": "Jetzt waschen — aktueller Regen hilft",
           "ok_rain": "Jetzt waschen — Regen hilft",
           "ok_freeze": "Jetzt waschen — Frost hilft",
           "ok_snow": "Jetzt waschen — Schnee hilft",

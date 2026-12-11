@@ -13,10 +13,10 @@ import pytest
 from custom_components.washwise.decision import (
     REASON_BAD_CURRENT_CONDITION,
     REASON_CLEAR,
-    REASON_DIRTY_NOW,
     REASON_FREEZE,
     REASON_NO_DATA,
     REASON_RAIN,
+    REASON_RAINING_NOW,
     REASON_WIND,
     CurrentWeather,
     ForecastDay,
@@ -300,7 +300,7 @@ def test_invert_mode_bad_current_condition_short_circuits_to_wash() -> None:
 
     assert result.can_wash is True
     assert result.score == 100
-    assert result.reason == REASON_DIRTY_NOW
+    assert result.reason == REASON_RAINING_NOW
     assert result.days_until_wash == 0
 
 
@@ -315,7 +315,7 @@ def test_invert_mode_bad_current_condition_short_circuits_with_non_zero_horizon(
     result = compute(cur, forecast, _thresholds(days=1), invert=True, now=NOW)
 
     assert result.can_wash is True
-    assert result.reason == REASON_DIRTY_NOW
+    assert result.reason == REASON_RAINING_NOW
     assert result.days_until_wash == 0
     # The walk still runs so per-day diagnostics stay populated.
     assert len(result.forecast_summary) == 1

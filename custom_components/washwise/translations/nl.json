@@ -335,7 +335,7 @@
           "wind": "Wind",
           "bad_condition": "Slecht weer",
           "bad_current_condition": "Slecht actueel weer",
-          "dirty_now": "Het regent nu — natuurlijke reiniging",
+          "raining_now": "Het regent nu — natuurlijke reiniging",
           "no_data": "Geen voorspellingsgegevens",
           "snoozed": "Uitgesteld",
           "unavailable": "Niet beschikbaar"
@@ -345,7 +345,7 @@
         "name": "Wasstatus",
         "state": {
           "ok_clear": "Ja — Geen belemmering",
-          "ok_dirty_now": "Ja — Het regent nu, natuurlijke reiniging",
+          "ok_raining_now": "Ja — Het regent nu, natuurlijke reiniging",
           "ok_rain": "Ja — Regen verwacht",
           "ok_freeze": "Ja — Vorst verwacht",
           "ok_snow": "Ja — Sneeuw verwacht",
@@ -366,7 +366,7 @@
         "name": "Wasbehoefte-status",
         "state": {
           "ok_clear": "Nu wassen — schoon en over tijd",
-          "ok_dirty_now": "Nu wassen — regen op dit moment helpt",
+          "ok_raining_now": "Nu wassen — regen op dit moment helpt",
           "ok_rain": "Nu wassen — regen helpt",
           "ok_freeze": "Nu wassen — vorst helpt",
           "ok_snow": "Nu wassen — sneeuw helpt",

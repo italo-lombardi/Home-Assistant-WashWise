@@ -14,7 +14,7 @@ The algorithm is documented in ``BEHAVIOR_REFERENCE.md`` section 3. Summary:
    iteration) so that a transition through 0 °C between two days is caught.
 2. If the current weather condition is "bad" (rain, snow, hail, ...), the
    verdict is negative (``bad_current_condition``), or positive
-   (``dirty_now``) for inverted entries.
+   (``raining_now``) for inverted entries.
 3. Inverted logic (solar panels, garden irrigation): blockers become positive
    signals -- forecasted rain means the panels will self-clean / irrigation
    can be skipped, so the verdict is positive when at least one rainy day is
@@ -78,7 +78,7 @@ REASON_FREEZE = "freeze"
 REASON_SNOW = "snow"
 REASON_BAD_CONDITION = "bad_condition"
 REASON_BAD_CURRENT_CONDITION = "bad_current_condition"
-REASON_DIRTY_NOW = "dirty_now"
+REASON_RAINING_NOW = "raining_now"
 REASON_NO_DATA = "no_data"
 REASON_WIND = "wind"
 
@@ -245,7 +245,7 @@ def compute(
         return Decision(
             can_wash=True,
             score=100,
-            reason=REASON_DIRTY_NOW,
+            reason=REASON_RAINING_NOW,
             days_until_wash=0,
             blocking_days=[],
             forecast_summary=forecast_summary,
@@ -507,10 +507,10 @@ __all__ = [
     "REASON_BAD_CONDITION",
     "REASON_BAD_CURRENT_CONDITION",
     "REASON_CLEAR",
-    "REASON_DIRTY_NOW",
     "REASON_FREEZE",
     "REASON_NO_DATA",
     "REASON_RAIN",
+    "REASON_RAINING_NOW",
     "REASON_SNOW",
     "REASON_WIND",
     "CurrentWeather",

@@ -148,7 +148,7 @@ def _resolve_forecast_type(entry: ConfigEntry) -> str:
 # state. See decision.py for the full set of reason constants.
 # ----------------------------------------------------------------------
 
-# OK path: non-inverted categories reach here only with clear/dirty_now,
+# OK path: non-inverted categories reach here only with clear/raining_now,
 # but inverted categories (solar_panels, garden_irrigation) return
 # can_wash=True with a weather reason (rain/snow/freeze/bad_condition means
 # "good" for them), so those must map to a real OK state.
@@ -156,7 +156,7 @@ def _resolve_forecast_type(entry: ConfigEntry) -> str:
 _OK_REASONS: MappingProxyType[str, str] = MappingProxyType(
     {
         "clear": "ok_clear",
-        "dirty_now": "ok_dirty_now",
+        "raining_now": "ok_raining_now",
         "rain": "ok_rain",
         "freeze": "ok_freeze",
         "snow": "ok_snow",
@@ -279,7 +279,7 @@ class ReasonSensor(WashWiseSensorBase):
         "wind",
         "bad_condition",
         "bad_current_condition",
-        "dirty_now",
+        "raining_now",
         "no_data",
         "snoozed",
         "unavailable",
@@ -312,7 +312,7 @@ class WashStatusSensor(WashWiseSensorBase):
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options: ClassVar[list[str]] = [
         "ok_clear",
-        "ok_dirty_now",
+        "ok_raining_now",
         "ok_rain",
         "ok_freeze",
         "ok_snow",
@@ -372,7 +372,7 @@ class ShouldWashStatusSensor(WashWiseSensorBase):
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options: ClassVar[list[str]] = [
         "ok_clear",
-        "ok_dirty_now",
+        "ok_raining_now",
         "ok_rain",
         "ok_freeze",
         "ok_snow",

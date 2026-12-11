@@ -335,7 +335,7 @@
           "wind": "Vind",
           "bad_condition": "Dårlig vær",
           "bad_current_condition": "Dårlig vær akkurat nå",
-          "dirty_now": "Regner nå — naturlig rengjøring",
+          "raining_now": "Regner nå — naturlig rengjøring",
           "no_data": "Ingen værvarseldata",
           "snoozed": "Slumret",
           "unavailable": "Utilgjengelig"
@@ -345,7 +345,7 @@
         "name": "Vaskestatus",
         "state": {
           "ok_clear": "Ja — Klart",
-          "ok_dirty_now": "Ja — Regner nå, naturlig rengjøring",
+          "ok_raining_now": "Ja — Regner nå, naturlig rengjøring",
           "ok_rain": "Ja — Regn ventet",
           "ok_freeze": "Ja — Frost ventet",
           "ok_snow": "Ja — Snø ventet",
@@ -366,7 +366,7 @@
         "name": "Vaskebehov-status",
         "state": {
           "ok_clear": "Vask nå — klart og på overtid",
-          "ok_dirty_now": "Vask nå — regn akkurat nå hjelper",
+          "ok_raining_now": "Vask nå — regn akkurat nå hjelper",
           "ok_rain": "Vask nå — regn hjelper",
           "ok_freeze": "Vask nå — frost hjelper",
           "ok_snow": "Vask nå — snø hjelper",

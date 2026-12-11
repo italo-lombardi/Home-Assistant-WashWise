@@ -335,7 +335,7 @@
           "wind": "Vítr",
           "bad_condition": "Špatné počasí",
           "bad_current_condition": "Špatné aktuální počasí",
-          "dirty_now": "Právě prší — přirozené čištění",
+          "raining_now": "Právě prší — přirozené čištění",
           "no_data": "Žádná data předpovědi",
           "snoozed": "Odloženo",
           "unavailable": "Nedostupné"
@@ -345,7 +345,7 @@
         "name": "Stav mytí",
         "state": {
           "ok_clear": "Ano — Jasno",
-          "ok_dirty_now": "Ano — Právě prší, přirozené čištění",
+          "ok_raining_now": "Ano — Právě prší, přirozené čištění",
           "ok_rain": "Ano — Očekává se déšť",
           "ok_freeze": "Ano — Očekává se mráz",
           "ok_snow": "Ano — Očekává se sníh",
@@ -366,7 +366,7 @@
         "name": "Stav potřeby mytí",
         "state": {
           "ok_clear": "Myjte nyní — jasno a po termínu",
-          "ok_dirty_now": "Myjte nyní — déšť právě pomáhá",
+          "ok_raining_now": "Myjte nyní — déšť právě pomáhá",
           "ok_rain": "Myjte nyní — déšť pomůže",
           "ok_freeze": "Myjte nyní — mráz pomůže",
           "ok_snow": "Myjte nyní — sníh pomůže",

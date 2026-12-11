@@ -335,7 +335,7 @@
           "wind": "바람",
           "bad_condition": "나쁜 날씨",
           "bad_current_condition": "현재 날씨 불량",
-          "dirty_now": "현재 비 내리는 중 — 자연 세척",
+          "raining_now": "현재 비 내리는 중 — 자연 세척",
           "no_data": "예보 데이터 없음",
           "snoozed": "일시 중지됨",
           "unavailable": "사용 불가"
@@ -345,7 +345,7 @@
         "name": "세척 상태",
         "state": {
           "ok_clear": "가능 — 맑음",
-          "ok_dirty_now": "가능 — 현재 비 내리는 중, 자연 세척",
+          "ok_raining_now": "가능 — 현재 비 내리는 중, 자연 세척",
           "ok_rain": "가능 — 비 예상",
           "ok_freeze": "가능 — 동결 예상",
           "ok_snow": "가능 — 눈 예상",
@@ -366,7 +366,7 @@
         "name": "세척 필요 상태",
         "state": {
           "ok_clear": "지금 세척 — 맑고 기한 초과",
-          "ok_dirty_now": "지금 세척 — 현재 내리는 비가 도움이 됨",
+          "ok_raining_now": "지금 세척 — 현재 내리는 비가 도움이 됨",
           "ok_rain": "지금 세척 — 비가 도움이 됨",
           "ok_freeze": "지금 세척 — 동결이 도움이 됨",
           "ok_snow": "지금 세척 — 눈이 도움이 됨",
