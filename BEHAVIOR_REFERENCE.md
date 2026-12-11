@@ -350,7 +350,8 @@ load-bearing:
   summed, condition = the worst hour by `BAD_CONDITION_SEVERITY` (else the first
   hour's), temperature range over all hours, strongest wind. Its `raw` is
   `{"source": "hourly", "hours": n}`. No hourly slot for today (late night, or no
-  hourly support) leaves the daily rows as they are. A daily forecast that
+  hourly support) leaves the daily rows as they are; a provider without
+  `FORECAST_HOURLY` in `supported_features` is never asked. A daily forecast that
   includes today costs no extra fetch.
 - **Cap** to the configured horizon **last**.
 

@@ -17,8 +17,13 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from homeassistant.components.weather import WeatherEntityFeature
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPrecipitationDepth
+from homeassistant.const import (
+    ATTR_SUPPORTED_FEATURES,
+    ATTR_UNIT_OF_MEASUREMENT,
+    UnitOfPrecipitationDepth,
+)
 from homeassistant.core import CALLBACK_TYPE, CoreState, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import (
@@ -494,6 +499,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                     forecast_type == "daily"
                     and filtered_forecast
                     and filtered_forecast[0].date > today
+                    and self._supports_hourly(eid)
                 ):
                     today_row = weather_source.today_from_hourly(
                         await weather_source.get_forecast(
@@ -586,6 +592,12 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
     # ------------------------------------------------------------------
     # Internals
     # ------------------------------------------------------------------
+
+    def _supports_hourly(self, eid: str) -> bool:
+        """Whether the weather entity offers an hourly forecast (no error spam)."""
+        state = self.hass.states.get(eid)
+        features = int(state.attributes.get(ATTR_SUPPORTED_FEATURES, 0)) if state else 0
+        return bool(features & WeatherEntityFeature.FORECAST_HOURLY)
 
     @callback
     def _arm_snooze_timer(self, until: datetime) -> None:

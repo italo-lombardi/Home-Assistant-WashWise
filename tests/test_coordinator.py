@@ -2694,7 +2694,9 @@ def _patch_forecasts(daily: list[ForecastDay], hourly: list[ForecastDay]):
     )
 
 
-async def _walk(hass: HomeAssistant, daily, hourly, *, options=None):
+async def _walk(hass: HomeAssistant, daily, hourly, *, options=None, features=3):
+    # supported_features: 1 = daily, 2 = hourly (WeatherEntityFeature).
+    hass.states.async_set("weather.primary", "sunny", {"supported_features": features})
     entry = _make_entry(
         ["weather.primary"],
         category="car",
@@ -2793,3 +2795,26 @@ async def test_unavailable_provider_during_startup_is_not_a_health_failure(
         with pytest.raises(UpdateFailed):
             await coord._async_update_data()
     assert stub.health_calls == [("weather.primary", False, "unavailable")]
+
+
+@freeze_time(FROZEN_NOW)
+async def test_daily_only_provider_is_not_asked_for_hourly(hass: HomeAssistant) -> None:
+    """A provider without hourly support is never asked for it (HA would raise and log)."""
+    hass.states.async_set("weather.primary", "sunny", {"supported_features": 1})
+    entry = _make_entry(
+        ["weather.primary"],
+        category="car",
+        customize=True,
+        options={CONF_DAYS: 2, CONF_FORECAST_TYPE: "daily"},
+    )
+    entry.add_to_hass(hass)
+    coord, _stub = _build_coordinator(hass, entry)
+    with contextlib.ExitStack() as stack:
+        mocks = [
+            stack.enter_context(p)
+            for p in _patch_forecasts(_from_tomorrow(3), _today_hours(precip=5.0, cond="rainy"))
+        ]
+        decision = await coord._async_update_data()
+    assert [c.args[2] for c in mocks[2].await_args_list] == ["daily"]
+    tomorrow = (FROZEN_NOW.date() + timedelta(days=1)).isoformat()
+    assert decision.forecast_summary[0]["date"] == tomorrow
