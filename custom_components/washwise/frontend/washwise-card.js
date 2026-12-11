@@ -4033,7 +4033,7 @@ class WashWiseCard extends LitElement {
           ${cfg.show_forecast_strip
             ? this._renderForecastStrip(stateObj)
             : nothing}
-          ${cfg.show_diagnostics ? this._renderDiagnostics(stateObj, cfg.diagnostics_open, isIrrigation, verdict) : nothing}
+          ${cfg.show_diagnostics ? this._renderDiagnostics(stateObj, cfg.diagnostics_open, isIrrigation, verdict, gaugeSuppressed) : nothing}
           ${cfg.show_actions ? this._renderActions(stateObj, snoozed, isIrrigation) : nothing}
         </div>
       </ha-card>
@@ -4311,7 +4311,7 @@ class WashWiseCard extends LitElement {
     `;
   }
 
-  _renderDiagnostics(stateObj, open, isIrrigation = false, verdict = null) {
+  _renderDiagnostics(stateObj, open, isIrrigation = false, verdict = null, gaugeSuppressed = false) {
     const a = stateObj.attributes;
     const details = a.decision_details ?? {};
     const daysUntil = a.days_until_wash ?? details.days_until_wash;
@@ -4343,7 +4343,15 @@ class WashWiseCard extends LitElement {
       [
         "🌦️",
         tr(h, "diag_reason"),
-        a.reason ? (isIrrigation ? this._irrigationReason(a.reason) : prettyReason(h, a.reason)) : null,
+        // Same text as the headline reason, so a gauge-driven skip never
+        // reads "irrigate" in the diagnostics.
+        a.reason
+          ? isIrrigation
+            ? gaugeSuppressed
+              ? tr(h, "irr_gauge")
+              : this._irrigationReason(a.reason)
+            : prettyReason(h, a.reason)
+          : null,
         "",
       ],
       ["💯", tr(h, "diag_score"), typeof a.score === "number" ? `${a.score} / 100` : null, scoreTone],

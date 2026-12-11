@@ -426,3 +426,14 @@ test("irrigation badge and reason follow irrigation_suppressed, not just the for
 test("forecast tile labels never wrap", () => {
   assert.match(SRC, /\.ww-day \.label \{[^}]*white-space: nowrap/);
 });
+
+test("irrigation diagnostics reason matches the headline on a gauge-driven skip", () => {
+  const stateObj = { entity_id: IRR_CAN_WASH, state: "off", attributes: { reason: "clear", score: 0 } };
+  const self = Object.create(Card.prototype);
+  Object.defineProperty(self, "hass", { value: mkHass("de", { states: { [IRR_CAN_WASH]: stateObj } }) });
+  const render = (gauge) => JSON.stringify(self._renderDiagnostics(stateObj, true, true, "bad", gauge));
+  const gauge = render(true);
+  assert.ok(gauge.includes(I18N.de.irr_gauge), "diagnostics show the gauge reason");
+  assert.ok(!gauge.includes(I18N.de.irr_clear), "never 'no rain forecast — irrigate' under a skip");
+  assert.ok(render(false).includes(I18N.de.irr_clear), "forecast-only keeps the forecast reason");
+});
