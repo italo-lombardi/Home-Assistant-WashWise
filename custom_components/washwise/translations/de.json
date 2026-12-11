@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Standarddauer, die angewendet wird, wenn der Schlummer-Service ohne explizite Dauer aufgerufen wird.",
-          "temperature_unit": "Überschreibt die Einheit, mit der Vorhersagetemperaturen interpretiert werden. „Auto“ liest sie aus der Quell-Wetterentität (empfohlen). Wählen Sie Celsius / Fahrenheit / Kelvin nur dann, wenn die Metadaten eines Anbieters falsch sind oder fehlen."
+          "temperature_unit": "Ersatzeinheit für Vorhersagetemperaturen, die nur verwendet wird, wenn die Wetterentität keine eigene Einheit meldet. Eine von der Entität gemeldete Einheit hat immer Vorrang. „Auto“ verwendet die Systemeinheit von Home Assistant."
         }
       }
     }
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Bewässerungsschalter setzen",
-      "description": "Überschreibt den Zustand des Bewässerungsprogramm-Schalters manuell.",
+      "description": "Schaltet den konfigurierten Bewässerungsschalter jetzt ein oder aus. Die automatische Bewässerungslogik wendet ihren eigenen Zustand bei der nächsten Aktualisierung erneut an.",
       "fields": {
         "entry_id": {
           "name": "Konfiguration",
@@ -335,7 +335,7 @@
           "wind": "Wind",
           "bad_condition": "Schlechtes Wetter",
           "bad_current_condition": "Aktuell schlechtes Wetter",
-          "dirty_now": "Schmutzig — jetzt waschen",
+          "dirty_now": "Es regnet gerade — natürliche Reinigung",
           "no_data": "Keine Vorhersagedaten",
           "snoozed": "Schlummert",
           "unavailable": "Nicht verfügbar"
@@ -345,7 +345,7 @@
         "name": "Waschstatus",
         "state": {
           "ok_clear": "Ja — Klar",
-          "ok_dirty_now": "Ja — Schmutzig — jetzt waschen",
+          "ok_dirty_now": "Ja — Es regnet gerade, natürliche Reinigung",
           "ok_rain": "Ja — Regen erwartet",
           "ok_freeze": "Ja — Frost erwartet",
           "ok_snow": "Ja — Schnee erwartet",
@@ -366,7 +366,7 @@
         "name": "Status Waschempfehlung",
         "state": {
           "ok_clear": "Jetzt waschen — klar und überfällig",
-          "ok_dirty_now": "Jetzt waschen — Oberfläche schmutzig",
+          "ok_dirty_now": "Jetzt waschen — aktueller Regen hilft",
           "ok_rain": "Jetzt waschen — Regen hilft",
           "ok_freeze": "Jetzt waschen — Frost hilft",
           "ok_snow": "Jetzt waschen — Schnee hilft",

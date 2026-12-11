@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Zadano trajanje primijenjeno kada se pozove usluga odgode bez eksplicitnog trajanja.",
-          "temperature_unit": "Nadjači jedinicu koja se koristi za interpretaciju temperatura prognoze. Automatski je čita iz izvornog vremenskog entiteta (preporučeno). Odaberi Celzij / Fahrenheit / Kelvin samo kada su metapodaci davatelja pogrešni ili nedostaju."
+          "temperature_unit": "Zamjenska jedinica za temperature prognoze, koristi se samo kada vremenski entitet ne navodi vlastitu jedinicu. Jedinica koju entitet navede uvijek ima prednost. Automatski koristi jedinicu sustava Home Assistant."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Postavi prekidač navodnjavanja",
-      "description": "Ručno nadjači stanje prekidača programa navodnjavanja.",
+      "description": "Odmah uključi ili isključi konfigurirani prekidač navodnjavanja. Automatska logika navodnjavanja ponovno primjenjuje vlastito stanje pri sljedećem osvježavanju.",
       "fields": {
         "entry_id": {
           "name": "Konfiguracija",
@@ -335,7 +335,7 @@
           "wind": "Vjetar",
           "bad_condition": "Loše vrijeme",
           "bad_current_condition": "Loši trenutni vremenski uvjeti",
-          "dirty_now": "Površina prljava — operi odmah",
+          "dirty_now": "Trenutno pada kiša — prirodno čišćenje",
           "no_data": "Nema podataka prognoze",
           "snoozed": "Odgođeno",
           "unavailable": "Nedostupno"
@@ -345,7 +345,7 @@
         "name": "Status pranja",
         "state": {
           "ok_clear": "Da — Vedro",
-          "ok_dirty_now": "Da — Površina prljava — operi odmah",
+          "ok_dirty_now": "Da — Trenutno pada kiša, prirodno čišćenje",
           "ok_rain": "Da — Očekuje se kiša",
           "ok_freeze": "Da — Očekuje se smrzavanje",
           "ok_snow": "Da — Očekuje se snijeg",
@@ -366,7 +366,7 @@
         "name": "Status potrebe za pranjem",
         "state": {
           "ok_clear": "Operi odmah — vedro, a pranje kasni",
-          "ok_dirty_now": "Operi odmah — površina prljava",
+          "ok_dirty_now": "Operi odmah — kiša sada pomaže",
           "ok_rain": "Operi odmah — kiša će pomoći",
           "ok_freeze": "Operi odmah — smrzavanje će pomoći",
           "ok_snow": "Operi odmah — snijeg će pomoći",

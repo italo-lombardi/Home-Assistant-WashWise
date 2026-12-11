@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Standaardduur die wordt toegepast wanneer de sluimer-service zonder expliciete duur wordt aangeroepen.",
-          "temperature_unit": "Overschrijf de eenheid die wordt gebruikt om voorspellingstemperaturen te interpreteren. Auto leest deze uit de bron-weerentiteit (aanbevolen). Kies Celsius / Fahrenheit / Kelvin alleen wanneer de metadata van een provider onjuist of ontbrekend zijn."
+          "temperature_unit": "Terugvaleenheid voor voorspellingstemperaturen, alleen gebruikt wanneer de weerentiteit geen eigen eenheid meldt. Een door de entiteit gemelde eenheid heeft altijd voorrang. Auto gebruikt de systeemeenheid van Home Assistant."
         }
       }
     }
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Irrigatieschakelaar instellen",
-      "description": "Schakel het irrigatieprogramma handmatig in of uit voor de geselecteerde WashWise-instantie.",
+      "description": "Schakel de geconfigureerde irrigatieschakelaar nu in of uit. De automatische irrigatielogica past bij de volgende verversing opnieuw haar eigen status toe.",
       "fields": {
         "entry_id": {
           "name": "Configuratie-item",
@@ -335,7 +335,7 @@
           "wind": "Wind",
           "bad_condition": "Slecht weer",
           "bad_current_condition": "Slecht actueel weer",
-          "dirty_now": "Vies oppervlak — nu wassen",
+          "dirty_now": "Het regent nu — natuurlijke reiniging",
           "no_data": "Geen voorspellingsgegevens",
           "snoozed": "Gesluimerd",
           "unavailable": "Niet beschikbaar"
@@ -345,7 +345,7 @@
         "name": "Wasstatus",
         "state": {
           "ok_clear": "Ja — Geen belemmering",
-          "ok_dirty_now": "Ja — Vies oppervlak — nu wassen",
+          "ok_dirty_now": "Ja — Het regent nu, natuurlijke reiniging",
           "ok_rain": "Ja — Regen verwacht",
           "ok_freeze": "Ja — Vorst verwacht",
           "ok_snow": "Ja — Sneeuw verwacht",
@@ -366,7 +366,7 @@
         "name": "Wasbehoefte-status",
         "state": {
           "ok_clear": "Nu wassen — schoon en over tijd",
-          "ok_dirty_now": "Nu wassen — vies oppervlak",
+          "ok_dirty_now": "Nu wassen — regen op dit moment helpt",
           "ok_rain": "Nu wassen — regen helpt",
           "ok_freeze": "Nu wassen — vorst helpt",
           "ok_snow": "Nu wassen — sneeuw helpt",

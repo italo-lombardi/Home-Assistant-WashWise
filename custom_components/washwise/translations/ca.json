@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Durada predeterminada que s'aplica quan es crida el servei d'ajornament sense una durada explícita.",
-          "temperature_unit": "Substitueix la unitat usada per interpretar les temperatures de la previsió. Auto la llegeix des de l'entitat meteorològica d'origen (recomanat). Tria Celsius / Fahrenheit / Kelvin només quan les metadades del proveïdor siguin incorrectes o manquin."
+          "temperature_unit": "Unitat de reserva per a les temperatures de la previsió, usada només quan l'entitat meteorològica no indica cap unitat pròpia. Una unitat indicada per l'entitat sempre preval. Auto usa la unitat del sistema de Home Assistant."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Estableix l'interruptor de reg",
-      "description": "Substitueix manualment l'estat de l'interruptor del programa de reg.",
+      "description": "Encén o apaga ara l'interruptor de reg configurat. La lògica automàtica de reg torna a aplicar el seu propi estat a la propera actualització.",
       "fields": {
         "entry_id": {
           "name": "Configuració",
@@ -335,7 +335,7 @@
           "wind": "Vent",
           "bad_condition": "Mal temps",
           "bad_current_condition": "Mal temps actual",
-          "dirty_now": "Superfície bruta — renta ara",
+          "dirty_now": "Plou ara — neteja natural",
           "no_data": "Sense dades de previsió",
           "snoozed": "Ajornat",
           "unavailable": "No disponible"
@@ -345,7 +345,7 @@
         "name": "Estat del rentat",
         "state": {
           "ok_clear": "Sí — Sense incidències",
-          "ok_dirty_now": "Sí — Superfície bruta — renta ara",
+          "ok_dirty_now": "Sí — Plou ara, neteja natural",
           "ok_rain": "Sí — Pluja prevista",
           "ok_freeze": "Sí — Gelada prevista",
           "ok_snow": "Sí — Neu prevista",
@@ -366,7 +366,7 @@
         "name": "Estat de si cal rentar",
         "state": {
           "ok_clear": "Renta ara — net i endarrerit",
-          "ok_dirty_now": "Renta ara — superfície bruta",
+          "ok_dirty_now": "Renta ara — la pluja d'ara ajuda",
           "ok_rain": "Renta ara — la pluja ajudarà",
           "ok_freeze": "Renta ara — la gelada ajudarà",
           "ok_snow": "Renta ara — la neu ajudarà",

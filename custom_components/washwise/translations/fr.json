@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Durée par défaut appliquée lorsque le service de mise en pause est appelé sans durée explicite.",
-          "temperature_unit": "Remplace l'unité utilisée pour interpréter les températures des prévisions. Auto la lit depuis l'entité météo source (recommandé). Choisissez Celsius / Fahrenheit / Kelvin uniquement lorsque les métadonnées d'un fournisseur sont incorrectes ou manquantes."
+          "temperature_unit": "Unité de repli pour les températures des prévisions, utilisée uniquement lorsque l'entité météo ne fournit aucune unité. Une unité fournie par l'entité prévaut toujours. Auto utilise l'unité du système de Home Assistant."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Définir l'interrupteur d'arrosage",
-      "description": "Remplace manuellement l'état de l'interrupteur du programme d'arrosage.",
+      "description": "Active ou désactive immédiatement l'interrupteur d'arrosage configuré. La logique d'arrosage automatique réapplique son propre état à la prochaine actualisation.",
       "fields": {
         "entry_id": {
           "name": "Configuration",
@@ -335,7 +335,7 @@
           "wind": "Vent",
           "bad_condition": "Mauvaise météo",
           "bad_current_condition": "Mauvaise météo actuelle",
-          "dirty_now": "Surface sale — laver maintenant",
+          "dirty_now": "Il pleut — nettoyage naturel",
           "no_data": "Aucune donnée de prévision",
           "snoozed": "En pause",
           "unavailable": "Indisponible"
@@ -345,7 +345,7 @@
         "name": "Statut de lavage",
         "state": {
           "ok_clear": "Oui — Dégagé",
-          "ok_dirty_now": "Oui — Surface sale — laver maintenant",
+          "ok_dirty_now": "Oui — Il pleut, nettoyage naturel",
           "ok_rain": "Oui — Pluie prévue",
           "ok_freeze": "Oui — Gel prévu",
           "ok_snow": "Oui — Neige prévue",
@@ -366,7 +366,7 @@
         "name": "Statut de nécessité de lavage",
         "state": {
           "ok_clear": "Laver maintenant — dégagé et en retard",
-          "ok_dirty_now": "Laver maintenant — surface sale",
+          "ok_dirty_now": "Laver maintenant — la pluie actuelle aide",
           "ok_rain": "Laver maintenant — la pluie aidera",
           "ok_freeze": "Laver maintenant — le gel aidera",
           "ok_snow": "Laver maintenant — la neige aidera",

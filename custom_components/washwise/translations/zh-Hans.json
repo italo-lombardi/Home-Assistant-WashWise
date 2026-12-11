@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "在未指定明确时长的情况下调用暂停服务时所应用的默认时长。",
-          "temperature_unit": "覆盖用于解读预报温度的单位。\"自动\"从来源天气实体读取（推荐）。仅当提供商元数据有误或缺失时，才手动选择摄氏度 / 华氏度 / 开尔文。"
+          "temperature_unit": "预报温度的备用单位，仅在天气实体自身未报告单位时使用。实体报告的单位始终优先。“自动”使用 Home Assistant 的系统单位。"
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "设置灌溉开关",
-      "description": "手动覆盖灌溉程序开关的状态。",
+      "description": "立即打开或关闭已配置的灌溉开关。自动灌溉逻辑会在下次刷新时重新应用其自身状态。",
       "fields": {
         "entry_id": {
           "name": "配置",
@@ -335,7 +335,7 @@
           "wind": "大风",
           "bad_condition": "恶劣天气",
           "bad_current_condition": "当前天气恶劣",
-          "dirty_now": "表面脏污——立即清洗",
+          "dirty_now": "正在下雨——自然清洁",
           "no_data": "无预报数据",
           "snoozed": "已暂停",
           "unavailable": "不可用"
@@ -345,7 +345,7 @@
         "name": "清洗状态",
         "state": {
           "ok_clear": "是——天气晴好",
-          "ok_dirty_now": "是——表面脏污——立即清洗",
+          "ok_dirty_now": "是——正在下雨，自然清洁",
           "ok_rain": "是——预计降雨",
           "ok_freeze": "是——预计结冰",
           "ok_snow": "是——预计降雪",
@@ -366,7 +366,7 @@
         "name": "是否该清洗状态",
         "state": {
           "ok_clear": "立即清洗——天气晴好且已逾期",
-          "ok_dirty_now": "立即清洗——表面脏污",
+          "ok_dirty_now": "立即清洗——当前降雨会有帮助",
           "ok_rain": "立即清洗——降雨会有帮助",
           "ok_freeze": "立即清洗——结冰会有帮助",
           "ok_snow": "立即清洗——降雪会有帮助",

@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Standardvarighed, der anvendes, når udsættelsestjenesten kaldes uden en eksplicit varighed.",
-          "temperature_unit": "Tilsidesæt enheden, der bruges til at fortolke prognosens temperaturer. Auto læser den fra kildevejrentiteten (anbefales). Vælg Celsius / Fahrenheit / Kelvin kun når en udbyders metadata er forkerte eller mangler."
+          "temperature_unit": "Reserveenhed for prognosens temperaturer, bruges kun når vejrentiteten ikke selv angiver en enhed. En enhed, som entiteten angiver, har altid forrang. Auto bruger Home Assistants systemenhed."
         }
       }
     }
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Indstil vandingskontakt",
-      "description": "Slå vandingsprogrammets kontakt til eller fra for den valgte WashWise-instans.",
+      "description": "Slå den konfigurerede vandingskontakt til eller fra med det samme. Den automatiske vandingslogik anvender sin egen tilstand igen ved næste opdatering.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationspost",
@@ -335,7 +335,7 @@
           "wind": "Vind",
           "bad_condition": "Dårligt vejr",
           "bad_current_condition": "Dårligt aktuelt vejr",
-          "dirty_now": "Beskidt — vask nu",
+          "dirty_now": "Det regner nu — naturlig rengøring",
           "no_data": "Ingen prognosedata",
           "snoozed": "Udsat",
           "unavailable": "Utilgængelig"
@@ -345,7 +345,7 @@
         "name": "Vaskestatus",
         "state": {
           "ok_clear": "Ja — Klart",
-          "ok_dirty_now": "Ja — Beskidt — vask nu",
+          "ok_dirty_now": "Ja — Det regner nu, naturlig rengøring",
           "ok_rain": "Ja — Regn forventet",
           "ok_freeze": "Ja — Frost forventet",
           "ok_snow": "Ja — Sne forventet",
@@ -366,7 +366,7 @@
         "name": "Status for om der skal vaskes",
         "state": {
           "ok_clear": "Vask nu — klart og overskredet",
-          "ok_dirty_now": "Vask nu — overfladen er beskidt",
+          "ok_dirty_now": "Vask nu — regnen lige nu hjælper",
           "ok_rain": "Vask nu — regn vil hjælpe",
           "ok_freeze": "Vask nu — frost vil hjælpe",
           "ok_snow": "Vask nu — sne vil hjælpe",

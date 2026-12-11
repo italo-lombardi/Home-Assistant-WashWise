@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Durata implicită aplicată când serviciul de amânare este apelat fără o durată explicită.",
-          "temperature_unit": "Suprascrieți unitatea folosită pentru interpretarea temperaturilor din prognoză. Auto o citește din entitatea meteo sursă (recomandat). Selectați Celsius / Fahrenheit / Kelvin doar când metadatele unui furnizor sunt greșite sau lipsesc."
+          "temperature_unit": "Unitate de rezervă pentru temperaturile din prognoză, folosită doar când entitatea meteo nu raportează o unitate proprie. O unitate raportată de entitate are întotdeauna prioritate. Auto folosește unitatea de sistem din Home Assistant."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Setare comutator irigare",
-      "description": "Suprascrie manual starea comutatorului programului de irigare.",
+      "description": "Activați sau dezactivați acum comutatorul de irigare configurat. Logica automată de irigare își reaplică propria stare la următoarea actualizare.",
       "fields": {
         "entry_id": {
           "name": "Configurație",
@@ -335,7 +335,7 @@
           "wind": "Vânt",
           "bad_condition": "Condiții meteo nefavorabile",
           "bad_current_condition": "Condiții meteo curente nefavorabile",
-          "dirty_now": "Suprafață murdară — spălați acum",
+          "dirty_now": "Plouă acum — curățare naturală",
           "no_data": "Lipsă date din prognoză",
           "snoozed": "Amânat",
           "unavailable": "Indisponibil"
@@ -345,7 +345,7 @@
         "name": "Stare spălare",
         "state": {
           "ok_clear": "Da — Senin",
-          "ok_dirty_now": "Da — Suprafață murdară — spălați acum",
+          "ok_dirty_now": "Da — Plouă acum, curățare naturală",
           "ok_rain": "Da — Ploaie prognozată",
           "ok_freeze": "Da — Îngheț prognozat",
           "ok_snow": "Da — Ninsoare prognozată",
@@ -366,7 +366,7 @@
         "name": "Stare ar trebui spălat",
         "state": {
           "ok_clear": "Spălați acum — Senin și întârziat",
-          "ok_dirty_now": "Spălați acum — Suprafață murdară",
+          "ok_dirty_now": "Spălați acum — Ploaia de acum ajută",
           "ok_rain": "Spălați acum — Ploaia va ajuta",
           "ok_freeze": "Spălați acum — Înghețul va ajuta",
           "ok_snow": "Spălați acum — Ninsoarea va ajuta",

@@ -1,6 +1,6 @@
 mark_washed:
   name: Mark as washed
-  description: Record that the surface was just washed. Appends an entry to the wash log. Provide either entry_id or entity_id.
+  description: Append a wash entry to the wash log for the selected WashWise instance.
   fields:
     entry_id:
       name: Configuration
@@ -19,7 +19,7 @@ mark_washed:
           domain: binary_sensor
     timestamp:
       name: Timestamp
-      description: Optional timestamp for the wash event. Defaults to now.
+      description: When the wash happened. Defaults to now.
       required: false
       example: "2026-06-11T10:30:00+00:00"
       selector:
@@ -57,7 +57,7 @@ snooze:
 
 clear_snooze:
   name: Clear snooze
-  description: Cancel any active snooze and return to the normal verdict. Provide either entry_id or entity_id.
+  description: Cancel the active snooze.
   fields:
     entry_id:
       name: Configuration
@@ -77,11 +77,11 @@ clear_snooze:
 
 set_irrigation_switch:
   name: Set irrigation switch
-  description: Manually turn the configured irrigation program switch on or off, overriding the automatic suppression logic. Provide either entry_id or entity_id.
+  description: Turn the configured irrigation switch on or off now. The automatic irrigation logic re-applies its own state at the next refresh.
   fields:
     entry_id:
       name: Configuration
-      description: WashWise configuration entry to target. Use either this or Entity, not both.
+      description: WashWise garden_irrigation configuration entry to target. Use either this or Entity, not both.
       required: false
       selector:
         config_entry:

@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Durata predefinita applicata quando il servizio di pausa viene richiamato senza una durata esplicita.",
-          "temperature_unit": "Sovrascrive l'unità usata per interpretare le temperature delle previsioni. Auto la legge dall'entità meteo di origine (consigliato). Scegli Celsius / Fahrenheit / Kelvin solo quando i metadati di un fornitore sono errati o mancanti."
+          "temperature_unit": "Unità di riserva per le temperature delle previsioni, usata solo quando l'entità meteo non indica una propria unità. Un'unità indicata dall'entità ha sempre la precedenza. Auto usa l'unità di sistema di Home Assistant."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Imposta switch irrigazione",
-      "description": "Sovrascrive manualmente lo stato dello switch del programma di irrigazione.",
+      "description": "Attiva o disattiva subito lo switch di irrigazione configurato. La logica di irrigazione automatica riapplica il proprio stato al prossimo aggiornamento.",
       "fields": {
         "entry_id": {
           "name": "Configurazione",
@@ -335,7 +335,7 @@
           "wind": "Vento",
           "bad_condition": "Maltempo",
           "bad_current_condition": "Maltempo attuale",
-          "dirty_now": "Superficie sporca — lava ora",
+          "dirty_now": "Piove ora — pulizia naturale",
           "no_data": "Nessun dato di previsione",
           "snoozed": "In pausa",
           "unavailable": "Non disponibile"
@@ -345,7 +345,7 @@
         "name": "Stato lavaggio",
         "state": {
           "ok_clear": "Sì — Sereno",
-          "ok_dirty_now": "Sì — Superficie sporca — lava ora",
+          "ok_dirty_now": "Sì — Piove ora, pulizia naturale",
           "ok_rain": "Sì — Pioggia prevista",
           "ok_freeze": "Sì — Gelo previsto",
           "ok_snow": "Sì — Neve prevista",
@@ -366,7 +366,7 @@
         "name": "Stato necessità di lavaggio",
         "state": {
           "ok_clear": "Lava ora — pulito e in ritardo",
-          "ok_dirty_now": "Lava ora — superficie sporca",
+          "ok_dirty_now": "Lava ora — la pioggia in corso aiuta",
           "ok_rain": "Lava ora — la pioggia aiuta",
           "ok_freeze": "Lava ora — il gelo aiuta",
           "ok_snow": "Lava ora — la neve aiuta",

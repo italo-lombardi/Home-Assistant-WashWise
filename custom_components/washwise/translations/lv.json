@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Noklusētais ilgums, kas tiek piemērots, kad atlikšanas pakalpojums tiek izsaukts bez norādīta ilguma.",
-          "temperature_unit": "Ignorē vienību, ko izmanto prognozes temperatūru interpretācijai. Automātiskais režīms to nolasa no avota laika objekta (ieteicams). Izvēlieties Celsiju / Fārenheitu / Kelvinu tikai tad, ja pakalpojumu sniedzēja metadati ir nepareizi vai trūkst."
+          "temperature_unit": "Rezerves vienība prognozes temperatūrām, ko izmanto tikai tad, ja laika objekts nenorāda savu vienību. Objekta norādītā vienība vienmēr ir prioritāra. Automātiskais režīms izmanto Home Assistant sistēmas vienību."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Iestatīt apūdeņošanas slēdzi",
-      "description": "Manuāli ignorēt apūdeņošanas programmas slēdža stāvokli.",
+      "description": "Ieslēgt vai izslēgt konfigurēto apūdeņošanas slēdzi tagad. Automātiskā apūdeņošanas loģika nākamās atjaunināšanas laikā atkārtoti piemēro savu stāvokli.",
       "fields": {
         "entry_id": {
           "name": "Konfigurācija",
@@ -335,7 +335,7 @@
           "wind": "Vējš",
           "bad_condition": "Slikti laika apstākļi",
           "bad_current_condition": "Slikti pašreizējie laika apstākļi",
-          "dirty_now": "Virsma netīra — mazgājiet tagad",
+          "dirty_now": "Pašlaik līst — dabiska tīrīšana",
           "no_data": "Nav prognozes datu",
           "snoozed": "Atlikts",
           "unavailable": "Nav pieejams"
@@ -345,7 +345,7 @@
         "name": "Mazgāšanas statuss",
         "state": {
           "ok_clear": "Jā — Skaidrs",
-          "ok_dirty_now": "Jā — Virsma netīra — mazgājiet tagad",
+          "ok_dirty_now": "Jā — Pašlaik līst, dabiska tīrīšana",
           "ok_rain": "Jā — Gaidāms lietus",
           "ok_freeze": "Jā — Gaidāma sasalšana",
           "ok_snow": "Jā — Gaidāms sniegs",
@@ -366,7 +366,7 @@
         "name": "Mazgāšanas nepieciešamības statuss",
         "state": {
           "ok_clear": "Mazgājiet tagad — tīrs un nokavēts",
-          "ok_dirty_now": "Mazgājiet tagad — virsma netīra",
+          "ok_dirty_now": "Mazgājiet tagad — lietus palīdz",
           "ok_rain": "Mazgājiet tagad — lietus palīdzēs",
           "ok_freeze": "Mazgājiet tagad — sals palīdzēs",
           "ok_snow": "Mazgājiet tagad — sniegs palīdzēs",

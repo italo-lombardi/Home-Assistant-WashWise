@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Výchozí doba použitá při volání služby odložení bez explicitní délky.",
-          "temperature_unit": "Přepište jednotku pro interpretaci teplot z předpovědi. Automaticky ji načte ze zdrojové entity počasí (doporučeno). Zvolte Celsius / Fahrenheit / Kelvin pouze tehdy, když jsou metadata poskytovatele chybná nebo chybějí."
+          "temperature_unit": "Záložní jednotka pro teploty z předpovědi, použitá pouze tehdy, když zdrojová entita počasí neuvádí vlastní jednotku. Jednotka uvedená entitou má vždy přednost. Automaticky použije systémovou jednotku Home Assistantu."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Nastavit spínač závlahy",
-      "description": "Ručně přepsat stav spínače závlahového programu.",
+      "description": "Okamžitě zapnout nebo vypnout nakonfigurovaný spínač závlahy. Automatická logika závlahy při další aktualizaci znovu nastaví svůj vlastní stav.",
       "fields": {
         "entry_id": {
           "name": "Konfigurace",
@@ -335,7 +335,7 @@
           "wind": "Vítr",
           "bad_condition": "Špatné počasí",
           "bad_current_condition": "Špatné aktuální počasí",
-          "dirty_now": "Povrch špinavý — myjte nyní",
+          "dirty_now": "Právě prší — přirozené čištění",
           "no_data": "Žádná data předpovědi",
           "snoozed": "Odloženo",
           "unavailable": "Nedostupné"
@@ -345,7 +345,7 @@
         "name": "Stav mytí",
         "state": {
           "ok_clear": "Ano — Jasno",
-          "ok_dirty_now": "Ano — Povrch špinavý — myjte nyní",
+          "ok_dirty_now": "Ano — Právě prší, přirozené čištění",
           "ok_rain": "Ano — Očekává se déšť",
           "ok_freeze": "Ano — Očekává se mráz",
           "ok_snow": "Ano — Očekává se sníh",
@@ -366,7 +366,7 @@
         "name": "Stav potřeby mytí",
         "state": {
           "ok_clear": "Myjte nyní — jasno a po termínu",
-          "ok_dirty_now": "Myjte nyní — povrch špinavý",
+          "ok_dirty_now": "Myjte nyní — déšť právě pomáhá",
           "ok_rain": "Myjte nyní — déšť pomůže",
           "ok_freeze": "Myjte nyní — mráz pomůže",
           "ok_snow": "Myjte nyní — sníh pomůže",

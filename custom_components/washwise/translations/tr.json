@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Erteleme hizmeti açık bir süre belirtilmeden çağrıldığında uygulanan varsayılan süre.",
-          "temperature_unit": "Tahmin sıcaklıklarını yorumlamak için kullanılan birimi geçersiz kılın. Otomatik, kaynak hava durumu varlığından okur (önerilir). Yalnızca bir sağlayıcının meta verileri yanlış veya eksik olduğunda Celsius / Fahrenheit / Kelvin'i seçin."
+          "temperature_unit": "Hava durumu varlığı kendi birimini bildirmediğinde kullanılan, tahmin sıcaklıkları için yedek birim. Varlığın bildirdiği birim her zaman önceliklidir. Otomatik, Home Assistant'ın sistem birimini kullanır."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Sulama anahtarını ayarla",
-      "description": "Sulama programı anahtarının durumunu manuel olarak geçersiz kılın.",
+      "description": "Yapılandırılmış sulama anahtarını şimdi açın veya kapatın. Otomatik sulama mantığı, bir sonraki yenilemede kendi durumunu yeniden uygular.",
       "fields": {
         "entry_id": {
           "name": "Yapılandırma",
@@ -335,7 +335,7 @@
           "wind": "Rüzgar",
           "bad_condition": "Kötü hava",
           "bad_current_condition": "Kötü mevcut hava",
-          "dirty_now": "Yüzey kirli — şimdi yıkayın",
+          "dirty_now": "Şu anda yağmur yağıyor — doğal temizlik",
           "no_data": "Tahmin verisi yok",
           "snoozed": "Ertelendi",
           "unavailable": "Kullanılamıyor"
@@ -345,7 +345,7 @@
         "name": "Yıkama durumu",
         "state": {
           "ok_clear": "Evet — Açık",
-          "ok_dirty_now": "Evet — Yüzey kirli — şimdi yıkayın",
+          "ok_dirty_now": "Evet — Şu anda yağmur yağıyor, doğal temizlik",
           "ok_rain": "Evet — Yağmur bekleniyor",
           "ok_freeze": "Evet — Donma bekleniyor",
           "ok_snow": "Evet — Kar bekleniyor",
@@ -366,7 +366,7 @@
         "name": "Yıkamalı mı durumu",
         "state": {
           "ok_clear": "Şimdi yıkayın — Açık ve gecikmiş",
-          "ok_dirty_now": "Şimdi yıkayın — Yüzey kirli",
+          "ok_dirty_now": "Şimdi yıkayın — Şu an yağan yağmur yardımcı oluyor",
           "ok_rain": "Şimdi yıkayın — Yağmur yardımcı olacak",
           "ok_freeze": "Şimdi yıkayın — Donma yardımcı olacak",
           "ok_snow": "Şimdi yıkayın — Kar yardımcı olacak",

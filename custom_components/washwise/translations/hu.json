@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Alapértelmezett időtartam, amelyet a szünet szolgáltatás explicit időtartam nélküli hívásakor alkalmaz.",
-          "temperature_unit": "Felülírja az előrejelzési hőmérsékletek értelmezéséhez használt egységet. Az Automatikus a forrás időjárás-entitástól olvassa ki (ajánlott). Csak akkor válaszd a Celsius / Fahrenheit / Kelvin lehetőséget, ha a szolgáltató metaadatai hibásak vagy hiányoznak."
+          "temperature_unit": "Tartalék egység az előrejelzési hőmérsékletekhez, csak akkor használatos, ha az időjárás-entitás nem ad meg saját egységet. Az entitás által megadott egység mindig elsőbbséget élvez. Az Automatikus a Home Assistant rendszeregységét használja."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Öntözőkapcsoló beállítása",
-      "description": "Manuálisan felülírja az öntözőprogram-kapcsoló állapotát.",
+      "description": "Azonnal be- vagy kikapcsolja a beállított öntözőkapcsolót. Az automatikus öntözési logika a következő frissítéskor újra alkalmazza a saját állapotát.",
       "fields": {
         "entry_id": {
           "name": "Konfiguráció",
@@ -335,7 +335,7 @@
           "wind": "Szél",
           "bad_condition": "Rossz időjárás",
           "bad_current_condition": "Rossz jelenlegi időjárás",
-          "dirty_now": "Felület piszkos — most mosd le",
+          "dirty_now": "Most esik az eső — természetes tisztulás",
           "no_data": "Nincs előrejelzési adat",
           "snoozed": "Szüneteltetve",
           "unavailable": "Nem elérhető"
@@ -345,7 +345,7 @@
         "name": "Mosási állapot",
         "state": {
           "ok_clear": "Igen — Tiszta",
-          "ok_dirty_now": "Igen — Felület piszkos — most mosd le",
+          "ok_dirty_now": "Igen — Most esik az eső, természetes tisztulás",
           "ok_rain": "Igen — Eső várható",
           "ok_freeze": "Igen — Fagyás várható",
           "ok_snow": "Igen — Hó várható",
@@ -366,7 +366,7 @@
         "name": "Mosás szükségességi állapot",
         "state": {
           "ok_clear": "Mosd le most — tiszta és esedékes",
-          "ok_dirty_now": "Mosd le most — felület piszkos",
+          "ok_dirty_now": "Mosd le most — a jelenlegi eső segít",
           "ok_rain": "Mosd le most — az eső segít",
           "ok_freeze": "Mosd le most — a fagyás segít",
           "ok_snow": "Mosd le most — a hó segít",

@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Duração padrão aplicada quando o serviço de adiamento é chamado sem uma duração explícita.",
-          "temperature_unit": "Substitui a unidade usada para interpretar as temperaturas da previsão. Auto a lê da entidade meteorológica de origem (recomendado). Escolha Celsius / Fahrenheit / Kelvin somente quando os metadados de um provedor estiverem incorretos ou ausentes."
+          "temperature_unit": "Unidade de reserva para as temperaturas da previsão, usada somente quando a entidade meteorológica não informa uma unidade própria. A unidade informada pela entidade sempre prevalece. Auto usa a unidade do sistema do Home Assistant."
         }
       }
     }
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Definir interruptor de irrigação",
-      "description": "Liga ou desliga manualmente o programa de irrigação para a instância WashWise selecionada.",
+      "description": "Liga ou desliga agora o interruptor de irrigação configurado. A lógica automática de irrigação reaplica o próprio estado na próxima atualização.",
       "fields": {
         "entry_id": {
           "name": "Entrada de configuração",
@@ -335,7 +335,7 @@
           "wind": "Vento",
           "bad_condition": "Tempo ruim",
           "bad_current_condition": "Tempo ruim atual",
-          "dirty_now": "Superfície suja — lavar agora",
+          "dirty_now": "Chovendo agora — limpeza natural",
           "no_data": "Sem dados de previsão",
           "snoozed": "Adiado",
           "unavailable": "Indisponível"
@@ -345,7 +345,7 @@
         "name": "Estado de lavagem",
         "state": {
           "ok_clear": "Sim — Limpo",
-          "ok_dirty_now": "Sim — Superfície suja — lavar agora",
+          "ok_dirty_now": "Sim — Chovendo agora, limpeza natural",
           "ok_rain": "Sim — Chuva prevista",
           "ok_freeze": "Sim — Congelamento previsto",
           "ok_snow": "Sim — Neve prevista",
@@ -366,7 +366,7 @@
         "name": "Estado de deve lavar",
         "state": {
           "ok_clear": "Lavar agora — Limpo e atrasado",
-          "ok_dirty_now": "Lavar agora — Superfície suja",
+          "ok_dirty_now": "Lavar agora — Chuva agora ajuda",
           "ok_rain": "Lavar agora — Chuva vai ajudar",
           "ok_freeze": "Lavar agora — Congelamento vai ajudar",
           "ok_snow": "Lavar agora — Neve vai ajudar",

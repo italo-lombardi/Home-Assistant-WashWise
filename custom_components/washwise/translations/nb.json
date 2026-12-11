@@ -180,7 +180,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Standardvarighet som brukes når slumretjenesten kalles uten en eksplisitt varighet.",
-          "temperature_unit": "Overstyr enheten som brukes for å tolke prognose-temperaturer. Auto leser den fra værkildens entitet (anbefalt). Velg Celsius / Fahrenheit / Kelvin bare når en leverandørs metadata er feil eller mangler."
+          "temperature_unit": "Reserveenhet for prognose-temperaturer, brukes bare når værentiteten ikke oppgir noen egen enhet. En enhet som entiteten oppgir, gjelder alltid. Auto bruker Home Assistants systemenhet."
         }
       }
     }
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Sett vanningsbryter",
-      "description": "Slå vanningsprogrammets bryter på eller av for valgt WashWise-instans.",
+      "description": "Slå den konfigurerte vanningsbryteren på eller av nå. Den automatiske vanningslogikken gjenoppretter sin egen tilstand ved neste oppdatering.",
       "fields": {
         "entry_id": {
           "name": "Konfigurasjonsoppføring",
@@ -335,7 +335,7 @@
           "wind": "Vind",
           "bad_condition": "Dårlig vær",
           "bad_current_condition": "Dårlig vær akkurat nå",
-          "dirty_now": "Skitten overflate — vask nå",
+          "dirty_now": "Regner nå — naturlig rengjøring",
           "no_data": "Ingen værvarseldata",
           "snoozed": "Slumret",
           "unavailable": "Utilgjengelig"
@@ -345,7 +345,7 @@
         "name": "Vaskestatus",
         "state": {
           "ok_clear": "Ja — Klart",
-          "ok_dirty_now": "Ja — Skitten overflate — vask nå",
+          "ok_dirty_now": "Ja — Regner nå, naturlig rengjøring",
           "ok_rain": "Ja — Regn ventet",
           "ok_freeze": "Ja — Frost ventet",
           "ok_snow": "Ja — Snø ventet",
@@ -366,7 +366,7 @@
         "name": "Vaskebehov-status",
         "state": {
           "ok_clear": "Vask nå — klart og på overtid",
-          "ok_dirty_now": "Vask nå — skitten overflate",
+          "ok_dirty_now": "Vask nå — regn akkurat nå hjelper",
           "ok_rain": "Vask nå — regn hjelper",
           "ok_freeze": "Vask nå — frost hjelper",
           "ok_snow": "Vask nå — snø hjelper",

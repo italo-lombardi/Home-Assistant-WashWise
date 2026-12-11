@@ -166,7 +166,7 @@
         },
         "data_description": {
           "snooze_default_hours": "Numatytoji trukmė, taikoma, kai atidėjimo paslauga iškviečiama be aiškios trukmės.",
-          "temperature_unit": "Perrašykite vienetą, naudojamą prognozės temperatūroms interpretuoti. Automatinis nuskaito jį iš šaltinio orų objekto (rekomenduojama). Pasirinkite Celsijų / Farenheitą / Kelviną tik tada, kai tiekėjo metaduomenys neteisingi arba trūksta."
+          "temperature_unit": "Atsarginis prognozuojamų temperatūrų vienetas, naudojamas tik tada, kai orų objektas nepateikia savo vieneto. Objekto pateikiamas vienetas visada turi pirmenybę. Automatinis naudoja Home Assistant sistemos vienetą."
         }
       },
       "irrigation": {
@@ -238,7 +238,7 @@
     },
     "set_irrigation_switch": {
       "name": "Nustatyti drėkinimo jungiklį",
-      "description": "Rankiniu būdu perrašyti drėkinimo programos jungiklio būseną.",
+      "description": "Įjungti arba išjungti sukonfigūruotą drėkinimo jungiklį dabar. Automatinė drėkinimo logika kito atnaujinimo metu vėl pritaikys savo būseną.",
       "fields": {
         "entry_id": {
           "name": "Konfigūracija",
@@ -335,7 +335,7 @@
           "wind": "Vėjas",
           "bad_condition": "Blogas oras",
           "bad_current_condition": "Bloga dabartinė orų sąlyga",
-          "dirty_now": "Paviršius nešvarus — plaukite dabar",
+          "dirty_now": "Dabar lyja — natūralus valymas",
           "no_data": "Nėra prognozės duomenų",
           "snoozed": "Atidėta",
           "unavailable": "Nepasiekiama"
@@ -345,7 +345,7 @@
         "name": "Skalbimo statusas",
         "state": {
           "ok_clear": "Taip — Aišku",
-          "ok_dirty_now": "Taip — Paviršius nešvarus — plaukite dabar",
+          "ok_dirty_now": "Taip — Dabar lyja, natūralus valymas",
           "ok_rain": "Taip — Numatomas lietus",
           "ok_freeze": "Taip — Numatoma šalna",
           "ok_snow": "Taip — Numatomas sniegas",
@@ -366,7 +366,7 @@
         "name": "Skalbimo poreikio statusas",
         "state": {
           "ok_clear": "Plaukite dabar — švaru ir pradelsta",
-          "ok_dirty_now": "Plaukite dabar — paviršius nešvarus",
+          "ok_dirty_now": "Plaukite dabar — lyjantis lietus padeda",
           "ok_rain": "Plaukite dabar — lietus padės",
           "ok_freeze": "Plaukite dabar — šalna padės",
           "ok_snow": "Plaukite dabar — sniegas padės",
