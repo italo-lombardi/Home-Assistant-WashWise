@@ -1,4 +1,9 @@
-# Only pin PHACC + repo-specific deps. PHACC transitively pins pytest,
-# pytest-asyncio, pytest-cov, etc. Pinning them directly causes unsatisfiable
-# dependabot bumps (pytest==9.0.3 is hard-pinned upstream).
-pytest-homeassistant-custom-component>=0.13.375
+# Only pin pytest-homeassistant + repo-specific deps. Its version matches the
+# Home Assistant release it pins (homeassistant==<same>), and it transitively
+# pins pytest, pytest-asyncio, freezegun, etc. Pinning those directly causes
+# unsatisfiable dependabot bumps. Do not co-install
+# pytest-homeassistant-custom-component (overlapping fixtures).
+pytest-homeassistant==2026.12.2
+# Not pulled in by pytest-homeassistant; version matches HA core
+# requirements_test.txt for 2026.12.2.
+pytest-cov==7.1.0

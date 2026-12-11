@@ -360,10 +360,10 @@ Contributions are welcome! Please:
 ```bash
 git clone https://github.com/italo-lombardi/Home-Assistant-WashWise.git
 
-python -m venv venv
-source venv/bin/activate
+python3.14 -m venv .venv
+source .venv/bin/activate
 
-pip install homeassistant pytest pytest-homeassistant-custom-component freezegun
+pip install -r requirements_test.txt
 ```
 
 ### Running Tests
