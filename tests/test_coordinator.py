@@ -2757,7 +2757,7 @@ async def test_daily_from_tomorrow_without_hourly_keeps_provider_rows(
 async def test_daily_from_tomorrow_hourly_from_next_midnight_keeps_today(
     hass: HomeAssistant,
 ) -> None:
-    """Late night: hourly starts tomorrow, so today stays as a dry row and the window does not slide."""
+    """Late night: hourly starts tomorrow, so today stays a dry row; the window does not slide."""
     today = FROZEN_NOW.date()
     tomorrow_hours = [h for h in _today_hours(precip=0.0) if h.date > today]
     decision = await _walk(hass, _from_tomorrow(3), tomorrow_hours)
