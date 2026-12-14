@@ -2754,6 +2754,22 @@ async def test_daily_from_tomorrow_without_hourly_keeps_provider_rows(
 
 
 @freeze_time(FROZEN_NOW)
+async def test_daily_from_tomorrow_hourly_from_next_midnight_keeps_today(
+    hass: HomeAssistant,
+) -> None:
+    """Late night: hourly starts tomorrow, so today stays as a dry row and the window does not slide."""
+    today = FROZEN_NOW.date()
+    tomorrow_hours = [h for h in _today_hours(precip=0.0) if h.date > today]
+    decision = await _walk(hass, _from_tomorrow(3), tomorrow_hours)
+    assert [d["date"] for d in decision.forecast_summary] == [
+        today.isoformat(),
+        (today + timedelta(days=1)).isoformat(),
+    ]
+    assert decision.forecast_summary[0]["blocked"] is False
+    assert decision.days_until_wash == 0
+
+
+@freeze_time(FROZEN_NOW)
 async def test_daily_forecast_including_today_does_not_fetch_hourly(
     hass: HomeAssistant,
 ) -> None:

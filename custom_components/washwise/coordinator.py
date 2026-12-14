@@ -493,7 +493,7 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                     last_error = "stale_forecast"
                     continue
                 # Some providers' daily forecast starts tomorrow (e.g. Met
-                # Eireann in the evening/at night). Judge today on the same
+                # Eireann, from shortly after midnight). Judge today on the same
                 # provider's remaining hourly slots instead of skipping it.
                 if (
                     forecast_type == "daily"

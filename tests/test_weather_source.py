@@ -854,5 +854,31 @@ def test_today_from_hourly_dry_uses_first_hour_and_handles_missing() -> None:
     assert row.condition == "partlycloudy"
     assert row.precipitation_mm is None
     assert row.temp_min_c is None and row.temp_max_c is None and row.wind_speed_kmh is None
-    assert today_from_hourly([_hour(today + timedelta(days=1), 0)], today) is None
     assert today_from_hourly([], today) is None
+
+
+def test_today_from_hourly_late_night_keeps_today_as_dry_row() -> None:
+    """Hourly starting at the next midnight: nothing left today -> dry empty row, not None."""
+    from datetime import date, timedelta
+
+    from custom_components.washwise.weather_source import today_from_hourly
+
+    today = date(2026, 12, 11)
+    row = today_from_hourly([_hour(today + timedelta(days=1), 0, precip=3.0)], today)
+    assert row is not None
+    assert row.date == today
+    assert row.precipitation_mm == 0.0
+    assert row.condition is None
+    assert row.raw == {"source": "hourly", "hours": 0}
+
+
+def test_today_from_hourly_rounds_summed_precipitation() -> None:
+    """Summed hourly floats are rounded (0.1 * 6 must not leak 0.6000000000000001)."""
+    from datetime import date
+
+    from custom_components.washwise.weather_source import today_from_hourly
+
+    today = date(2026, 12, 12)
+    row = today_from_hourly([_hour(today, h, precip=0.1) for h in range(6)], today)
+    assert row is not None
+    assert row.precipitation_mm == 0.6
