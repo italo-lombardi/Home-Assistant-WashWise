@@ -621,7 +621,7 @@ _VERIFIED_MDI_ICONS = frozenset(
 
 
 def test_all_shipped_mdi_icons_exist() -> None:
-    """Preset/entity/trigger icons must be real MDI names (mdi:deck rendered blank)."""
+    """Every shipped mdi: name is on the list verified against MDI (mdi:deck rendered blank)."""
     import re
     from pathlib import Path
 

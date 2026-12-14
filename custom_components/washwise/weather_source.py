@@ -184,7 +184,7 @@ def today_from_hourly(hourly: list[ForecastDay], today: date) -> ForecastDay | N
     """
     hours = [h for h in hourly if h.date == today]
     if not hours:
-        if hourly and min(h.date for h in hourly) > today:
+        if any(h.date > today for h in hourly):
             return ForecastDay(
                 date=today,
                 condition=None,

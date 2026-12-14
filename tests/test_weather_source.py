@@ -858,13 +858,14 @@ def test_today_from_hourly_dry_uses_first_hour_and_handles_missing() -> None:
 
 
 def test_today_from_hourly_late_night_keeps_today_as_dry_row() -> None:
-    """Hourly starting at the next midnight: nothing left today -> dry empty row, not None."""
+    """Hourly past today (even with a stale slot before it): nothing left today -> dry row."""
     from datetime import date, timedelta
 
     from custom_components.washwise.weather_source import today_from_hourly
 
     today = date(2026, 12, 11)
-    row = today_from_hourly([_hour(today + timedelta(days=1), 0, precip=3.0)], today)
+    stale = _hour(today - timedelta(days=1), 23, precip=1.0)
+    row = today_from_hourly([stale, _hour(today + timedelta(days=1), 0, precip=3.0)], today)
     assert row is not None
     assert row.date == today
     assert row.precipitation_mm == 0.0
