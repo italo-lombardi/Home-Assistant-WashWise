@@ -575,21 +575,53 @@ async def test_verdict_entities_use_category_preset_icon(hass: HomeAssistant) ->
 # as a blank icon in the frontend, so a new icon must be verified there and
 # added here.
 _VERIFIED_MDI_ICONS = frozenset(
-    """
-    balcony bicycle calendar-arrow-left calendar-arrow-right calendar-clock
-    calendar-search calendar-today car car-off car-wash check-network-outline
-    cloud-alert counter gauge information-outline motorbike rv-truck sail-boat
-    shape-outline snowflake solar-panel sprinkler sprinkler-variant
-    swap-horizontal thermometer-high thermometer-low timer-sand toggle-switch
-    tshirt-crew update water water-alert water-check water-off water-plus
-    weather-cloudy-clock weather-lightning-rainy weather-partly-cloudy
-    weather-pouring window-closed-variant
-    """.split()
+    {
+        "balcony",
+        "bicycle",
+        "calendar-arrow-left",
+        "calendar-arrow-right",
+        "calendar-clock",
+        "calendar-search",
+        "calendar-today",
+        "car",
+        "car-off",
+        "car-wash",
+        "check-network-outline",
+        "cloud-alert",
+        "counter",
+        "gauge",
+        "information-outline",
+        "motorbike",
+        "rv-truck",
+        "sail-boat",
+        "shape-outline",
+        "snowflake",
+        "solar-panel",
+        "sprinkler",
+        "sprinkler-variant",
+        "swap-horizontal",
+        "thermometer-high",
+        "thermometer-low",
+        "timer-sand",
+        "toggle-switch",
+        "tshirt-crew",
+        "update",
+        "water",
+        "water-alert",
+        "water-check",
+        "water-off",
+        "water-plus",
+        "weather-cloudy-clock",
+        "weather-lightning-rainy",
+        "weather-partly-cloudy",
+        "weather-pouring",
+        "window-closed-variant",
+    }
 )
 
 
 def test_all_shipped_mdi_icons_exist() -> None:
-    """Preset/entity/trigger icons must be real MDI names (mdi:deck rendered blank)."""
+    """Every shipped mdi: name is on the list verified against MDI (mdi:deck rendered blank)."""
     import re
     from pathlib import Path
 
