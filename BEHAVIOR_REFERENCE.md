@@ -349,8 +349,9 @@ load-bearing:
   collapsed into one row (`weather_source.today_from_hourly`): precipitation
   summed (rounded to 2 decimals), condition = the worst hour by `BAD_CONDITION_SEVERITY` (else the first
   hour's), temperature range over all hours, strongest wind. Its `raw` is
-  `{"source": "hourly", "hours": n}`. When the hourly list is non-empty but every
-  slot is after today (late at night the list starts at the next local midnight),
+  `{"source": "hourly", "hours": n}`. When no hourly slot falls on today but at
+  least one is after today (late at night the list starts at the next local
+  midnight; stale slots before today are ignored),
   nothing is forecast for the rest of today: a dry empty row (precipitation `0.0`,
   no condition, no temperatures or wind, `raw` `{"source": "hourly", "hours": 0}`)
   keeps today in the window, so the horizon does not slide a day forward before
