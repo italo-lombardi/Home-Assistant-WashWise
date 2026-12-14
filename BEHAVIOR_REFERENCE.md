@@ -262,8 +262,8 @@ should_wash = can_wash AND (
 - `should_wash_min_days` default `0` → gate is transparent (`should_wash ==
   can_wash`). Raise it to suppress "you should wash" while you washed recently.
 - **Never washed** (empty log → `days_since_last_wash` is `None`) counts as
-  overdue — the days-side is True, so a fresh install behaves exactly like
-  `can_wash`.
+  overdue — the days-side is True and `min_days` is ignored, so for an item
+  that was never washed `should_wash == can_wash` whatever `min_days` is set to.
 - `days_since_last_wash` comes from the newest wash-log entry (`mark_washed`
   button / service writes a timestamp to storage; the log is kept sorted by
   timestamp, so a backfilled past wash never displaces a newer one). It counts whole **elapsed 24-hour
@@ -342,15 +342,20 @@ load-bearing:
   its date unchanged (converting it would move it one day back in negative-offset
   zones). Hourly rows, and daily rows with any other time or offset, are converted.
   A naive timestamp or a date-only string is read as already local.
-- **Today from hourly.** Some providers' daily forecast starts at tomorrow (e.g.
-  Met Éireann in the evening). Then today would only be judged on the current
+- **Today from hourly.** Some providers' daily forecast starts at tomorrow right
+  after local midnight (e.g. Met Éireann). Then today would only be judged on the current
   condition, and `days_until_wash` would read 1 next to `can_wash = True`. So the
   same provider's hourly forecast is fetched and today's remaining slots are
   collapsed into one row (`weather_source.today_from_hourly`): precipitation
-  summed, condition = the worst hour by `BAD_CONDITION_SEVERITY` (else the first
+  summed (rounded to 2 decimals), condition = the worst hour by `BAD_CONDITION_SEVERITY` (else the first
   hour's), temperature range over all hours, strongest wind. Its `raw` is
-  `{"source": "hourly", "hours": n}`. No hourly slot for today (late night, or no
-  hourly support) leaves the daily rows as they are; a provider without
+  `{"source": "hourly", "hours": n}`. When the hourly list is non-empty but every
+  slot is after today (late at night the list starts at the next local midnight),
+  nothing is forecast for the rest of today: a dry empty row (precipitation `0.0`,
+  no condition, no temperatures or wind, `raw` `{"source": "hourly", "hours": 0}`)
+  keeps today in the window, so the horizon does not slide a day forward before
+  midnight. No hourly data at all (or no hourly support) leaves the daily rows as
+  they are; a provider without
   `FORECAST_HOURLY` in `supported_features` is never asked. A daily forecast that
   includes today costs no extra fetch.
 - **Cap** to the configured horizon **last**.
@@ -540,9 +545,9 @@ The `can_wash` sensor also exposes `forecast_type` (`daily` / `hourly`, the type
 
 | Entity key | Notes |
 |---|---|
-| `mark_washed` / `mark_irrigated` | Action-only (no state). Press triggers the corresponding coordinator action. Entity_id suffix `mark_washed`, or `mark_irrigated` for `garden_irrigation`. NB: `mark_irrigated` exists as a **button key** only — there is no service of that name (§7). |
+| `mark_washed` / `mark_irrigated` | State is the last-press timestamp (`unknown` until first pressed). Press triggers the corresponding coordinator action. Entity_id suffix `mark_washed`, or `mark_irrigated` for `garden_irrigation`. NB: `mark_irrigated` exists as a **button key** only — there is no service of that name (§7). |
 
-> **Smoke-check rule of thumb** (entity_id **suffix** forms — the live match target): the ✅-nullable set — `days_since_last_wash`, `last_washed`, `forecast_rainfall_total`, `most_severe_forecast_condition`, `minimum_forecast_temperature`, `maximum_forecast_temperature`, `primary_provider_uptime`, `snooze_remaining`, `days_until_possible_wash`, `day_*_score`, `day_*_ok`, `measured_rainfall`, `irrigation_switch_state` — may read `unknown` in a healthy install. Everything else reading `unknown` after the first successful poll is a fault.
+> **Smoke-check rule of thumb** (entity_id **suffix** forms — the live match target): the ✅-nullable set — `days_since_last_wash`, `last_washed`, `forecast_rainfall_total`, `most_severe_forecast_condition`, `minimum_forecast_temperature`, `maximum_forecast_temperature`, `primary_provider_uptime`, `snooze_remaining`, `days_until_possible_wash`, `day_*_score`, `day_*_ok`, `measured_rainfall`, `irrigation_switch_state`, `mark_washed`, `mark_irrigated` — may read `unknown` in a healthy install. Everything else reading `unknown` after the first successful poll is a fault.
 
 ### 8.4 Lovelace card
 

@@ -71,7 +71,7 @@ CATEGORY_PRESETS = {
         "freeze_check": True,
         "invert": False,
         "wind_threshold_kmh": 35,
-        "icon": "mdi:motorcycle",
+        "icon": "mdi:motorbike",
     },
     "bicycle": {
         "days": 2,
@@ -120,7 +120,7 @@ CATEGORY_PRESETS = {
         "freeze_check": False,
         "invert": False,
         "wind_threshold_kmh": 35,
-        "icon": "mdi:deck",
+        "icon": "mdi:balcony",
     },
     "solar_panels": {
         # Today + tomorrow: rain coming soon means manual cleaning is pointless.

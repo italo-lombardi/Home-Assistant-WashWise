@@ -568,3 +568,37 @@ async def test_verdict_entities_use_category_preset_icon(hass: HomeAssistant) ->
     ):
         entity_id = registry.async_get_entity_id(domain, DOMAIN, f"{entry.entry_id}_{uid}")
         assert hass.states.get(entity_id).attributes["icon"] == expected, uid
+
+
+# Every ``mdi:`` name the package ships, checked against the official MDI
+# meta.json (Templarian/MaterialDesign-SVG, 7.4.47). An unknown name renders
+# as a blank icon in the frontend, so a new icon must be verified there and
+# added here.
+_VERIFIED_MDI_ICONS = frozenset(
+    """
+    balcony bicycle calendar-arrow-left calendar-arrow-right calendar-clock
+    calendar-search calendar-today car car-off car-wash check-network-outline
+    cloud-alert counter gauge information-outline motorbike rv-truck sail-boat
+    shape-outline snowflake solar-panel sprinkler sprinkler-variant
+    swap-horizontal thermometer-high thermometer-low timer-sand toggle-switch
+    tshirt-crew update water water-alert water-check water-off water-plus
+    weather-cloudy-clock weather-lightning-rainy weather-partly-cloudy
+    weather-pouring window-closed-variant
+    """.split()
+)
+
+
+def test_all_shipped_mdi_icons_exist() -> None:
+    """Preset/entity/trigger icons must be real MDI names (mdi:deck rendered blank)."""
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).parent.parent / "custom_components" / "washwise"
+    used = {
+        m
+        for f in root.rglob("*")
+        if f.suffix in {".py", ".json", ".js", ".yaml"}
+        for m in re.findall(r"mdi:([a-z0-9-]+)", f.read_text(encoding="utf-8"))
+    }
+    assert used, "icon scan found nothing"
+    assert used - _VERIFIED_MDI_ICONS == set()

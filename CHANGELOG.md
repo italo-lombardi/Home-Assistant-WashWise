@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.5] - 2026-12-14
+
+### Fixed
+- **Verdicts no longer jump to tomorrow shortly before midnight.** For providers whose daily forecast starts tomorrow (e.g. Met Éireann), the hourly list late at night has no slot left for today, so today was dropped and the window slid a day early, firing `should_wash` events up to an hour before midnight. Today now stays in the window as a dry day.
+- **Invalid icons:** Patio / deck now uses `mdi:balcony` and Motorbike uses `mdi:motorbike`; both showed blank icons before.
+- **Rain totals no longer show floating-point noise** (e.g. `0.6000000000000001`) in attributes.
+
 ## [0.3.4] - 2026-12-11
 
 ### Breaking

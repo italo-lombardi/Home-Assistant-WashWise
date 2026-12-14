@@ -176,10 +176,24 @@ def today_from_hourly(hourly: list[ForecastDay], today: date) -> ForecastDay | N
     judged on its forecast: precipitation is summed, the condition is the
     worst hour (by ``BAD_CONDITION_SEVERITY``, else the first hour's), the
     temperature range spans every hour and wind is the strongest hour.
-    Returns ``None`` when no hourly slot falls on ``today``.
+    When every hourly slot is already past ``today`` (late at night the
+    provider's hourly forecast starts at the next local midnight), nothing is
+    forecast for the rest of today: a dry, empty row keeps today in the
+    window, so the horizon does not slide a day forward before midnight.
+    Returns ``None`` when there is no hourly data at all.
     """
     hours = [h for h in hourly if h.date == today]
     if not hours:
+        if hourly and min(h.date for h in hourly) > today:
+            return ForecastDay(
+                date=today,
+                condition=None,
+                precipitation_mm=0.0,
+                temp_min_c=None,
+                temp_max_c=None,
+                wind_speed_kmh=None,
+                raw={"source": "hourly", "hours": 0},
+            )
         return None
     precips = [h.precipitation_mm for h in hours if h.precipitation_mm is not None]
     worst = max(hours, key=lambda h: BAD_CONDITION_SEVERITY.get(h.condition or "", 0.0))
@@ -191,7 +205,7 @@ def today_from_hourly(hourly: list[ForecastDay], today: date) -> ForecastDay | N
     return ForecastDay(
         date=today,
         condition=worst.condition,
-        precipitation_mm=sum(precips) if precips else None,
+        precipitation_mm=round(sum(precips), 2) if precips else None,
         temp_min_c=min(lows) if lows else None,
         temp_max_c=max(highs) if highs else None,
         wind_speed_kmh=max(winds) if winds else None,
