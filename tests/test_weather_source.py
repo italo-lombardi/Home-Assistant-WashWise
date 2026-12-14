@@ -837,7 +837,7 @@ def test_today_from_hourly_collapses_remaining_hours() -> None:
 
 
 def test_today_from_hourly_dry_uses_first_hour_and_handles_missing() -> None:
-    """No bad hour: first hour's condition; all-None fields stay None; no hours today -> None."""
+    """No bad hour: first hour's condition; all-None fields stay None; no hourly data -> None."""
     from datetime import date
 
     from custom_components.washwise.weather_source import today_from_hourly
