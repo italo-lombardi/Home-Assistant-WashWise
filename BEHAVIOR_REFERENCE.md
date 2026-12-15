@@ -342,8 +342,8 @@ load-bearing:
   its date unchanged (converting it would move it one day back in negative-offset
   zones). Hourly rows, and daily rows with any other time or offset, are converted.
   A naive timestamp or a date-only string is read as already local.
-- **Today from hourly.** Some providers' daily forecast starts at tomorrow right
-  after local midnight (e.g. Met Éireann). Then today would only be judged on the current
+- **Today from hourly.** Some providers' daily forecast stops including today
+  before the day is over (e.g. Met Éireann). Then today would only be judged on the current
   condition, and `days_until_wash` would read 1 next to `can_wash = True`. So the
   same provider's hourly forecast is fetched and today's remaining slots are
   collapsed into one row (`weather_source.today_from_hourly`): precipitation
