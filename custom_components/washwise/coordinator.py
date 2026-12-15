@@ -492,8 +492,8 @@ class WashWiseCoordinator(DataUpdateCoordinator[Decision]):
                     await self._store.update_provider_health(eid, False, "stale_forecast")
                     last_error = "stale_forecast"
                     continue
-                # Some providers' daily forecast starts tomorrow (e.g. Met
-                # Eireann, from shortly after midnight). Judge today on the same
+                # Some providers' daily forecast stops including today before
+                # the day is over (e.g. Met Eireann). Judge today on the same
                 # provider's remaining hourly slots instead of skipping it.
                 if (
                     forecast_type == "daily"
