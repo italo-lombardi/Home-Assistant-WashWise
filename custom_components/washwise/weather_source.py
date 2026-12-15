@@ -172,10 +172,11 @@ async def get_forecast(
 def today_from_hourly(hourly: list[ForecastDay], today: date) -> ForecastDay | None:
     """Collapse today's remaining hourly slots into one daily row.
 
-    Used when a provider's daily forecast starts tomorrow, so today is still
-    judged on its forecast: precipitation is summed, the condition is the
-    worst hour (by ``BAD_CONDITION_SEVERITY``, else the first hour's), the
-    temperature range spans every hour and wind is the strongest hour.
+    Used when a provider's daily forecast stops including today before the
+    day is over, so today is still judged on its forecast: precipitation is
+    summed, the condition is the worst hour (by ``BAD_CONDITION_SEVERITY``,
+    else the first hour's), the temperature range spans every hour and wind
+    is the strongest hour.
     When no slot falls on ``today`` but one is after it (late at night the
     provider's hourly forecast starts at the next local midnight; stale slots
     before ``today`` are ignored), nothing is
