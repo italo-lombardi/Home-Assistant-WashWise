@@ -3,7 +3,7 @@
 # pins pytest, pytest-asyncio, freezegun, etc. Pinning those directly causes
 # unsatisfiable dependabot bumps. Do not co-install
 # pytest-homeassistant-custom-component (overlapping fixtures).
-pytest-homeassistant==2026.12.2
+pytest-homeassistant==2026.12.4
 # Not pulled in by pytest-homeassistant; version matches HA core
 # requirements_test.txt for 2026.12.2.
 pytest-cov==7.1.0
